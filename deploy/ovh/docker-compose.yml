@@ -89,7 +89,7 @@ services:
       # Pas de fiches pré-remplies de la Coupe du monde : les fiches se créent dans l'onglet Événements.
       EVENT_SHEET_SEEDS: none
       # Nom propre au TP dès le premier démarrage (rien de commun avec le titre de l'instance principale).
-      APP_TITLE: ${TP_APP_TITLE:-Manifestations étudiantes}
+      APP_TITLE: ${TP_APP_TITLE:-DashboardTP}
       APP_SUBTITLE: ${TP_APP_SUBTITLE:-Tweets collectés pendant les manifestations}
       PORT: 5055
       # Corpus plus petit (environ 100 000 posts) : 1 Go suffit.
