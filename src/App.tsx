@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Moon, Sun, CircleHelp, KeyRound, LogOut } from 'lucide-react';
+import { Moon, Sun, CircleHelp, KeyRound, LogOut, PanelLeftClose, PanelLeftOpen, SlidersHorizontal } from 'lucide-react';
 import { Collection, DashboardData, Post, QueryParams, TabId, TimelineResponse } from './types';
 import { buildDashboardData, emptyDashboardData } from './data/dashboardData';
-import { APP_SUBTITLE, APP_TITLE, TABS } from './config';
+import { TABS } from './config';
 import api from './services/api';
 import OverviewTab from './components/OverviewTab';
 import ExplorerTab from './components/ExplorerTab';
@@ -17,16 +17,28 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { fmtNum } from './utils/format';
 import './App.css';
 import { describeSelection } from './utils/events';
+import { AppDataProvider, useAppData, useEventTitles } from './components/AppData';
+import EventsTab from './components/EventsTab';
+import SettingsTab from './components/SettingsTab';
+import { isWideScreen, usePersistentFlag, WIDE_SCREEN } from './utils/layout';
 
 const PAGE_SUBTITLES: Record<TabId, string> = {
   overview: 'Vue d’ensemble de la sélection : volume, langues, types de publications et mots-clés',
+  events: 'Fiches des événements collectés : déroulé, informations et méthodologie de la collecte',
   posts: 'Lire, qualifier et annoter les publications X et Bluesky de la sélection',
   threads: 'Conversations reconstruites à partir des réponses collectées',
   graphs: 'Réseaux de hashtags et de mentions',
   users: 'Créer les comptes, attribuer les rôles et désactiver un accès',
+  settings: 'Titre du dashboard, listes des dimensions d’annotation et types d’événement',
 };
 
-function App() {
+function AppContent() {
+  const { settings } = useAppData();
+  // Menu de gauche réduit aux icônes : préférence gardée, réduit d'office sur les écrans étroits.
+  const [sidebarCollapsed, , toggleSidebar] = usePersistentFlag('heimdall-sidebar-collapsed', () => window.innerWidth < WIDE_SCREEN);
+  const eventTitles = useEventTitles();
+  const appTitle = settings.app.title;
+  const appSubtitle = settings.app.subtitle;
   const { user, logout } = useAuth();
   const isAdmin = user.role === 'admin';
   const visibleTabs = TABS.filter((tab) => !tab.adminOnly || isAdmin);
@@ -45,6 +57,10 @@ function App() {
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
   const [timeline, setTimeline] = useState<TimelineResponse | null>(null);
+  // Filtres de l'en-tête : toujours affichés sur grand écran ; repliables en dessous (repliés à l'ouverture)
+  // pour que l'en-tête fixé en haut ne mange pas la page.
+  const [filtersOpen, setFiltersOpen] = useState(isWideScreen);
+  const activeFilters = [selectedCollections.length > 0, platform, lang, startDate, endDate].filter(Boolean).length;
   const [loadingWidgets, setLoadingWidgets] = useState(false);
 
   useEffect(() => {
@@ -94,22 +110,26 @@ function App() {
 
   const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label;
   useEffect(() => {
-    document.title = `${APP_TITLE} · ${activeLabel ?? 'Dashboard'}`;
-  }, [activeLabel]);
+    document.title = `${appTitle} · ${activeLabel ?? 'Dashboard'}`;
+  }, [activeLabel, appTitle]);
 
-  const collectionLabel = describeSelection(collections, selectedCollections);
+  const collectionLabel = describeSelection(collections, selectedCollections, eventTitles);
   const platformsLabel = Object.keys(dashboardData.by_platform).filter((key) => dashboardData.by_platform[key] > 0).join(' / ');
 
   return (
-    <div className={`app ${darkMode ? 'dark' : ''}`}>
+    <div className={`app ${darkMode ? 'dark' : ''} ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       <aside className="sidebar">
         <div className="sidebar-header">
-          <div className="logo-mark">H</div>
-          <div>
-            <div className="app-name">{APP_TITLE}</div>
-            <div className="app-sub">{APP_SUBTITLE}</div>
+          <div className="logo-mark" title={appTitle}>{(appTitle || 'H').charAt(0).toUpperCase()}</div>
+          <div className="sidebar-label">
+            <div className="app-name">{appTitle}</div>
+            <div className="app-sub">{appSubtitle}</div>
           </div>
         </div>
+        <button type="button" className="sidebar-toggle" onClick={toggleSidebar} aria-expanded={!sidebarCollapsed} title={sidebarCollapsed ? 'Afficher le menu' : 'Réduire le menu'}>
+          {sidebarCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+          <span className="sidebar-label">Réduire le menu</span>
+        </button>
 
         <nav className="nav">
           {visibleTabs.map(tab => (
@@ -117,52 +137,54 @@ function App() {
               key={tab.id}
               className={`nav-item ${activeTab === tab.id ? 'active' : ''}`}
               onClick={() => setActiveTab(tab.id)}
+              title={sidebarCollapsed ? tab.label : undefined}
             >
               {tab.icon}
-              <span>{tab.label}</span>
+              <span className="sidebar-label">{tab.label}</span>
             </button>
           ))}
         </nav>
 
         <div className="sidebar-footer">
-          <div className="stat-row">
+          <div className="stat-row sidebar-label">
             <span>{fmtNum(dashboardData.total_posts)} posts sélectionnés</span>
             <span>{platformsLabel}</span>
           </div>
-          <div className="sidebar-user">
+          <div className="sidebar-user sidebar-label">
             <span className="sidebar-user-name">{user.name}</span>
             <span className="sidebar-user-role">{isAdmin ? 'Administrateur' : 'Utilisateur'} · {user.username}</span>
           </div>
-          <button className="theme-toggle" onClick={() => setDarkMode(!darkMode)}>
+          <button className="theme-toggle" onClick={() => setDarkMode(!darkMode)} title={darkMode ? 'Mode clair' : 'Mode sombre'}>
             {darkMode ? <Sun size={14} /> : <Moon size={14} />}
-            {darkMode ? 'Mode clair' : 'Mode sombre'}
+            <span className="sidebar-label">{darkMode ? 'Mode clair' : 'Mode sombre'}</span>
           </button>
-          <button className="theme-toggle" onClick={() => setTourOpen(true)}>
+          <button className="theme-toggle" onClick={() => setTourOpen(true)} title="Prise en main">
             <CircleHelp size={14} />
-            Prise en main
+            <span className="sidebar-label">Prise en main</span>
           </button>
-          <button className="theme-toggle" onClick={() => setPasswordOpen(true)}>
+          <button className="theme-toggle" onClick={() => setPasswordOpen(true)} title="Mon mot de passe">
             <KeyRound size={14} />
-            Mon mot de passe
+            <span className="sidebar-label">Mon mot de passe</span>
           </button>
-          <button className="theme-toggle" onClick={logout}>
+          <button className="theme-toggle" onClick={logout} title="Se déconnecter">
             <LogOut size={14} />
-            Se déconnecter
+            <span className="sidebar-label">Se déconnecter</span>
           </button>
         </div>
       </aside>
 
       <main className="main">
-        <div className="page-header">
+        <div className={`page-header ${filtersOpen ? '' : 'filters-collapsed'}`}>
           <div>
             <h1 className="page-title">
-              {APP_TITLE} · {activeLabel}
+              {appTitle} · {activeLabel}
             </h1>
             <p className="page-sub">
               {activeTab === 'threads' && selectedPost ? `Conversation du post de @${selectedPost.author_handle}` : PAGE_SUBTITLES[activeTab]}
             </p>
             {activeTab !== 'users' && (
               <>
+                <div className="filters-panel">
                 <DashboardFilters
                   collections={collections}
                   languages={dashboardData.by_lang}
@@ -177,10 +199,16 @@ function App() {
                   onStartDateChange={setStartDate}
                   onEndDateChange={setEndDate}
                 />
-                <div className="page-highlight">
-                  <span className="db-dot" />
-                  <span>Sélection : {collectionLabel} · {fmtNum(dashboardData.total_posts)} posts</span>
-                  {loadingWidgets && <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>Mise à jour…</span>}
+                </div>
+                <div className="page-header-bar">
+                  <div className="page-highlight">
+                    <span className="db-dot" />
+                    <span>Sélection : {collectionLabel} · {fmtNum(dashboardData.total_posts)} posts</span>
+                    {loadingWidgets && <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>Mise à jour…</span>}
+                  </div>
+                  <button type="button" className={`filters-toggle ${activeFilters ? 'has-active' : ''}`} onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen}>
+                    <SlidersHorizontal size={13} /> {filtersOpen ? 'Masquer les filtres' : `Filtres${activeFilters ? ` (${activeFilters} actif${activeFilters > 1 ? 's' : ''})` : ''}`}
+                  </button>
                 </div>
               </>
             )}
@@ -200,7 +228,7 @@ function App() {
           )}
           {!loadingData && !loadingError && (
             <ErrorBoundary resetKey={activeTab}>
-              {activeTab === 'overview' && <OverviewTab data={dashboardData} timeline={timeline} collections={collections} filters={filters} />}
+              {activeTab === 'overview' && <OverviewTab data={dashboardData} timeline={timeline} collections={collections} />}
               {activeTab === 'posts' && (
                 <ExplorerTab
                   filters={filters}
@@ -216,7 +244,9 @@ function App() {
                 />
               )}
               {activeTab === 'graphs' && <GraphsTab filters={filters} />}
+              {activeTab === 'events' && <EventsTab collections={collections} filters={filters} />}
               {activeTab === 'users' && isAdmin && <UsersTab />}
+              {activeTab === 'settings' && isAdmin && <SettingsTab />}
             </ErrorBoundary>
           )}
         </div>
@@ -224,6 +254,15 @@ function App() {
       <GuidedTour open={tourOpen} onNavigate={setActiveTab} onClose={() => setTourOpen(false)} />
       {passwordOpen && <ChangePasswordDialog onClose={() => setPasswordOpen(false)} />}
     </div>
+  );
+}
+
+// Réglages et fiches d'événement chargés une fois pour tous les onglets.
+function App() {
+  return (
+    <AppDataProvider>
+      <AppContent />
+    </AppDataProvider>
   );
 }
 

@@ -60,6 +60,41 @@ services:
       NODE_OPTIONS: --max-old-space-size=2048
     # Pas de port publié non plus : seul Caddy l'appelle.
 
+  # Instance de TP : même code, autre base (TP_MONGO_DB) avec son propre utilisateur MongoDB, ses propres
+  # comptes et sa propre clé de session. Démarrée seulement avec le profil « tp » (COMPOSE_PROFILES=tp dans .env).
+  api-tp:
+    profiles: ["tp"]
+    build:
+      context: ../..
+      dockerfile: deploy/ovh/Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5055/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    environment:
+      MONGO_URI: mongodb://${TP_MONGO_USER}:${TP_MONGO_PASSWORD}@mongo:27017/${TP_MONGO_DB}?authSource=${TP_MONGO_DB}
+      MONGO_DB_NAME: ${TP_MONGO_DB}
+      AUTH_SECRET: ${TP_AUTH_SECRET}
+      ALLOWED_ORIGINS: ${TP_ALLOWED_ORIGINS}
+      # Premier administrateur, créé seulement si la base n'a encore aucun compte.
+      ADMIN_USERNAME: ${TP_ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${TP_ADMIN_PASSWORD:-}
+      # Pas de fiches pré-remplies de la Coupe du monde : les fiches se créent dans l'onglet Événements.
+      EVENT_SHEET_SEEDS: none
+      # Nom propre au TP dès le premier démarrage (rien de commun avec le titre de l'instance principale).
+      APP_TITLE: ${TP_APP_TITLE:-Manifestations étudiantes}
+      APP_SUBTITLE: ${TP_APP_SUBTITLE:-Tweets collectés pendant les manifestations}
+      PORT: 5055
+      # Corpus plus petit (environ 100 000 posts) : 1 Go suffit.
+      NODE_OPTIONS: --max-old-space-size=1024
+
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -72,6 +107,7 @@ services:
       - "443:443/udp"
     environment:
       API_DOMAIN: ${API_DOMAIN}
+      TP_API_DOMAIN: ${TP_API_DOMAIN:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

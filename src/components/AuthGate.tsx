@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Lock } from 'lucide-react';
 import api, { AUTH_REQUIRED_EVENT, storeToken } from '../services/api';
+import { APP_TITLE } from '../config';
 import { User } from '../types';
 
 type GateState = 'checking' | 'locked' | 'open' | 'unreachable';
@@ -28,6 +29,11 @@ const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  // Titre du dashboard (réglages), lisible avant la connexion.
+  const [title, setTitle] = useState(APP_TITLE);
+  useEffect(() => {
+    api.getPublicSettings().then((result) => { if (result?.app?.title) setTitle(result.app.title); });
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [slow, setSlow] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -118,7 +124,7 @@ const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         <form onSubmit={submit} style={{ width: 'min(100%, 360px)', display: 'grid', gap: 12, background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 10, padding: 24, boxShadow: 'var(--shadow)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
             <Lock size={18} color="var(--accent)" />
-            <h1 style={{ fontSize: 18 }}>Dashboard World Cup 2026</h1>
+            <h1 style={{ fontSize: 18 }}>{title}</h1>
           </div>
           <label htmlFor="login-username" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Identifiant</label>
           <input id="login-username" autoFocus autoComplete="username" autoCapitalize="none" value={username} onChange={(event) => setUsername(event.target.value)} style={inputStyle} />

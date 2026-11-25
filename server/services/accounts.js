@@ -9,7 +9,16 @@ const USERNAME_PATTERN = /^[a-z0-9._-]{3,32}$/;
 const MIN_PASSWORD_LENGTH = 8;
 const ANNOTATION_STATUSES = ['a_analyser', 'analyse', 'a_discuter'];
 const ANNOTATION_RELEVANCE = ['', 'oui', 'non', 'incertain'];
-const ANNOTATION_TEXT_FIELDS = { theme: 200, tone: 50, interaction: 50, keywords: 1000, note: 10000 };
+// Champs texte des annotations, avec leur longueur maximale. Les valeurs des listes (tonalité, émotion,
+// type de contenu…) sont libres : elles viennent des réglages, modifiables par les administrateurs.
+const ANNOTATION_TEXT_FIELDS = {
+  theme: 200, tone: 120, interaction: 120, keywords: 1000, note: 10000,
+  emotion: 120, irony: 120, content_type: 120, toxicity_level: 120, media_role: 120, lang_actual: 20, phase: 120, dialogue: 120,
+};
+// Champs à plusieurs valeurs (enjeux, formes de toxicité, types de média), avec leur nombre maximal.
+const ANNOTATION_LIST_FIELDS = { issues: 30, toxicity: 20, media_types: 20 };
+const MAX_ACTORS = 20;
+const MAX_CUSTOM = 40;
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16);
@@ -79,9 +88,40 @@ function cleanAnnotation(input = {}) {
     status: ANNOTATION_STATUSES.includes(input.status) ? input.status : 'a_analyser',
     relevance: ANNOTATION_RELEVANCE.includes(input.relevance) ? input.relevance : '',
   };
+  const text = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
   Object.entries(ANNOTATION_TEXT_FIELDS).forEach(([field, max]) => {
-    annotation[field] = typeof input[field] === 'string' ? input[field].trim().slice(0, max) : '';
+    annotation[field] = text(input[field], max);
   });
+  Object.entries(ANNOTATION_LIST_FIELDS).forEach(([field, max]) => {
+    annotation[field] = Array.from(new Set((Array.isArray(input[field]) ? input[field] : []).map((value) => text(value, 120)).filter(Boolean))).slice(0, max);
+  });
+  // Intensité de l'émotion : 0 (non renseignée) à 5.
+  const intensity = Math.round(Number(input.intensity));
+  annotation.intensity = Number.isFinite(intensity) ? Math.min(Math.max(intensity, 0), 5) : 0;
+  annotation.mixed_languages = input.mixed_languages === true;
+  // Acteurs visés : catégorie, nom libre et position du post envers lui.
+  annotation.actors = (Array.isArray(input.actors) ? input.actors : [])
+    .map((actor) => ({ category: text(actor?.category, 120), name: text(actor?.name, 200), stance: text(actor?.stance, 120) }))
+    .filter((actor) => actor.category || actor.name)
+    .slice(0, MAX_ACTORS);
+  // Moment du déroulé de l'événement auquel le post se rattache (heure ISO du moment dans la fiche).
+  const moment = typeof input.moment_time === 'string' && input.moment_time ? Date.parse(input.moment_time) : NaN;
+  annotation.moment_time = Number.isFinite(moment) ? new Date(moment).toISOString() : '';
+  // Dimensions ajoutées dans les réglages : { identifiant: texte | liste de textes | niveau 1–5 }, valeurs vides retirées.
+  annotation.custom = {};
+  if (input.custom && typeof input.custom === 'object' && !Array.isArray(input.custom)) {
+    Object.entries(input.custom).filter(([key]) => /^[a-z0-9_-]{1,40}$/.test(key)).slice(0, MAX_CUSTOM).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        const values = Array.from(new Set(value.map((entry) => text(entry, 120)).filter(Boolean))).slice(0, 30);
+        if (values.length) annotation.custom[key] = values;
+      } else if (typeof value === 'number') {
+        const level = Math.round(value);
+        if (level >= 1 && level <= 5) annotation.custom[key] = level;
+      } else if (text(value, 2000)) {
+        annotation.custom[key] = text(value, 2000);
+      }
+    });
+  }
   return annotation;
 }
 

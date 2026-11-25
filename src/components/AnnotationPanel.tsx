@@ -3,14 +3,14 @@ import { ChevronDown, ChevronRight, PencilLine, Share2, Users } from 'lucide-rea
 import api from '../services/api';
 import { PostAnnotations, StoredAnnotation, UserProfile } from '../types';
 import {
-  Annotation, annotationKey, defaultAnnotation, INTERACTION_LABELS, RELEVANCE_LABELS, STATUS_LABELS, TONE_LABELS,
+  Annotation, ANNOTATION_FIELDS, AnnotationField, annotationKey, defaultAnnotation, isFilled, RELEVANCE_LABELS, STATUS_LABELS,
 } from '../utils/annotations';
 import { useAuth } from './AuthGate';
+import { useAppData } from './AppData';
+import { annotationDetails, AnnotationTabs } from './AnnotationFields';
 
 // Panneau d'annotation d'un post, partagé par l'Explorer et Threads :
 // formulaire (nouvelle annotation ou modification), mes annotations du post et celles qui me sont partagées.
-
-const THEME_SUGGESTIONS = ['Sport et événement', 'Communication en ligne', 'Supporters', 'Médias', 'Politique', 'Économie numérique', 'Arbitrage', 'Billetterie', 'Sécurité'];
 
 export const formatDate = (raw: string | null) => {
   if (!raw) return '—';
@@ -18,24 +18,24 @@ export const formatDate = (raw: string | null) => {
   return Number.isNaN(date.getTime()) ? raw : new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 };
 
-export const fromServer = (item: StoredAnnotation): Annotation => ({
-  status: item.status, relevance: item.relevance, theme: item.theme, tone: item.tone,
-  interaction: item.interaction, keywords: item.keywords, note: item.note, updatedAt: item.updated_at,
-});
+// Annotation enregistrée → formulaire ; les dimensions absentes (annotations plus anciennes) prennent leur valeur par défaut.
+export const fromServer = (item: StoredAnnotation): Annotation => {
+  const annotation = defaultAnnotation();
+  ANNOTATION_FIELDS.forEach((field) => {
+    const value = (item as unknown as Record<string, unknown>)[field];
+    if (value !== undefined && value !== null) (annotation as unknown as Record<string, unknown>)[field] = value;
+  });
+  return { ...annotation, updatedAt: item.updated_at };
+};
 
-const FIELD_KEYS = ['status', 'relevance', 'theme', 'tone', 'interaction', 'keywords', 'note'] as const;
-const fieldsOf = (annotation: Annotation) => Object.fromEntries(FIELD_KEYS.map((key) => [key, annotation[key]])) as Pick<StoredAnnotation, typeof FIELD_KEYS[number]>;
+const fieldsOf = (annotation: Annotation) => Object.fromEntries(ANNOTATION_FIELDS.map((key) => [key, annotation[key]])) as Pick<Annotation, AnnotationField>;
 // Un formulaire resté à ses valeurs par défaut n'est pas un brouillon.
-const isEmptyDraft = (annotation: Annotation) => FIELD_KEYS.every((key) => annotation[key] === defaultAnnotation()[key]);
+const isEmptyDraft = (annotation: Annotation) => ANNOTATION_FIELDS.every((field) => !isFilled(annotation, field));
 
 // Annotation en lecture seule (carte) : la mienne dans la liste du post, ou celle d'une autre personne.
 export const AnnotationSummary: React.FC<{ item: StoredAnnotation; title: React.ReactNode; action?: React.ReactNode; highlighted?: boolean }> = ({ item, title, action, highlighted }) => {
-  const details = [
-    item.theme && `Thème : ${item.theme}`,
-    item.tone && `Tonalité : ${TONE_LABELS[item.tone] || item.tone}`,
-    item.interaction && `Interaction : ${INTERACTION_LABELS[item.interaction] || item.interaction}`,
-    item.keywords && `Mots-clés : ${item.keywords}`,
-  ].filter(Boolean);
+  const { settings } = useAppData();
+  const details = annotationDetails(settings, item);
   return (
     <div className={`explorer-annotation-card ${highlighted ? 'editing' : ''}`}>
       <div className="explorer-annotation-card-head">
@@ -48,7 +48,7 @@ export const AnnotationSummary: React.FC<{ item: StoredAnnotation; title: React.
         <span className={`explorer-pill ${item.status === 'analyse' ? 'saved' : item.status === 'a_discuter' ? 'discuss' : ''}`}>{STATUS_LABELS[item.status] || item.status}</span>
         {item.relevance && <span className={`explorer-pill ${item.relevance === 'non' ? 'no' : item.relevance === 'incertain' ? 'discuss' : 'saved'}`}>{RELEVANCE_LABELS[item.relevance]}</span>}
       </div>
-      {details.length > 0 && <div className="explorer-annotation-card-details">{details.join(' · ')}</div>}
+      {details.length > 0 && <ul className="explorer-annotation-card-details">{details.map((line) => <li key={line}>{line}</li>)}</ul>}
       {item.note && <div className="explorer-annotation-card-note">{item.note}</div>}
       {item.note_hidden && <div className="explorer-annotation-card-hidden">Commentaire libre non partagé</div>}
       {action}
@@ -93,10 +93,19 @@ interface AnnotationPanelProps {
   directory: UserProfile[];
   notify: (message: string) => void;
   headerAction?: React.ReactNode;
+  // Événement de collecte du post (collection_context.event) : son déroulé est proposé dans l'onglet Déroulé.
+  eventId?: string | null;
 }
 
-const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineChange, directory, notify, headerAction }) => {
+// Onglet ouvert, gardé d'un post à l'autre pendant la visite.
+let lastTab = 'general';
+
+const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineChange, directory, notify, headerAction, eventId }) => {
   const { user } = useAuth();
+  const { settings, sheets } = useAppData();
+  const moments = sheets.find((sheet) => sheet.event === eventId)?.moments || [];
+  const [activeTab, setActiveTab] = useState(lastTab);
+  const chooseTab = (tab: string) => { lastTab = tab; setActiveTab(tab); };
   const noun = target?.platform === 'bluesky' ? 'post' : 'tweet';
   // Formulaire : nouvelle annotation, ou modification de l'annotation editingId.
   const [form, setForm] = useState<Annotation>(defaultAnnotation());
@@ -228,54 +237,7 @@ const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineC
       <div ref={formTopRef} />
       <form className={`explorer-form ${editingId ? 'editing' : ''}`} onSubmit={(event) => { event.preventDefault(); submitAnnotation(); }}>
         <fieldset disabled={!target} style={{ border: 0, display: 'grid', gap: 11 }}>
-          <div className="explorer-form-row">
-            <label className="explorer-field">Statut
-              <select value={form.status} onChange={(event) => updateForm({ status: event.target.value as Annotation['status'] })}>
-                {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>
-            <label className="explorer-field">Pertinence
-              <select value={form.relevance} onChange={(event) => updateForm({ relevance: event.target.value as Annotation['relevance'] })}>
-                <option value="">Non renseignée</option>
-                <option value="oui">Oui</option>
-                <option value="non">Non</option>
-                <option value="incertain">Incertaine</option>
-              </select>
-            </label>
-          </div>
-          <label className="explorer-field">Thème principal
-            <input list="explorer-theme-suggestions" value={form.theme} onChange={(event) => updateForm({ theme: event.target.value })} placeholder="Ex. arbitrage, supporters, billetterie…" />
-            <datalist id="explorer-theme-suggestions">{THEME_SUGGESTIONS.map((theme) => <option key={theme} value={theme} />)}</datalist>
-          </label>
-          <div className="explorer-form-row">
-            <label className="explorer-field">Tonalité
-              <select value={form.tone} onChange={(event) => updateForm({ tone: event.target.value })}>
-                <option value="">Non renseignée</option>
-                <option value="positive">Positive</option>
-                <option value="negative">Négative</option>
-                <option value="neutre">Neutre</option>
-                <option value="mixte">Mixte</option>
-                <option value="ironique">Ironique / humoristique</option>
-                <option value="incertaine">Incertaine</option>
-              </select>
-            </label>
-            <label className="explorer-field">Interaction
-              <select value={form.interaction} onChange={(event) => updateForm({ interaction: event.target.value })}>
-                <option value="">Non renseignée</option>
-                <option value="publication">Publication initiale</option>
-                <option value="reponse">Réponse</option>
-                <option value="citation">Citation</option>
-                <option value="relais">Relais / republication</option>
-                <option value="autre">Autre</option>
-              </select>
-            </label>
-          </div>
-          <label className="explorer-field">Mots-clés
-            <input value={form.keywords} onChange={(event) => updateForm({ keywords: event.target.value })} placeholder="Séparés par des virgules" />
-          </label>
-          <label className="explorer-field">Commentaire libre
-            <textarea value={form.note} onChange={(event) => updateForm({ note: event.target.value })} placeholder="Observation, interprétation ou point à discuter…" />
-          </label>
+          <AnnotationTabs settings={settings} form={form} onChange={updateForm} activeTab={activeTab} onTab={chooseTab} moments={moments} />
           <div className="explorer-save-row">
             <button type="submit" className="explorer-btn primary" disabled={saving}>
               {saving ? 'Enregistrement…' : editingId ? 'Enregistrer les modifications' : 'Ajouter l’annotation'}

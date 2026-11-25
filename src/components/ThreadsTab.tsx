@@ -8,6 +8,7 @@ import { safeUrl, toRecord } from '../utils/postRecord';
 import { annotationKey } from '../utils/annotations';
 import AnnotationPanel, { useDirectory, useMyAnnotations } from './AnnotationPanel';
 import { platformLabel } from './OverviewTab';
+import { usePanelFlag } from '../utils/layout';
 
 interface ThreadsTabProps {
   filters: QueryParams;
@@ -192,7 +193,8 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({ filters, highlightedPost, onCle
   const { annotations, update: updateMine } = useMyAnnotations(showToast);
   const directory = useDirectory();
   const [annotationTarget, setAnnotationTarget] = useState<Post | null>(null);
-  const [annotationOpen, setAnnotationOpen] = useState(false);
+  // Panneau d'annotation : tiroir (inséré à côté sur un grand écran, par-dessus sinon), choix gardé par le navigateur.
+  const [annotationOpen, setAnnotationOpen, toggleAnnotation] = usePanelFlag('heimdall-panel-threads');
   const annotationCounts = useMemo(() => Object.fromEntries(Object.entries(annotations).map(([key, list]) => [key, list.length])), [annotations]);
 
   useEffect(() => {
@@ -356,7 +358,7 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({ filters, highlightedPost, onCle
         {listError && <span className="threads-error"> · Erreur : {listError}</span>}
       </div>
 
-      <div className="threads-layout">
+      <div className={`threads-layout ${annotationOpen ? 'panel-open' : 'panel-closed'}`}>
         <aside className="threads-list">
           {list?.items.map((item) => {
             const active = !highlightedPost && item.root_id === selectedRoot;
@@ -415,6 +417,7 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({ filters, highlightedPost, onCle
                   )}
                 </div>
                 <div className="threads-actions">
+                  <button type="button" className={annotationOpen ? 'active' : ''} aria-expanded={annotationOpen} onClick={toggleAnnotation}><PencilLine size={12} /> {annotationOpen ? 'Masquer l’annotation' : 'Annotation'}</button>
                   <select aria-label="Ordre des réponses" value={order} onChange={(event) => setOrder(event.target.value as 'chrono' | 'likes')}>
                     <option value="chrono">Ordre chronologique</option>
                     <option value="likes">Les plus aimées d’abord</option>
@@ -463,6 +466,7 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({ filters, highlightedPost, onCle
           )}
           <AnnotationPanel
             target={annotationTarget ? { platform: platformOf(annotationTarget), id: annotationTarget.post_id } : null}
+            eventId={annotationTarget?.collection_context?.event || null}
             mine={annotationTarget ? annotations[postKey(annotationTarget)] || [] : []}
             onMineChange={updateMine}
             directory={directory}

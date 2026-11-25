@@ -1,7 +1,8 @@
 import {
-  AnnotationShares, Collection, PostAnnotations, SharedPostRef, UserProfile, ConversationBranch, ConversationDetail, EventSheet, ConversationList, ConversationQuery, GraphQuery, GraphResponse, GraphType,
+  AnnotationShares, AppSettings, Collection, PostAnnotations, SharedPostRef, UserProfile, ConversationBranch, ConversationDetail, EventSheet, ConversationList, ConversationQuery, GraphQuery, GraphResponse, GraphType,
   Post, PostsQuery, QueryParams, StatsResponse, StoredAnnotation, SubgraphPostsResponse, TimelineResponse, User, UserRole,
 } from '../types';
+import { Annotation, AnnotationField } from '../utils/annotations';
 
 // Accès à l'API : les composants n'appellent que les fonctions de l'objet `api` (export par défaut).
 // Seuls le stockage du jeton et l'événement de session sont exportés à part, pour l'écran de connexion.
@@ -83,11 +84,22 @@ async function login(username: string, password: string): Promise<{ token: strin
   return res.json();
 }
 
-type AnnotationFields = Pick<StoredAnnotation, 'status' | 'relevance' | 'theme' | 'tone' | 'interaction' | 'keywords' | 'note'>;
+type AnnotationFields = Pick<Annotation, AnnotationField>;
+
+// Titre du dashboard, lisible avant la connexion (écran de connexion).
+async function getPublicSettings(): Promise<Pick<AppSettings, 'app'> | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/settings/public`);
+    return res.ok ? res.json() : null;
+  } catch {
+    return null;
+  }
+}
 
 const api = {
   // Session et comptes
   getSession,
+  getPublicSettings,
   login,
   changePassword: (current: string, next: string) => request<{ token: string; user: User }>('/api/auth/password', { method: 'POST', body: { current, next } }),
   listUsers: () => request<{ users: User[] }>('/api/users'),
@@ -123,6 +135,8 @@ const api = {
     request<SubgraphPostsResponse>('/api/graph/subgraph', { method: 'POST', body: { type, nodes, ...params } }),
   getConversations: (params: ConversationQuery) => request<ConversationList>(`/api/conversations${buildQuery(params)}`),
   getConversation: (params: { rootId?: string; postId?: string }) => request<ConversationDetail>(`/api/conversation${buildQuery(params)}`),
+  getSettings: () => request<AppSettings>('/api/settings'),
+  saveSettings: (settings: Partial<Pick<AppSettings, 'app' | 'vocabularies' | 'event_types' | 'custom_dimensions' | 'custom_moment_kinds'>>) => request<AppSettings>('/api/settings', { method: 'PUT', body: settings }),
   getEventSheets: () => request<{ sheets: EventSheet[] }>('/api/event-sheets'),
   saveEventSheet: (event: string, sheet: Partial<EventSheet>) => request<{ sheet: EventSheet }>(`/api/event-sheets/${encodeURIComponent(event)}`, { method: 'PUT', body: sheet }),
   resetEventSheet: (event: string) => request<{ sheet: EventSheet | null }>(`/api/event-sheets/${encodeURIComponent(event)}`, { method: 'DELETE' }),

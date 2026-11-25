@@ -15,6 +15,60 @@ export interface User {
 }
 
 // Une annotation : un même post peut en recevoir plusieurs, de la même personne ou d'autres.
+// Acteur visé par un post : catégorie, nom libre et position du post envers lui.
+export interface AnnotationActor {
+  category: string;
+  name: string;
+  stance: string;
+}
+
+// Réglages du dashboard (titre, listes d'annotation, types d'événement), modifiables par les administrateurs.
+export interface VocabularyItem {
+  value: string;
+  label: string;
+}
+
+export interface EventTypeDefinition {
+  id: string;
+  label: string;
+  participants_label: string;
+  result_label: string;
+  start_label: string;
+  moment_kinds: string[];
+}
+
+// Dimension d'annotation ajoutée dans les réglages : choix unique, choix multiples, texte libre ou échelle 1–5,
+// dans un onglet existant (tab) ou dans son propre onglet (tab vide).
+export interface CustomDimension {
+  id: string;
+  label: string;
+  kind: 'single' | 'multiple' | 'text' | 'scale';
+  tab: string;
+  options: VocabularyItem[];
+}
+
+// Type de moment ajouté dans les réglages (en plus des types connus).
+export interface CustomMomentKind {
+  id: string;
+  label: string;
+  icon: string;
+}
+
+export type CustomValue = string | number | string[];
+
+export interface AppSettings {
+  app: { title: string; subtitle: string };
+  vocabularies: Record<string, VocabularyItem[]>;
+  vocabulary_labels: Record<string, string>;
+  event_types: EventTypeDefinition[];
+  custom_dimensions: CustomDimension[];
+  custom_moment_kinds: CustomMomentKind[];
+  // Tous les types de moments : connus, puis ajoutés.
+  moment_kinds: string[];
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
 export interface StoredAnnotation {
   id: string;
   user_id: string;
@@ -28,6 +82,23 @@ export interface StoredAnnotation {
   interaction: string;
   keywords: string;
   note: string;
+  // Dimensions supplémentaires (absentes des annotations antérieures à leur ajout).
+  emotion?: string;
+  intensity?: number;
+  irony?: string;
+  content_type?: string;
+  actors?: AnnotationActor[];
+  issues?: string[];
+  toxicity?: string[];
+  toxicity_level?: string;
+  media_types?: string[];
+  media_role?: string;
+  lang_actual?: string;
+  mixed_languages?: boolean;
+  phase?: string;
+  moment_time?: string;
+  custom?: Record<string, CustomValue>;
+  dialogue?: string;
   updated_at: string;
   created_at: string;
   post?: { text: string; author_handle: string; timestamp: string; collection_name: string; lang: string } | null;
@@ -110,12 +181,14 @@ export interface TimelinePoint {
   [platform: string]: number | string;
 }
 
-// Fiche d'un événement de collecte (match) et son déroulé.
-export type EventMomentKind = 'kickoff' | 'goal' | 'penalty' | 'yellow_card' | 'red_card' | 'substitution' | 'var' | 'halftime' | 'second_half' | 'extra_time' | 'shootout' | 'end' | 'other';
+// Fiche d'un événement de collecte (match, manifestation, élection…) et son déroulé.
+export type EventMomentKind = 'start' | 'kickoff' | 'goal' | 'penalty' | 'yellow_card' | 'red_card' | 'substitution' | 'var' | 'halftime' | 'second_half' | 'extra_time' | 'shootout'
+  | 'speech' | 'highlight' | 'incident' | 'intervention' | 'announcement' | 'media' | 'end' | 'other';
 
 export interface EventMoment {
   time: string;
-  kind: EventMomentKind;
+  // Type connu (EventMomentKind) ou ajouté dans les réglages.
+  kind: string;
   minute: string;
   team: string;
   label: string;
@@ -123,6 +196,8 @@ export interface EventMoment {
 
 export interface EventSheet {
   event: string;
+  // Type d'événement (réglages) : libellés et moments proposés.
+  type: string;
   title: string;
   teams: string[];
   stage: string;

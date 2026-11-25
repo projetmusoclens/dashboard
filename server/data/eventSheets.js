@@ -7,6 +7,7 @@ const GENERIC = 'Les mots-clés génériques (worldcup2026, wc2026, fifaworldcup
 
 const EVENT_SHEET_SEEDS = {
   mexico_opening: {
+    type: 'sport_match',
     title: 'Cérémonie d’ouverture · Mexique – Afrique du Sud',
     teams: ['Mexique', 'Afrique du Sud'],
     stage: 'Match d’ouverture',
@@ -18,6 +19,7 @@ const EVENT_SHEET_SEEDS = {
     notes: 'Collecte dans une autre base de quartz, pas encore exportée vers le dashboard.',
   },
   france_paraguay: {
+    type: 'sport_match',
     title: 'France – Paraguay',
     teams: ['France', 'Paraguay'],
     stage: 'Huitième de finale',
@@ -28,6 +30,7 @@ const EVENT_SHEET_SEEDS = {
     notes: GENERIC,
   },
   fra_mar_qf: {
+    type: 'sport_match',
     title: 'France – Maroc',
     teams: ['France', 'Maroc'],
     stage: 'Quart de finale 1',
@@ -37,6 +40,7 @@ const EVENT_SHEET_SEEDS = {
     notes: `Virgule manquante dans la requête : "france" "maroc" a donné « francemaroc ». La collecte ne contient ni « france » ni « maroc » seuls, ce qui la biaise par rapport aux autres matchs. ${GENERIC}`,
   },
   esp_bel_qf: {
+    type: 'sport_match',
     title: 'Espagne – Belgique',
     teams: ['Espagne', 'Belgique'],
     stage: 'Quart de finale 2',
@@ -46,6 +50,7 @@ const EVENT_SHEET_SEEDS = {
     notes: 'Seul match sans les mots-clés génériques worldcup2026, wc2026 et fifaworldcup.',
   },
   nor_eng_qf: {
+    type: 'sport_match',
     title: 'Norvège – Angleterre',
     teams: ['Norvège', 'Angleterre'],
     stage: 'Quart de finale 3',
@@ -55,6 +60,7 @@ const EVENT_SHEET_SEEDS = {
     notes: `Virgule manquante dans la requête : "norway" "england" a donné « norwayengland » ; « norway » n’a jamais été cherché seul. ${GENERIC}`,
   },
   arg_sui_qf: {
+    type: 'sport_match',
     title: 'Argentine – Suisse',
     teams: ['Argentine', 'Suisse'],
     stage: 'Quart de finale 4',
@@ -64,6 +70,7 @@ const EVENT_SHEET_SEEDS = {
     notes: GENERIC,
   },
   fra_esp_df: {
+    type: 'sport_match',
     title: 'France – Espagne',
     teams: ['France', 'Espagne'],
     stage: 'Demi-finale 1',
@@ -73,6 +80,7 @@ const EVENT_SHEET_SEEDS = {
     notes: GENERIC,
   },
   eng_arg_df: {
+    type: 'sport_match',
     title: 'Angleterre – Argentine',
     teams: ['Angleterre', 'Argentine'],
     stage: 'Demi-finale 2',
@@ -82,6 +90,7 @@ const EVENT_SHEET_SEEDS = {
     notes: 'Heure du coup d’envoi (~19:00 UTC) à vérifier. Des backfills de ce match ont pu être enregistrés sous l’événement fra_eng_pf (erreur corrigée ensuite dans le compose). Le commentaire du compose indique par erreur « DF1 France-Espagne 14/07 ».',
   },
   fra_eng_pf: {
+    type: 'sport_match',
     title: 'France – Angleterre',
     teams: ['France', 'Angleterre'],
     stage: 'Match pour la 3e place',
@@ -91,6 +100,7 @@ const EVENT_SHEET_SEEDS = {
     notes: 'Peut contenir des backfills d’Angleterre – Argentine mal étiquetés (collectes twitter_engarg_bf_* ou tweets du 15/07).',
   },
   esp_arg_finale: {
+    type: 'sport_match',
     title: 'Espagne – Argentine',
     teams: ['Espagne', 'Argentine'],
     stage: 'Finale',
@@ -100,6 +110,7 @@ const EVENT_SHEET_SEEDS = {
     notes: GENERIC,
   },
   twitter_test_cron_live: {
+    type: 'other',
     title: 'Test de collecte automatique',
     teams: [],
     stage: 'Test',
@@ -109,6 +120,7 @@ const EVENT_SHEET_SEEDS = {
     notes: 'Test du déclenchement automatique de la collecte : probablement pas un corpus d’analyse.',
   },
   firehose: {
+    type: 'stream',
     title: 'Flux Bluesky complet',
     teams: [],
     stage: 'Flux continu',

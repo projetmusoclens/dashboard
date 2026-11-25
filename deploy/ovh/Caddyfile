@@ -2,3 +2,9 @@
 {$API_DOMAIN} {
 	reverse_proxy api:5055
 }
+
+# Instance de TP (profil « tp ») : son propre domaine, relayé vers le conteneur api-tp.
+# Sans TP_API_DOMAIN, le bloc prend un nom en .localhost : pas de demande de certificat, rien d'exposé.
+{$TP_API_DOMAIN:tp-desactive.localhost} {
+	reverse_proxy api-tp:5055
+}

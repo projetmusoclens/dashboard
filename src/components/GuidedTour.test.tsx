@@ -12,6 +12,11 @@ test('opens on the overview and navigates between tour steps', () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Étape suivante' }));
 
+  expect(screen.getByRole('dialog')).toHaveTextContent('Les événements');
+  expect(onNavigate).toHaveBeenCalledWith('events');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Étape suivante' }));
+
   expect(screen.getByRole('dialog')).toHaveTextContent('Explorer les publications');
   expect(onNavigate).toHaveBeenCalledWith('posts');
 });

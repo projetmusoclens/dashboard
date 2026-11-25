@@ -24,13 +24,14 @@ test('sheets are cleaned: known fields only, valid moments sorted by time', () =
     moments: [
       { time: '2026-07-18T21:40:00Z', kind: 'goal', minute: '40', team: 'France', label: 'But' },
       { time: 'pas une date', kind: 'goal' },
-      { time: '2026-07-18T21:00:00Z', kind: 'inconnu', label: 'Coup d’envoi' },
+      { time: '2026-07-18T21:00:00Z', kind: 'Pas valide !', label: 'Coup d’envoi' },
+      { time: '2026-07-18T21:50:00Z', kind: 'chant', label: 'Type ajouté dans les réglages' },
     ],
   });
   assert.equal(sheet.title, 'France – Angleterre');
-  assert.deepEqual(sheet.teams, ['France', 'Angleterre']);
+  assert.deepEqual([sheet.teams, sheet.type], [['France', 'Angleterre', 'Extra'], 'other']);
   assert.equal(sheet.hack, undefined);
-  assert.deepEqual(sheet.moments.map((moment) => [moment.time, moment.kind]), [['2026-07-18T21:00:00.000Z', 'other'], ['2026-07-18T21:40:00.000Z', 'goal']]);
+  assert.deepEqual(sheet.moments.map((moment) => [moment.time, moment.kind]), [['2026-07-18T21:00:00.000Z', 'other'], ['2026-07-18T21:40:00.000Z', 'goal'], ['2026-07-18T21:50:00.000Z', 'chant']]);
 });
 
 test('everyone reads the prefilled sheets; only admins change or reset them', async () => {
@@ -58,5 +59,19 @@ test('everyone reads the prefilled sheets; only admins change or reset them', as
     assert.equal((await call('DELETE', '/api/event-sheets/nouveau_match', null, 'admin')).body.sheet, null);
   } finally {
     server.close();
+  }
+});
+
+test('EVENT_SHEET_SEEDS=none hides the prefilled sheets (other corpus)', async () => {
+  const previous = process.env.EVENT_SHEET_SEEDS;
+  process.env.EVENT_SHEET_SEEDS = 'none';
+  const { server, call } = await startApp();
+  try {
+    assert.deepEqual((await call('GET', '/api/event-sheets')).body.sheets, []);
+    await call('PUT', '/api/event-sheets/manif_6_10', { title: 'Manifestation du 6 octobre', type: 'demonstration' }, 'admin');
+    assert.deepEqual((await call('GET', '/api/event-sheets')).body.sheets.map((sheet) => [sheet.event, sheet.type]), [['manif_6_10', 'demonstration']]);
+  } finally {
+    server.close();
+    if (previous === undefined) delete process.env.EVENT_SHEET_SEEDS; else process.env.EVENT_SHEET_SEEDS = previous;
   }
 });

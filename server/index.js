@@ -15,6 +15,7 @@ const { registerPostRoutes } = require('./routes/posts');
 const { registerConversationRoutes } = require('./routes/conversations');
 const { registerAccountRoutes, registerPublicAuthRoutes } = require('./routes/accounts');
 const { registerEventSheetRoutes } = require('./routes/eventSheets');
+const { createSettingsRoutes } = require('./routes/settings');
 const { createFailureLimiter, createUserAuth } = require('./middleware/auth');
 const { createProfileResolver } = require('./services/blueskyProfiles');
 
@@ -71,6 +72,9 @@ app.get('/api/health', async (req, res) => {
 });
 
 registerPublicAuthRoutes(app, { getStore, secret: AUTH_SECRET, limiter: createFailureLimiter(), safeHandler });
+// Réglages : titre lisible sans connexion (écran de connexion), le reste après authentification.
+const settingsRoutes = createSettingsRoutes({ getDb, safeHandler });
+settingsRoutes.registerPublic(app);
 
 const userAuth = createUserAuth({ getStore, secret: AUTH_SECRET });
 app.use('/api', userAuth);
@@ -132,6 +136,7 @@ warmRoutes = async () => {
 registerPostRoutes(app, routeDependencies);
 const conversationRoutes = registerConversationRoutes(app, routeDependencies);
 registerEventSheetRoutes(app, routeDependencies);
+settingsRoutes.register(app);
 
 app.use((error, req, res, next) => {
   console.error(error);

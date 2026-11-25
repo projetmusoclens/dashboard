@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2, Minimize2 } from 'lucide-react';
+import { Maximize2, Minimize2, PanelRightClose, PanelRightOpen, X } from 'lucide-react';
 // Rendu Sigma.js (WebGL) sur un graphe graphology ; dispositions dans utils/graphLayouts.
 // @ts-ignore
 import Graph from 'graphology';
@@ -16,6 +16,7 @@ import { buildSubgraph, DynamicData, edgesToCsv, nodesToCsv, postsToCsv, subgrap
 import { formatDuration, formatWindow, TimeMode, windowBounds, windowFor, windowSizeOptions, windowSum } from '../utils/graphTime';
 import GraphTimeBar, { NodeSparkline } from './GraphTimeBar';
 import { downloadFile, fileSlug } from '../utils/download';
+import { usePanelFlag } from '../utils/layout';
 
 interface GraphsTabProps {
   filters?: QueryParams;
@@ -115,6 +116,8 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [graphVersion, setGraphVersion] = useState(0);
   const [focusNode, setFocusNode] = useState<string | null>(null);
+  // Panneau latéral (détails, voisinage, sous-graphe) : tiroir, choix gardé par le navigateur.
+  const [panelOpen, setPanelOpen, togglePanel] = usePanelFlag('heimdall-panel-graphs');
   const [depth, setDepth] = useState(1);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [neighborQuery, setNeighborQuery] = useState('');
@@ -204,6 +207,9 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
     const links = (graphData?.links || []).filter((link) => nodeIds.has(link.source) && nodeIds.has(link.target));
     return { nodes, links };
   }, [graphData, minNodeValue]);
+
+  // Un nœud cliqué ouvre le panneau, pour afficher ses détails et son voisinage.
+  useEffect(() => { if (focusNode) setPanelOpen(true); }, [focusNode, setPanelOpen]);
 
   // Changer de type de graphe repart d'une sélection vide (les identifiants ne sont pas comparables).
   useEffect(() => {
@@ -501,7 +507,7 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [pseudoFullscreen]);
 
-  // Le graphe change de taille : Sigma doit recalculer sa zone de dessin.
+  // Le graphe change de taille (plein écran, panneau latéral ouvert ou fermé) : Sigma doit recalculer sa zone de dessin.
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       const renderer = sigmaRef.current;
@@ -510,7 +516,7 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
       renderer.refresh?.();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [fullscreen, pseudoFullscreen]);
+  }, [fullscreen, pseudoFullscreen, panelOpen]);
 
   const isFullscreen = fullscreen || pseudoFullscreen;
   const toggleFullscreen = () => {
@@ -673,6 +679,9 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
           {showEdges ? 'Masquer les arêtes' : 'Afficher les arêtes'}
         </button>
         <button type="button" onClick={resetView} style={pillButton(false)}>Reset view</button>
+        <button type="button" onClick={togglePanel} aria-expanded={panelOpen} style={{ ...pillButton(panelOpen, '#2a78d6'), display: 'inline-flex', alignItems: 'center', gap: 6 }} title={panelOpen ? 'Masquer le panneau latéral (détails, voisinage, sous-graphe)' : 'Afficher le panneau latéral (détails, voisinage, sous-graphe)'}>
+          {panelOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />} Panneau
+        </button>
         <button type="button" onClick={toggleFullscreen} style={{ ...pillButton(isFullscreen, '#2a78d6'), display: 'inline-flex', alignItems: 'center', gap: 6 }} title={isFullscreen ? 'Quitter le plein écran (Échap)' : 'Afficher le graphe en plein écran'}>
           {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />} {isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}
         </button>
@@ -767,7 +776,7 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
 
       {loadError && <div style={{ ...cardStyle, color: '#e34948', fontSize: 13 }}>Graphe indisponible : {loadError}</div>}
 
-      <div className="graphs-layout">
+      <div className={`graphs-layout ${panelOpen ? 'panel-open' : 'panel-closed'}`}>
         <div ref={canvasWrapRef} className={`graph-canvas-wrap ${pseudoFullscreen ? 'graph-canvas-wrap--fullscreen' : ''}`} style={{ minHeight: 720, border: '1px solid var(--border)', borderRadius: 16, overflow: 'hidden', background: 'var(--card-bg)', position: 'relative' }}>
           <div ref={containerRef} className="graph-canvas" style={{ width: '100%', height: '100%', minHeight: 720 }} />
           <button type="button" className="graph-fullscreen-button" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Quitter le plein écran' : 'Afficher le graphe en plein écran'} title={isFullscreen ? 'Quitter le plein écran (Échap)' : 'Plein écran'}>
@@ -807,7 +816,11 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
           )}
         </div>
 
-        <div className="graphs-side-panel">
+        <div className={`graphs-side-panel ${panelOpen ? 'open' : ''}`} aria-label="Panneau latéral du graphe">
+          <div className="graphs-side-head">
+            <span>Détails et sélection</span>
+            <button type="button" className="explorer-icon-btn" onClick={() => setPanelOpen(false)} aria-label="Fermer le panneau"><X size={15} /></button>
+          </div>
           <div style={{ ...cardStyle, minHeight: 140 }}>
             <div style={cardTitleStyle}>Détails du nœud</div>
             {focusNode && focusInfo ? (

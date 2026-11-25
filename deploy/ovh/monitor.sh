@@ -14,6 +14,13 @@ MEMORY_MIN_MB=${MONITOR_MEMORY_MIN_MB:-300}
 CERT_MIN_DAYS=${MONITOR_CERT_MIN_DAYS:-14}
 BACKUP_MAX_HOURS=${MONITOR_BACKUP_MAX_HOURS:-26}
 
+# Instance de TP active (profil « tp ») : son conteneur, son domaine et sa sauvegarde sont vérifiés aussi.
+TP_ENABLED=0
+[[ ",${COMPOSE_PROFILES:-}," == *",tp,"* ]] && [ -n "${TP_API_DOMAIN:-}" ] && TP_ENABLED=1
+services="mongo api caddy"; [ "$TP_ENABLED" = 1 ] && services+=" api-tp"
+domains="$API_DOMAIN"; [ "$TP_ENABLED" = 1 ] && domains+=" $TP_API_DOMAIN"
+databases="worldcup2026"; [ "$TP_ENABLED" = 1 ] && [ -n "${TP_MONGO_DB:-}" ] && databases+=" $TP_MONGO_DB"
+
 problems=()
 details=()
 problem() { problems+=("$1"); }
@@ -34,7 +41,7 @@ details+=("mémoire libre ${memory} Mo")
 [ "$memory" -lt "$MEMORY_MIN_MB" ] && problem "Mémoire disponible faible : ${memory} Mo (seuil ${MEMORY_MIN_MB} Mo)"
 
 # 3. Conteneurs : en marche, en bonne santé (mongo et api ont un healthcheck), sans redémarrages récents.
-for service in mongo api caddy; do
+for service in $services; do
   id=$(docker compose ps -q "$service" 2>/dev/null)
   if [ -z "$id" ]; then problem "Conteneur $service absent"; continue; fi
   state=$(docker inspect -f '{{.State.Status}}' "$id")
@@ -50,29 +57,35 @@ for service in mongo api caddy; do
   echo "$restarts" > "$previous_file"
 done
 
-# 4. L'API vue de l'extérieur du conteneur, à travers Caddy et HTTPS (même chemin que les utilisateurs).
-health=$(curl -fsS --max-time 15 "https://${API_DOMAIN}/api/health" 2>&1)
-if [ $? -ne 0 ]; then problem "API injoignable en HTTPS : ${health:0:200}"
-elif ! grep -q '"mongo":"ok"' <<<"$health"; then problem "API : MongoDB ne répond pas (${health:0:200})"
-else details+=("API ok"); fi
+# 4. Chaque API vue de l'extérieur du conteneur, à travers Caddy et HTTPS (même chemin que les utilisateurs).
+for domain in $domains; do
+  health=$(curl -fsS --max-time 15 "https://${domain}/api/health" 2>&1)
+  if [ $? -ne 0 ]; then problem "API ${domain} injoignable en HTTPS : ${health:0:200}"
+  elif ! grep -q '"mongo":"ok"' <<<"$health"; then problem "API ${domain} : MongoDB ne répond pas (${health:0:200})"
+  else details+=("API ${domain} ok"); fi
+done
 
-# 5. Certificat HTTPS : Caddy le renouvelle 30 jours avant l'échéance ; moins de CERT_MIN_DAYS jours = renouvellement en échec.
-expiry=$(echo | openssl s_client -servername "$API_DOMAIN" -connect "${API_DOMAIN}:443" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
-if [ -z "$expiry" ]; then problem "Certificat HTTPS illisible"
-else
-  days=$(( ($(date -d "$expiry" +%s) - $(date +%s)) / 86400 ))
-  details+=("certificat ${days} j")
-  [ "$days" -lt "$CERT_MIN_DAYS" ] && problem "Certificat HTTPS expirant dans ${days} jours"
-fi
+# 5. Certificats HTTPS : Caddy les renouvelle 30 jours avant l'échéance ; moins de CERT_MIN_DAYS jours = renouvellement en échec.
+for domain in $domains; do
+  expiry=$(echo | openssl s_client -servername "$domain" -connect "${domain}:443" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+  if [ -z "$expiry" ]; then problem "Certificat HTTPS illisible (${domain})"
+  else
+    days=$(( ($(date -d "$expiry" +%s) - $(date +%s)) / 86400 ))
+    details+=("certificat ${domain} ${days} j")
+    [ "$days" -lt "$CERT_MIN_DAYS" ] && problem "Certificat HTTPS de ${domain} expirant dans ${days} jours"
+  fi
+done
 
-# 6. Sauvegarde de la nuit.
-latest=$(ls -t backups/worldcup2026_*.archive.gz 2>/dev/null | head -1)
-if [ -z "$latest" ]; then problem "Aucune sauvegarde dans backups/"
-else
-  age=$(( ($(date +%s) - $(stat -c %Y "$latest")) / 3600 ))
-  details+=("sauvegarde il y a ${age} h")
-  [ "$age" -gt "$BACKUP_MAX_HOURS" ] && problem "Dernière sauvegarde il y a ${age} h ($latest)"
-fi
+# 6. Sauvegarde de la nuit, pour chaque base.
+for database in $databases; do
+  latest=$(ls -t backups/${database}_*.archive.gz 2>/dev/null | head -1)
+  if [ -z "$latest" ]; then problem "Aucune sauvegarde de ${database} dans backups/"
+  else
+    age=$(( ($(date +%s) - $(stat -c %Y "$latest")) / 3600 ))
+    details+=("sauvegarde ${database} il y a ${age} h")
+    [ "$age" -gt "$BACKUP_MAX_HOURS" ] && problem "Dernière sauvegarde de ${database} il y a ${age} h ($latest)"
+  fi
+done
 
 # Résultat.
 if [ ${#problems[@]} -eq 0 ]; then

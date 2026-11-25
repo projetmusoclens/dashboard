@@ -168,7 +168,7 @@ export function subgraphToGexf(nodes: SubgraphNode[], edges: SubgraphEdge[], met
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<gexf xmlns="http://gexf.net/1.3" xmlns:viz="http://gexf.net/1.3/viz" version="1.3">',
     `  <meta lastmodifieddate="${meta.generated_at.slice(0, 10)}">`,
-    '    <creator>Heimdall dashboard</creator>',
+    '    <creator>Dashboard</creator>',
     `    <description>${xml(`Sous-graphe ${meta.graph_type} · layout ${meta.layout} · filtres ${JSON.stringify(meta.filters)}${window}`)}</description>`,
     '  </meta>',
     dynamic

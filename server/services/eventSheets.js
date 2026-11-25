@@ -1,10 +1,11 @@
 const { EVENT_SHEET_SEEDS } = require('../data/eventSheets');
+const { MOMENT_KINDS, SLUG } = require('./settings');
 
-// Fiches des événements de collecte (matchs) : informations, méthodologie et déroulé (moments datés).
+// Fiches des événements de collecte (match, manifestation, élection…) : informations, méthodologie et
+// déroulé (moments datés). Le type d'événement (réglages) donne les libellés et les moments proposés.
 // Les fiches pré-remplies (data/eventSheets.js) servent de valeurs par défaut ; une fiche enregistrée
 // depuis le dashboard les remplace entièrement.
 
-const MOMENT_KINDS = ['kickoff', 'goal', 'penalty', 'yellow_card', 'red_card', 'substitution', 'var', 'halftime', 'second_half', 'extra_time', 'shootout', 'end', 'other'];
 const TEXT_LIMITS = { title: 200, stage: 120, venue: 200, score: 60, summary: 5000, keywords: 3000, collections: 3000, notes: 5000 };
 const MAX_MOMENTS = 300;
 const EVENT_ID = /^[a-z0-9_.-]{1,80}$/i;
@@ -19,12 +20,15 @@ const isoOrNull = (value) => {
 function cleanSheet(input = {}) {
   const sheet = {};
   Object.entries(TEXT_LIMITS).forEach(([field, max]) => { sheet[field] = text(input[field], max); });
-  sheet.teams = (Array.isArray(input.teams) ? input.teams : []).map((team) => text(team, 80)).filter(Boolean).slice(0, 2);
+  sheet.type = text(input.type, 40) || 'other';
+  // Participants (équipes, candidats, organisateurs… selon le type).
+  sheet.teams = (Array.isArray(input.teams) ? input.teams : []).map((team) => text(team, 80)).filter(Boolean).slice(0, 20);
   sheet.kickoff_at = isoOrNull(input.kickoff_at);
   sheet.moments = (Array.isArray(input.moments) ? input.moments : [])
     .map((moment) => ({
       time: isoOrNull(moment?.time),
-      kind: MOMENT_KINDS.includes(moment?.kind) ? moment.kind : 'other',
+      // Type connu ou ajouté dans les réglages (identifiant court) ; « other » sinon.
+      kind: typeof moment?.kind === 'string' && SLUG.test(moment.kind) ? moment.kind : 'other',
       minute: text(moment?.minute, 12),
       team: text(moment?.team, 80),
       label: text(moment?.label, 300),
@@ -62,13 +66,18 @@ function createSheetStore(getDb) {
 }
 
 // Toutes les fiches : celles enregistrées, et les fiches pré-remplies pour les autres événements.
+// Fiches pré-remplies de la Coupe du monde 2026 ; EVENT_SHEET_SEEDS=none les désactive (autre corpus, par
+// exemple une instance de TP sur une autre base : ses fiches se créent depuis l'onglet Événements).
+const seeds = () => (String(process.env.EVENT_SHEET_SEEDS || '').trim().toLowerCase() === 'none' ? {} : EVENT_SHEET_SEEDS);
+
 async function listSheets(store) {
   const saved = new Map((await store.list()).map((doc) => [String(doc._id), doc]));
-  const events = new Set([...Object.keys(EVENT_SHEET_SEEDS), ...saved.keys()]);
+  const prefilled = seeds();
+  const events = new Set([...Object.keys(prefilled), ...saved.keys()]);
   return Array.from(events).sort().map((event) => {
     const doc = saved.get(event);
     if (doc) return { ...withDefaults(event, doc), source: 'Modifiée dans le dashboard', updated_at: doc.updated_at || null, updated_by: doc.updated_by || null, customized: true };
-    return { ...withDefaults(event, EVENT_SHEET_SEEDS[event]), customized: false };
+    return { ...withDefaults(event, prefilled[event]), customized: false };
   });
 }
 

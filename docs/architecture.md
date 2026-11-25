@@ -15,14 +15,16 @@ Les routes lisent et valident les paramètres, les services normalisent les docu
 | `server/routes/posts.js` | Routes `/api/posts` (pagination `limit`/`skip`, tri `sort`, recherche `q`, type `kind`) et `/api/collection-runs`. |
 | `server/routes/analytics.js` | Routes `/api/stats`, `/api/graph`, `/api/stats/timeline` (pas adaptatif) et `POST /api/graph/subgraph` (posts d’un sous-graphe). |
 | `server/routes/conversations.js` | Routes `/api/conversations` (liste paginée, résumés en cache), `/api/conversation` (arbre d’une conversation depuis `rootId` ou `postId` : 5 000 posts affichés au plus, `pending` pour les réponses non chargées, `branch=<post_id>` pour charger une branche, `stats` sur toute la conversation) et `/api/conversation/export` (conversation entière en CSV ou JSON, envoyée par lots). |
+| `server/routes/settings.js` | Réglages partagés : `GET /api/settings/public` (titre, sans connexion, pour l’écran de connexion), `GET /api/settings` (tous) et `PUT /api/settings` (administrateurs ; sections `app`, `vocabularies`, `event_types`, `custom_dimensions`, `custom_moment_kinds` fusionnées, une liste de vocabulaire vide revient à sa valeur par défaut). |
+| `server/services/settings.js` | Valeurs par défaut (titre, listes des dimensions d’annotation `DEFAULT_VOCABULARIES`, types d’événement `DEFAULT_EVENT_TYPES`, `MOMENT_KINDS`), validation (`cleanSettings` : dimensions personnalisées `{id, label, kind, tab, options}`, types de moments ajoutés `{id, label, icon}`, acceptés dans les types d’événement), fusion et stockage dans la collection `settings` (document `_id: 'app'`, ou en mémoire). |
 | `server/routes/eventSheets.js` | Fiches des événements de collecte : `GET /api/event-sheets` (tous), `PUT` et `DELETE /api/event-sheets/:event` (administrateurs). |
-| `server/services/eventSheets.js` | Validation des fiches (`cleanSheet`), stockage dans la collection `event_sheets` (ou en mémoire) et fusion avec les fiches pré-remplies. |
-| `server/data/eventSheets.js` | Fiches pré-remplies d’après le document de contexte des collectes : tour, coup d’envoi (UTC), collectes, mots-clés, anomalies. |
+| `server/services/eventSheets.js` | Validation des fiches (`cleanSheet` : `type` d’événement, jusqu’à 20 participants, type de moment connu ou ajouté dans les réglages, identifiant court), stockage dans la collection `event_sheets` (ou en mémoire) et fusion avec les fiches pré-remplies. |
+| `server/data/eventSheets.js` | Fiches pré-remplies d’après le document de contexte des collectes (type, tour, coup d’envoi UTC, collectes, mots-clés, anomalies) et comptes rendus des matchs (`MATCH_REPORTS` : score, lieu, moments). |
 | `server/services/conversationTree.js` | Arbre léger d’une conversation (sur `post_facts`), sélection affichée et branches en attente, résumé, `raw_json` allégé pour l’affichage, lignes CSV. |
 | `server/routes/accounts.js` | Connexion, compte courant, gestion des utilisateurs (admin), annuaire, annotations (`/api/annotations`, import, export), partage (`/api/annotations/shares`) et détail par post (`/api/annotations/post` : mes annotations et celles qui me sont partagées). |
 | `server/services/conversations.js` | Rattachement des réponses à leur racine (collectée ou manquante) et résumés de conversations. |
 | `server/services/blueskyProfiles.js` | Noms, pseudos et avatars des comptes Bluesky (API publique de Bluesky, cache mémoire et collection `bluesky_profiles`, 7 jours). |
-| `server/services/accounts.js` | Hachage scrypt, jetons signés HMAC, validation, stockage MongoDB ou mémoire, création du premier admin. |
+| `server/services/accounts.js` | Validation des annotations (`cleanAnnotation` : champs texte `ANNOTATION_TEXT_FIELDS`, listes `ANNOTATION_LIST_FIELDS`, `actors`, `intensity`, `mixed_languages`, `moment_time`, `custom`), hachage scrypt, jetons signés HMAC, validation, stockage MongoDB ou mémoire, création du premier admin. |
 | `server/middleware/auth.js` | Vérification du jeton de session, rôle admin et limitation des échecs de connexion. |
 | `server/routes/collections.js` | Route `/api/collections` : collectes avec leur volume, leur événement (`collection_context.event`) et leur date de début (`started_at`), agrégées côté Mongo ou regroupées depuis l’archive. |
 | `server/services/normalization.js` | Forme canonique des posts, du contexte de collecte, des dates et des médias. |
@@ -47,16 +49,21 @@ La clé est dérivée des données : il n’existe pas de liste codée en dur ni
 | Fichier | Responsabilité |
 | --- | --- |
 | `src/index.tsx` | Point de montage React et styles globaux. |
-| `src/App.tsx` | Navigation, filtres, statistiques de la vue globale et thème ; chaque autre onglet charge ses propres données à l’ouverture. |
-| `src/config.tsx` | Titre, onglets et limites des graphes. |
+| `src/App.tsx` | Navigation (menu réductible), titre tiré des réglages, filtres, statistiques de la vue globale et thème ; chaque autre onglet charge ses propres données à l’ouverture. |
+| `src/config.tsx` | Titre par défaut, onglets et limites des graphes. |
+| `src/components/AppData.tsx` | Contexte `AppDataProvider` : réglages et fiches d’événement chargés une fois (`useAppData`, `useSettings`, `useEventTitles`) et aides `vocabulary`, `labelOf`, `eventTypeOf`. |
+| `src/components/EventsTab.tsx` | Onglet Événements : liste des événements (sélection et fiches sans posts), déroulé, informations et modification des fiches. |
+| `src/components/SettingsTab.tsx` | Onglet Réglages (administrateurs) : titre, listes des dimensions d’annotation, types d’événement. |
+| `src/components/AnnotationFields.tsx` | Onglets du formulaire d’annotation (`ANNOTATION_TABS`, et `annotationTabs` avec les dimensions personnalisées), listes, choix multiples, acteurs, échelle d’intensité, moments, et résumé d’une annotation (`annotationDetails`). |
+| `src/utils/layout.ts` | Seuil des grands écrans (`WIDE_SCREEN` = 1 500 px) et `usePersistentFlag` (préférence gardée dans le navigateur) pour le menu et les tiroirs. |
 | `src/components/ErrorBoundary.tsx` | Message d’erreur à la place d’une page blanche si un onglet plante. |
 | `src/App.css` et `src/index.css` | Mise en page et styles globaux. |
-| `src/components/OverviewTab.tsx` | Indicateurs et graphiques de synthèse. |
-| `src/components/ExplorerTab.tsx` | Lecteur-annotateur : liste filtrable, lecture, détails, annotations multiples par post, partage et exports. |
+| `src/components/OverviewTab.tsx` | Indicateurs et graphiques de synthèse (le déroulé des événements est passé dans l’onglet Événements). |
+| `src/components/ExplorerTab.tsx` | Lecteur-annotateur : liste filtrable, lecture, détails, tiroir d’annotation, annotations multiples par post, partage et exports (une colonne CSV par champ d’annotation). |
 | `src/components/GraphsTab.tsx` | Rendu Sigma, spatialisation, voisinage, sélection, graphe dynamique et export de sous-graphe. |
 | `src/components/GraphTimeBar.tsx` | Frise du graphe dynamique (volume par tranche, fenêtre, lecture) et courbe d’activité d’un nœud. |
 | `src/components/DashboardFilters.tsx` | Contrôles partagés de collectes (choix multiple, `collectionId=a,b`), plateforme, langue et période. |
-| `src/components/AnnotationPanel.tsx` | Panneau d’annotation commun à l’Explorer et à Threads (formulaire, mes annotations du post, annotations partagées) et hooks `useMyAnnotations`, `useDirectory`. |
+| `src/components/AnnotationPanel.tsx` | Panneau d’annotation commun à l’Explorer et à Threads (formulaire en onglets, moments proposés d’après la fiche de l’événement du post, mes annotations du post, annotations partagées) et hooks `useMyAnnotations`, `useDirectory`. |
 | `src/components/ThreadsTab.tsx` | Liste des conversations, lecture en arbre, annotation des posts et export d’une conversation. |
 | `src/components/AuthGate.tsx` | Écran de connexion et contexte de l’utilisateur connecté (`useAuth`). |
 | `src/components/UsersTab.tsx` | Gestion des comptes (administrateurs). |
@@ -70,11 +77,11 @@ La clé est dérivée des données : il n’existe pas de liste codée en dur ni
 | `src/utils/format.ts` | Formatage partagé des nombres et valeurs. |
 | `src/utils/languages.ts` | Libellés de langues et regroupement « Autres ». |
 | `src/utils/postRecord.ts` | Vue lecteur d’un post (raw_json X / Bluesky). |
-| `src/utils/annotations.ts` | Stockage local des annotations de l’Explorer. |
+| `src/utils/annotations.ts` | Modèle d’annotation (`Annotation`, `defaultAnnotation`, `ANNOTATION_FIELDS`, `isFilled`) et ancien stockage local de l’Explorer. |
 | `src/utils/graphLayouts.ts` | Spatialisations (graphology : ForceAtlas2, force, Noverlap, Louvain/circlepack) et dispositions géométriques. |
 | `src/utils/subgraphExport.ts` | Sous-graphe induit et exports JSON / CSV / GEXF (statique ou dynamique). |
-| `src/components/EventSheets.tsx` | Encadré « Déroulé du match » de la Vue globale, au-dessus de la courbe générale (courbe resserrée sur le match via `/api/stats/timeline` avec `startTime` / `endTime`, repères et déroulé), panneau de la fiche et formulaire de modification (administrateurs). |
-| `src/utils/events.ts` | Événements de collecte : libellés lisibles, regroupement des collectes par événement, libellé d’une sélection. |
+| `src/components/EventSheets.tsx` | Briques des fiches d’événement : `EventTimeline` (courbe resserrée via `/api/stats/timeline` avec `startTime` / `endTime`, repères et déroulé ; ajout d’un moment par bouton ou clic sur la courbe et suppression, pour les administrateurs), `momentMeta` (libellé et icône d’un type de moment connu ou ajouté), `EventDetails`, `EventSheetEditor` (libellés et moments selon le type) et icônes `MOMENT_KINDS`. |
+| `src/utils/events.ts` | Événements de collecte : libellés lisibles (titre et étape de la fiche, sinon dérivés de l’identifiant), regroupement des collectes par événement, libellé d’une sélection. |
 | `src/utils/graphTime.ts` | Fenêtres de temps du graphe dynamique : sommes sur une fenêtre, bornes, tailles proposées. |
 | `src/utils/download.ts` | Téléchargements et CSV côté navigateur. |
 | `src/App.test.tsx` et `src/setupTests.ts` | Test de rendu et configuration Testing Library. |
@@ -120,3 +127,9 @@ Avec `temporal=1`, chaque nœud et arête reçoit (`buildFactsTemporalGraph`, ou
 Chaque annotation est un document de `annotations` avec son identifiant, `created_at` et `updated_at` : `POST /api/annotations` en ajoute une, `PUT` et `DELETE /api/annotations/:id` la modifient ou la suppriment (seulement par son auteur). Le statut affiché dans la liste de l’Explorer est celui de l’annotation la plus récente.
 
 Le partage complet est stocké sur le compte du propriétaire (`users.shared_with`, `users.share_notes`) ; le partage annotation par annotation sur l’annotation elle-même (`annotations.shared_with`, `annotations.share_notes`, route `PUT /api/annotations/:id/share`). Quand `share_notes` vaut `false`, le commentaire libre est retiré de la réponse (`note_hidden: true`). Dans les deux cas, les destinataires lisent sans modifier, et la liste des destinataires n’est renvoyée qu’à l’auteur. `GET /api/annotations/shared-with-me` liste les posts dont une annotation est visible par l’utilisateur ; `/api/posts?ids=…` charge ces posts.
+
+**Champs.** Une annotation contient : `status`, `relevance`, `theme`, `tone`, `emotion`, `intensity` (0 à 5), `irony`, `content_type`, `interaction`, `actors` (`[{category, name, stance}]`, 20 au plus), `issues`, `toxicity`, `toxicity_level`, `media_types`, `media_role`, `lang_actual`, `mixed_languages`, `phase`, `moment_time` (ISO, un moment de la fiche), `dialogue`, `keywords`, `note`, et `custom` : les valeurs des dimensions personnalisées par identifiant (texte, liste de textes ou niveau 1–5, valeurs vides absentes ; colonnes `perso_<identifiant>` du CSV, y compris pour une dimension retirée des réglages qui a encore des valeurs). Les valeurs sont enregistrées en texte : modifier une liste dans les réglages ne change pas les annotations existantes, et une valeur absente de la liste s’affiche « (hors liste) ». Une dimension simple s’ajoute sans code depuis les réglages. Pour ajouter une dimension intégrée (widget particulier) : le champ dans `cleanAnnotation` (serveur), dans `Annotation`, `defaultAnnotation` et `ANNOTATION_FIELDS` (`src/utils/annotations.ts`), dans `ANNOTATION_TABS` et `annotationDetails` (`AnnotationFields.tsx`), sa liste dans `DEFAULT_VOCABULARIES` si besoin, et sa colonne dans l’export CSV de l’Explorer.
+
+## Mise en page : menu et tiroirs
+
+Sous `WIDE_SCREEN` (1 500 px), le menu de gauche est réduit aux icônes par défaut et les panneaux de droite (annotation dans l’Explorer et Threads, nœud dans Graphes) sont fermés : ils s’ouvrent en tiroir par-dessus le contenu (`position: fixed`, `transform`). Au-delà, ils sont ouverts dans la grille et peuvent être masqués (classes `panel-open` / `panel-closed`). Chaque choix est gardé dans `localStorage` (`heimdall-sidebar-collapsed`, `heimdall-panel-explorer`, `heimdall-panel-threads`, `heimdall-panel-graphs`).

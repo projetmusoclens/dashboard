@@ -29,7 +29,23 @@ test('hashes passwords and cleans annotations', () => {
   const hash = hashPassword('correct horse');
   assert.equal(verifyPassword('correct horse', hash), true);
   assert.equal(verifyPassword('wrong', hash), false);
-  assert.deepEqual(cleanAnnotation({ status: 'nope', relevance: 'oui', note: '  ok  ', extra: 'x' }), { status: 'a_analyser', relevance: 'oui', theme: '', tone: '', interaction: '', keywords: '', note: 'ok' });
+  const empty = {
+    theme: '', tone: '', interaction: '', keywords: '', emotion: '', irony: '', content_type: '', toxicity_level: '', media_role: '', lang_actual: '', phase: '', dialogue: '',
+    issues: [], toxicity: [], media_types: [], intensity: 0, mixed_languages: false, actors: [], moment_time: '', custom: {},
+  };
+  assert.deepEqual(cleanAnnotation({ status: 'nope', relevance: 'oui', note: '  ok  ', extra: 'x' }), { status: 'a_analyser', relevance: 'oui', ...empty, note: 'ok' });
+  // Dimensions supplémentaires : listes sans doublons, intensité bornée, acteurs vides écartés, moment daté.
+  const rich = cleanAnnotation({
+    emotion: ' Colère ', intensity: 9, issues: ['Racisme', 'Racisme', '', 'Politique'], toxicity: ['Insulte'],
+    actors: [{ category: 'Institution', name: 'FIFA', stance: 'Critique' }, { stance: 'Soutien' }], moment_time: '2026-07-18T21:03:00Z', mixed_languages: true,
+  });
+  assert.deepEqual([rich.emotion, rich.intensity, rich.issues, rich.toxicity, rich.actors, rich.moment_time, rich.mixed_languages],
+    ['Colère', 5, ['Racisme', 'Politique'], ['Insulte'], [{ category: 'Institution', name: 'FIFA', stance: 'Critique' }], '2026-07-18T21:03:00.000Z', true]);
+  assert.equal(cleanAnnotation({ moment_time: 'hier' }).moment_time, '');
+  // Dimensions personnalisées : identifiants courts, textes, listes et niveaux 1–5 ; valeurs vides retirées.
+  assert.deepEqual(cleanAnnotation({ custom: { cible: ' État ', roles: ['A', 'A', ''], niveau: 7, ok: 3, vide: '', 'Pas Valide': 'x', liste: [] } }).custom,
+    { cible: 'État', roles: ['A'], ok: 3 });
+  assert.deepEqual(cleanAnnotation({ custom: ['x'] }).custom, {});
 });
 
 test('admin creates accounts, annotators only see their own annotations', async () => {

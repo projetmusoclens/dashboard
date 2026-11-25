@@ -91,7 +91,7 @@ export interface DashboardData {
 export type SortKey = 'likes' | 'views' | 'reposts' | 'replies';
 export type PostSort = SortKey | 'date';
 export type PostKind = 'original' | 'reply' | 'retweet' | 'quote';
-export type TabId = 'overview' | 'posts' | 'threads' | 'graphs' | 'users';
+export type TabId = 'overview' | 'events' | 'posts' | 'threads' | 'graphs' | 'users' | 'settings';
 
 // Formats des requêtes et réponses de l'API.
 export * from './api';

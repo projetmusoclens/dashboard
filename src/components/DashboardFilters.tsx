@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Collection } from '../types';
 import { describeSelection, eventDate, groupByEvent } from '../utils/events';
+import { useEventTitles } from './AppData';
 import { langLabel } from '../utils/languages';
 
 interface DashboardFiltersProps {
@@ -19,8 +20,6 @@ interface DashboardFiltersProps {
   onEndDateChange: (value: string) => void;
 }
 
-const labelStyle: React.CSSProperties = { fontSize: 12, color: 'var(--text-muted)' };
-const selectStyle: React.CSSProperties = { padding: '0.5rem 0.75rem', borderRadius: 8 };
 
 // Liste déroulante à cases à cocher : une case par événement (toutes ses collectes à la fois).
 // Les collectes sans événement gardent chacune leur case. Aucune case cochée = toutes les collectes.
@@ -39,9 +38,10 @@ const CollectionPicker: React.FC<{ collections: Collection[]; selected: string[]
   }, [open]);
 
   // Options : un événement = toutes ses collectes ; une collecte sans événement = elle seule.
-  const options = useMemo(() => groupByEvent(collections).flatMap((group) => (group.event
+  const titles = useEventTitles();
+  const options = useMemo(() => groupByEvent(collections, titles).flatMap((group) => (group.event
     ? [{ key: `event:${group.event}`, label: group.label, ids: group.collections.map((collection) => collection.id), count: group.count, date: eventDate(group.firstAt) }]
-    : group.collections.map((collection) => ({ key: collection.id, label: collection.name, ids: [collection.id], count: collection.count, date: '' })))), [collections]);
+    : group.collections.map((collection) => ({ key: collection.id, label: collection.name, ids: [collection.id], count: collection.count, date: '' })))), [collections, titles]);
   const chosen = new Set(selected);
   const toggle = (ids: string[]) => {
     const all = ids.every((id) => chosen.has(id));
@@ -49,7 +49,7 @@ const CollectionPicker: React.FC<{ collections: Collection[]; selected: string[]
   };
   const needle = search.trim().toLowerCase();
   const visible = needle ? options.filter((option) => option.label.toLowerCase().includes(needle)) : options;
-  const label = describeSelection(collections, selected);
+  const label = describeSelection(collections, selected, titles);
   const hasEvents = collections.some((collection) => collection.event);
 
   return (
@@ -64,7 +64,7 @@ const CollectionPicker: React.FC<{ collections: Collection[]; selected: string[]
             <button type="button" onClick={() => setOpen(false)}>Fermer</button>
           </div>
           {options.length > 10 && (
-            <input className="collection-picker-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={hasEvents ? 'Filtrer : pays, match…' : 'Filtrer les collectes…'} aria-label="Filtrer" autoFocus />
+            <input className="collection-picker-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={hasEvents ? 'Filtrer les événements…' : 'Filtrer les collectes…'} aria-label="Filtrer" autoFocus />
           )}
           {!visible.length && <div className="collection-picker-empty">Aucun résultat.</div>}
           {visible.map((option) => {
@@ -97,33 +97,39 @@ const DashboardFilters: React.FC<DashboardFiltersProps> = ({
   onStartDateChange,
   onEndDateChange,
 }) => (
-  <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
+  // Chaque filtre garde son libellé collé à son champ, même quand la ligne passe à la ligne.
+  <div className="filters">
     {collections.length > 0 && (
-      <>
-        <label htmlFor="collection-filter" style={labelStyle}>{collections.some((collection) => collection.event) ? 'Événements :' : 'Collectes :'}</label>
+      <div className="filter filter-collections">
+        <label htmlFor="collection-filter">{collections.some((collection) => collection.event) ? 'Événements' : 'Collectes'}</label>
         <CollectionPicker collections={collections} selected={selectedCollections} onChange={onCollectionsChange} />
-      </>
+      </div>
     )}
-
-    <label htmlFor="platform-filter" style={labelStyle}>Plateforme :</label>
-    <select id="platform-filter" value={platform} onChange={(event) => onPlatformChange(event.target.value)} style={selectStyle}>
-      <option value="">Toutes les plateformes</option>
-      <option value="twitter">Twitter</option>
-      <option value="bluesky">Bluesky</option>
-    </select>
-
-    <label htmlFor="language-filter" style={labelStyle}>Langue :</label>
-    <select id="language-filter" value={language} onChange={(event) => onLanguageChange(event.target.value)} style={selectStyle}>
-      <option value="">Toutes les langues</option>
-      {Object.entries(languages)
-        .sort((left, right) => right[1] - left[1])
-        .map(([code, count]) => <option key={code} value={code}>{langLabel(code)} ({count})</option>)}
-    </select>
-
-    <label htmlFor="start-date-filter" style={labelStyle}>Du :</label>
-    <input id="start-date-filter" type="date" value={startDate} onChange={(event) => onStartDateChange(event.target.value)} />
-    <label htmlFor="end-date-filter" style={labelStyle}>Au :</label>
-    <input id="end-date-filter" type="date" value={endDate} onChange={(event) => onEndDateChange(event.target.value)} />
+    <div className="filter">
+      <label htmlFor="platform-filter">Plateforme</label>
+      <select id="platform-filter" value={platform} onChange={(event) => onPlatformChange(event.target.value)}>
+        <option value="">Toutes</option>
+        <option value="twitter">Twitter</option>
+        <option value="bluesky">Bluesky</option>
+      </select>
+    </div>
+    <div className="filter">
+      <label htmlFor="language-filter">Langue</label>
+      <select id="language-filter" value={language} onChange={(event) => onLanguageChange(event.target.value)}>
+        <option value="">Toutes les langues</option>
+        {Object.entries(languages)
+          .sort((left, right) => right[1] - left[1])
+          .map(([code, count]) => <option key={code} value={code}>{langLabel(code)} ({count})</option>)}
+      </select>
+    </div>
+    <div className="filter filter-date">
+      <label htmlFor="start-date-filter">Du</label>
+      <input id="start-date-filter" type="date" value={startDate} onChange={(event) => onStartDateChange(event.target.value)} />
+    </div>
+    <div className="filter filter-date">
+      <label htmlFor="end-date-filter">Au</label>
+      <input id="end-date-filter" type="date" value={endDate} onChange={(event) => onEndDateChange(event.target.value)} />
+    </div>
   </div>
 );
 

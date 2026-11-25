@@ -295,6 +295,36 @@ Après un `git push` sur `main`, Vercel se met à jour seul. Sur le serveur :
 
 Le script récupère le code, reconstruit l’API et la redémarre (quelques secondes d’interruption). MongoDB et Caddy ne sont pas touchés.
 
+## Deuxième instance : TP « manifestations étudiantes »
+
+Même code, même serveur, même conteneur MongoDB, mais **tout le reste est séparé** :
+
+| | Instance principale | Instance de TP |
+| --- | --- | --- |
+| Base | `worldcup2026` | `TP_MONGO_DB` (`manif_france_2026`) |
+| Utilisateur MongoDB | `MONGO_APP_USER` (worldcup2026 seulement) | `TP_MONGO_USER` (base du TP seulement) |
+| Conteneur | `api` | `api-tp` (profil Docker `tp`) |
+| Domaine | `API_DOMAIN` | `TP_API_DOMAIN` |
+| Clé de session | `AUTH_SECRET` | `TP_AUTH_SECRET` |
+| Comptes, annotations, réglages, fiches | dans `worldcup2026` | dans la base du TP |
+| Frontend | projet Vercel actuel | nouveau projet Vercel |
+
+Un compte du TP n'existe pas dans l'instance principale, une session de l'une n'est pas valable sur l'autre, et l'API du TP ne peut pas lire `worldcup2026` (son utilisateur MongoDB n'a de droits que sur sa base). L'instance de TP n'a pas les fiches pré-remplies de la Coupe du monde (`EVENT_SHEET_SEEDS=none`) : ses fiches se créent dans l'onglet Événements.
+
+**Mise en place** (sur le serveur, dans `~/dashboard/deploy/ovh`) :
+
+1. **Domaine** : sans nom de domaine, prendre celui de l'API principale précédé de `tp.` (par exemple `tp.51-75-1-2.sslip.io` si `API_DOMAIN=51-75-1-2.sslip.io`) : sslip.io le fait pointer vers la même IP, aucun réglage DNS. Avec un nom de domaine : un enregistrement A vers l'IP du serveur.
+2. **`.env`** : remplir la section « Instance de TP » (voir `.env.example`) et décommenter `COMPOSE_PROFILES=tp`. Mots de passe et clé avec `openssl rand -hex 24`, différents de ceux de l'instance principale.
+3. **Utilisateur MongoDB du TP** : `./create-tp-user.sh` (relançable : il remet le mot de passe et les droits à jour).
+4. **Démarrage** : `docker compose up -d --build --no-deps api-tp` construit et démarre `api-tp` seul (`--no-deps` : ni `api` ni `mongo` ne sont touchés). Puis `docker compose up -d --no-deps caddy` relance Caddy avec le nouveau domaine : l'API principale est injoignable quelques secondes, à faire quand personne ne l'utilise. Vérifier : `curl https://<TP_API_DOMAIN>/api/health`. Le premier démarrage construit `post_facts` pour la base du TP (quelques secondes pour 100 000 posts).
+5. **Frontend** : nouveau projet Vercel sur le même dépôt, avec `REACT_APP_API_BASE_URL=https://<TP_API_DOMAIN>` et `REACT_APP_TITLE` (même valeur que `TP_APP_TITLE`) ; mettre son adresse dans `TP_ALLOWED_ORIGINS`, puis `docker compose up -d api-tp`.
+6. **Premier administrateur** : `TP_ADMIN_USERNAME` / `TP_ADMIN_PASSWORD` le créent au démarrage si la base du TP n'a aucun compte ; on peut ensuite vider ces deux lignes. Le titre vient de `TP_APP_TITLE` : le site du TP a son propre nom dès le départ. Se connecter, puis créer les comptes des étudiants (onglet Utilisateurs). Les fiches d'événement sont facultatives : sans fiche, un événement s'affiche sous son identifiant (`manif_6_10`).
+7. **Surveillance** : ajouter un moniteur UptimeRobot sur `https://<TP_API_DOMAIN>/api/health`. `monitor.sh` vérifie déjà le conteneur, le domaine, le certificat et la sauvegarde du TP, et `backup.sh` sauvegarde aussi sa base.
+
+**Mettre à jour** : `./update.sh` reconstruit les deux API ; `./update.sh api-tp` seulement celle du TP, `./update.sh api` seulement la principale. Les deux instances utilisent le code du dépôt cloné sur le serveur : pour donner au TP une version que l'instance principale n'a pas encore, faire `git checkout <branche>` puis `docker compose up -d --build api-tp`, sans lancer `./update.sh`.
+
+**Arrêter le TP** : `docker compose --profile tp stop api-tp && docker compose --profile tp rm -f api-tp`, puis retirer `tp` de `COMPOSE_PROFILES` (le conteneur disparaît, la base reste). Pour supprimer aussi les données, après une dernière sauvegarde : `db.getSiblingDB('manif_france_2026').dropDatabase()` et `db.getSiblingDB('manif_france_2026').dropUser('tp_api')` dans `mongosh` (compte administrateur).
+
 ## Limites connues
 
 - **Mise en veille** : en offre gratuite, Render arrête l’API après environ 15 minutes sans trafic. Le premier appel suivant prend 30 à 60 secondes ; l’écran de connexion l’indique.

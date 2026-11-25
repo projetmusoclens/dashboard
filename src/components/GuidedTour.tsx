@@ -15,9 +15,14 @@ const STEPS: { tab: TabId; title: string; description: string }[] = [
     description: 'Commencez par les indicateurs et les tendances pour situer le volume, les langues et les plateformes des publications.',
   },
   {
+    tab: 'events',
+    title: 'Les événements',
+    description: 'Chaque événement collecté (match, manifestation, élection…) a sa fiche : courbe des posts resserrée sur l’événement avec ses moments clés, informations et méthodologie de la collecte.',
+  },
+  {
     tab: 'posts',
     title: 'Explorer les publications',
-    description: 'Parcourez les tweets X et posts Bluesky, filtrez-les, lisez chaque publication en détail et annotez-la. « Voir le thread » ouvre sa conversation ; « Exporter » récupère vos annotations.',
+    description: 'Parcourez les tweets X et posts Bluesky, filtrez-les, lisez chaque publication en détail et annotez-la : le bouton « Annoter » ouvre le panneau et ses onglets (émotions, acteurs, enjeux, toxicité…). « Voir le thread » ouvre sa conversation ; « Exporter » récupère vos annotations.',
   },
   {
     tab: 'threads',

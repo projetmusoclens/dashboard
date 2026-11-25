@@ -1,20 +1,18 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   PieChart, Pie, Cell, Tooltip, BarChart, Bar, LabelList,
   XAxis, YAxis, CartesianGrid, ResponsiveContainer, LineChart, Line, Legend,
 } from 'recharts';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Collection, CollectionStats, DashboardData, EventSheet, QueryParams, TimelineResponse } from '../types';
-import api from '../services/api';
-import { useAuth } from './AuthGate';
-import { EventSheetEditor, MatchCard } from './EventSheets';
+import { Collection, CollectionStats, DashboardData, TimelineResponse } from '../types';
+import { useEventTitles } from './AppData';
 import { CHART_COLORS } from '../data/dashboardData';
 import KpiCard from './KpiCard';
 import { fmtNum } from '../utils/format';
 import { groupLanguages, LanguageSlice } from '../utils/languages';
 import { eventLabel, groupByEvent } from '../utils/events';
 
-interface OverviewTabProps { data: DashboardData; timeline?: TimelineResponse | null; collections?: Collection[]; filters?: QueryParams }
+interface OverviewTabProps { data: DashboardData; timeline?: TimelineResponse | null; collections?: Collection[] }
 
 export const PLATFORM_META: Record<string, { label: string; color: string }> = {
   twitter: { label: 'Twitter', color: '#2a78d6' },
@@ -79,35 +77,9 @@ const StatCells: React.FC<{ item: Omit<CollectionStats, 'collection_name'> }> = 
   );
 };
 
-const OverviewTab: React.FC<OverviewTabProps> = ({ data, timeline = null, collections = [], filters = {} }) => {
-  const { user } = useAuth();
-  // Fiches des événements de collecte (matchs) : lues par tous, modifiées par les administrateurs.
-  const [sheets, setSheets] = useState<EventSheet[]>([]);
-  const [editing, setEditing] = useState<EventSheet | null>(null);
-  const [sheetSaving, setSheetSaving] = useState(false);
-  const [sheetError, setSheetError] = useState<string | null>(null);
-  useEffect(() => {
-    api.getEventSheets().then((result) => setSheets(result.sheets)).catch(() => setSheets([]));
-  }, []);
-  const replaceSheet = (event: string, sheet: EventSheet | null) => setSheets((current) => (sheet ? [...current.filter((item) => item.event !== event), sheet] : current.filter((item) => item.event !== event)));
-  const saveSheet = async (sheet: EventSheet) => {
-    setSheetSaving(true);
-    setSheetError(null);
-    try {
-      const result = await api.saveEventSheet(sheet.event, sheet);
-      replaceSheet(sheet.event, result.sheet);
-      setEditing(null);
-    } catch (error: any) {
-      setSheetError(error.message || String(error));
-    } finally {
-      setSheetSaving(false);
-    }
-  };
-  const resetSheet = async (sheet: EventSheet) => {
-    if (!window.confirm(`Revenir à la fiche pré-remplie de « ${sheet.title || sheet.event} » ? Les modifications enregistrées seront perdues.`)) return;
-    const result = await api.resetEventSheet(sheet.event).catch(() => null);
-    if (result) replaceSheet(sheet.event, result.sheet);
-  };
+const OverviewTab: React.FC<OverviewTabProps> = ({ data, timeline = null, collections = [] }) => {
+  // Libellés des événements tirés de leur fiche (onglet Événements).
+  const titles = useEventTitles();
 
   // Tableau regroupé par événement (collection_context.event) : une ligne par événement, totaux de ses collectes.
   // Une collecte sans événement garde sa propre ligne.
@@ -116,15 +88,15 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ data, timeline = null, collec
     data.collection_stats.forEach((item) => {
       const event = item.event || '';
       const key = event ? `event:${event}` : item.collection_name;
-      const row = rows.get(key) || { key, event, label: event ? eventLabel(event) : item.collection_name, total: { count: 0, reposts: 0, quotes: 0, emojis: 0, links: 0, link_rate: 0 } };
+      const row = rows.get(key) || { key, event, label: event ? eventLabel(event, titles) : item.collection_name, total: { count: 0, reposts: 0, quotes: 0, emojis: 0, links: 0, link_rate: 0 } };
       (['count', 'reposts', 'quotes', 'emojis', 'links'] as const).forEach((metric) => { row.total[metric] += item[metric] || 0; });
       row.total.link_rate = row.total.count ? (row.total.links / row.total.count) * 100 : 0;
       rows.set(key, row);
     });
     // Même ordre que le sélecteur : chronologique (début de la collecte), puis par volume.
-    const order = new Map(groupByEvent(collections).map((group, index) => [group.event, index]));
+    const order = new Map(groupByEvent(collections, titles).map((group, index) => [group.event, index]));
     return Array.from(rows.values()).sort((left, right) => (order.get(left.event) ?? 999) - (order.get(right.event) ?? 999) || right.total.count - left.total.count);
-  }, [data.collection_stats, collections]);
+  }, [data.collection_stats, collections, titles]);
   const [typeSlide, setTypeSlide] = useState(0);
   // Seuils du regroupement « Autres » : part minimale d'une langue et nombre maximal de parts.
   const [langMinShare, setLangMinShare] = useState(0.01);
@@ -137,14 +109,6 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ data, timeline = null, collec
   const multiPlatform = presentPlatforms.length > 1;
 
   const timelinePoints = timeline?.points || [];
-  // Événements présents dans la sélection, dans l'ordre chronologique du filtre, et leurs fiches.
-  const selectionSheets = useMemo(() => {
-    const present = new Set(data.collection_stats.map((item) => item.event).filter(Boolean));
-    return groupByEvent(collections)
-      .filter((group) => present.has(group.event))
-      .map((group) => sheets.find((sheet) => sheet.event === group.event))
-      .filter((sheet): sheet is EventSheet => Boolean(sheet));
-  }, [data.collection_stats, collections, sheets]);
 
   const timelinePlatforms = (timeline?.platforms || []).filter((platform) => timelinePoints.some((point) => Number(point[platform]) > 0));
   const bucketMinutes = timeline?.bucket_minutes || 60;
@@ -221,20 +185,6 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ data, timeline = null, collec
         ))}
       </div>
 
-      {/* « Déroulé du match », au-dessus de la courbe générale : courbe resserrée sur le match, moments clés,
-          fiche dans un panneau dédié. Repliable par tous, modifiable par les administrateurs. */}
-      {selectionSheets.length > 0 && (
-        <div style={{ ...cardStyle, padding: '1rem', marginBottom: '1rem' }}>
-          <MatchCard
-            sheets={selectionSheets}
-            collections={collections}
-            filters={filters}
-            canEdit={user.role === 'admin'}
-            onEdit={(sheet) => { setSheetError(null); setEditing(sheet); }}
-            onReset={resetSheet}
-          />
-        </div>
-      )}
 
       <div style={{ ...cardStyle, padding: '1rem', marginBottom: '1rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -275,7 +225,6 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ data, timeline = null, collec
         )}
       </div>
 
-      {editing && <EventSheetEditor sheet={editing} saving={sheetSaving} error={sheetError} onSave={saveSheet} onClose={() => setEditing(null)} />}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginBottom: '1.5rem' }}>
         <KpiCard label="Total posts" value={fmtNum(total)} sub={multiPlatform || !presentPlatforms[0] ? 'total' : `100 % ${platformLabel(presentPlatforms[0])}`} accent />

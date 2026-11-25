@@ -18,8 +18,12 @@ const SPECIAL: Record<string, string> = { firehose: 'Flux Bluesky (firehose)' };
 
 export const NO_EVENT = '';
 
-export function eventLabel(event: string | undefined): string {
+// titles : libellés tirés des fiches d'événement (prioritaires) ; sinon, déduits de l'identifiant.
+export type EventTitles = Record<string, string>;
+
+export function eventLabel(event: string | undefined, titles: EventTitles = {}): string {
   if (!event) return 'Sans événement';
+  if (titles[event]) return titles[event];
   if (SPECIAL[event]) return SPECIAL[event];
   const parts = event.toLowerCase().split('_').filter(Boolean);
   const stage = STAGES[parts[parts.length - 1]] ? parts.pop() : undefined;
@@ -37,11 +41,11 @@ export interface EventGroup {
 
 // Collectes regroupées par événement : ordre chronologique (premier post), « Sans événement » en dernier.
 // Dans un événement, la collecte la plus volumineuse d'abord.
-export function groupByEvent(collections: Collection[]): EventGroup[] {
+export function groupByEvent(collections: Collection[], titles: EventTitles = {}): EventGroup[] {
   const groups = new Map<string, EventGroup>();
   collections.forEach((collection) => {
     const event = collection.event || NO_EVENT;
-    const group = groups.get(event) || { event, label: eventLabel(event), count: 0, firstAt: null, collections: [] };
+    const group = groups.get(event) || { event, label: eventLabel(event, titles), count: 0, firstAt: null, collections: [] };
     group.count += collection.count;
     group.collections.push(collection);
     if (collection.first_at && (!group.firstAt || collection.first_at < group.firstAt)) group.firstAt = collection.first_at;
@@ -55,12 +59,12 @@ export function groupByEvent(collections: Collection[]): EventGroup[] {
 }
 
 // Libellé d'une sélection : les événements entièrement cochés sont nommés, le reste compté en collectes.
-export function describeSelection(collections: Collection[], selected: string[]): string {
+export function describeSelection(collections: Collection[], selected: string[], titles: EventTitles = {}): string {
   if (!selected.length) return collections.some((collection) => collection.event) ? 'tous les événements' : 'toutes les collectes';
   const chosen = new Set(selected);
   const parts: string[] = [];
   let loose = 0;
-  groupByEvent(collections).forEach((group) => {
+  groupByEvent(collections, titles).forEach((group) => {
     const picked = group.collections.filter((collection) => chosen.has(collection.id));
     if (!picked.length) return;
     if (group.event && picked.length === group.collections.length) parts.push(group.label);

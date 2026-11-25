@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Copy, Download, ExternalLink, GitBranch, Info, PencilLine, Search, Share2, X, ZoomIn } from 'lucide-react';
 import api from '../services/api';
-import { AnnotationShares, Post, PostKind, PostSort, QueryParams, SharedPostRef, StoredAnnotation } from '../types';
+import { AnnotationShares, AppSettings, Post, PostKind, PostSort, QueryParams, SharedPostRef, StoredAnnotation } from '../types';
 import { fmtNum } from '../utils/format';
 import { langLabel } from '../utils/languages';
 import { downloadFile, toCsv } from '../utils/download';
@@ -10,6 +10,8 @@ import { Annotation, annotationKey, defaultAnnotation, loadAnnotations, RELEVANC
 import AnnotationPanel, { formatDate, fromServer, useDirectory, useMyAnnotations } from './AnnotationPanel';
 import { useAuth } from './AuthGate';
 import { platformLabel } from './OverviewTab';
+import { usePanelFlag } from '../utils/layout';
+import { useAppData } from './AppData';
 
 interface ExplorerTabProps {
   filters: QueryParams;
@@ -74,11 +76,34 @@ const DetailSection: React.FC<{ title: string; rows: [string, React.ReactNode][]
 // « a, b et c »
 const frenchList = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}`);
 
-const ANNOTATION_HEADERS = ['annotation_id', 'statut', 'pertinence', 'theme', 'tonalite', 'interaction', 'mots_cles', 'commentaire', 'annotation_creee_le', 'annotation_modifiee_le'];
-const annotationCells = (item: StoredAnnotation) => [item.id, item.status, item.relevance, item.theme, item.tone, item.interaction, item.keywords, item.note, item.created_at, item.updated_at];
+// Colonnes des exports CSV d'annotations : une par champ ; les listes sont jointes par « | », les acteurs
+// écrits « catégorie : nom (position) ».
+const ANNOTATION_HEADERS = [
+  'annotation_id', 'statut', 'pertinence', 'theme', 'tonalite', 'emotion', 'intensite', 'ironie_humour', 'type_contenu', 'interaction',
+  'acteurs', 'enjeux', 'toxicite', 'gravite', 'types_media', 'role_media', 'langue_reelle', 'melange_langues', 'phase', 'moment', 'dialogue',
+  'mots_cles', 'commentaire', 'annotation_creee_le', 'annotation_modifiee_le',
+];
+const joinList = (values?: string[]) => (values || []).join(' | ');
+const annotationCells = (item: StoredAnnotation) => [
+  item.id, item.status, item.relevance, item.theme, item.tone, item.emotion, item.intensity || '', item.irony, item.content_type, item.interaction,
+  (item.actors || []).map((actor) => `${actor.category}${actor.name ? ` : ${actor.name}` : ''}${actor.stance ? ` (${actor.stance})` : ''}`).join(' | '),
+  joinList(item.issues), joinList(item.toxicity), item.toxicity_level, joinList(item.media_types), item.media_role, item.lang_actual, item.mixed_languages ? 'oui' : '',
+  item.phase, item.moment_time, item.dialogue, item.keywords, item.note, item.created_at, item.updated_at,
+];
+// Dimensions ajoutées dans les réglages : une colonne « perso_<identifiant> » chacune, plus celles retirées des
+// réglages mais présentes dans les annotations exportées.
+const customColumns = (settings: AppSettings, items: StoredAnnotation[]) => Array.from(new Set([
+  ...settings.custom_dimensions.map((dimension) => dimension.id),
+  ...items.flatMap((item) => Object.keys(item.custom || {})),
+]));
+const customCells = (columns: string[], item: StoredAnnotation) => columns.map((id) => {
+  const value = item.custom?.[id];
+  return Array.isArray(value) ? joinList(value) : value ?? '';
+});
 
 const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOpenThread }) => {
   const { user } = useAuth();
+  const { settings } = useAppData();
   const legacyFlag = `heimdall-explorer-annotations:imported:${user.id}`;
   const availablePlatforms = useMemo<Platform[]>(() => {
     if (filters.platform) return PLATFORMS.filter((platform) => platform === filters.platform);
@@ -108,7 +133,9 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [zoomUrl, setZoomUrl] = useState<string | null>(null);
-  const [annotationOpen, setAnnotationOpen] = useState(false);
+  // Panneau d'annotation : tiroir ouvert par « Annoter » (inséré à côté du post sur un grand écran,
+  // par-dessus sinon) ; ouvert ou fermé selon le dernier choix fait dans ce navigateur.
+  const [annotationOpen, setAnnotationOpen, toggleAnnotation] = usePanelFlag('heimdall-panel-explorer');
   const [exportOpen, setExportOpen] = useState(false);
   const [toast, setToast] = useState('');
 
@@ -312,8 +339,9 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
       downloadFile(JSON.stringify(enriched, null, 2), `corpus_${activePlatform}_annote_${stamp}.json`, 'application/json;charset=utf-8');
     } else {
       // Une ligne par annotation des posts de la liste.
-      const headers = ['annotateur', 'plateforme', 'publication_id', 'url', 'collecte', 'date_publication', 'date_collecte', 'auteur', 'compte', 'texte', ...ANNOTATION_HEADERS];
-      const rows = withAnnotations.flatMap(({ record, items }) => items.map((item) => [user.username, record.platform, record.id, record.url, record.collection, record.createdAt, record.collectedAt, record.author.name, record.author.handle, record.text, ...annotationCells(item)]));
+      const columns = customColumns(settings, withAnnotations.flatMap(({ items }) => items));
+      const headers = ['annotateur', 'plateforme', 'publication_id', 'url', 'collecte', 'date_publication', 'date_collecte', 'auteur', 'compte', 'texte', ...ANNOTATION_HEADERS, ...columns.map((id) => `perso_${id}`)];
+      const rows = withAnnotations.flatMap(({ record, items }) => items.map((item) => [user.username, record.platform, record.id, record.url, record.collection, record.createdAt, record.collectedAt, record.author.name, record.author.handle, record.text, ...annotationCells(item), ...customCells(columns, item)]));
       if (!rows.length) { showToast('Aucune annotation dans cette liste'); return; }
       downloadFile(toCsv(headers, rows), `annotations_${activePlatform}_${stamp}.csv`, 'text/csv;charset=utf-8');
     }
@@ -326,8 +354,9 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
     try {
       const { annotations: items } = await api.exportAnnotations(scope);
       if (!items.length) { showToast('Aucune annotation enregistrée'); return; }
-      const headers = ['annotateur', 'plateforme', 'publication_id', 'auteur', 'collecte', 'date_publication', 'langue', 'texte', ...ANNOTATION_HEADERS];
-      const rows = items.map((item) => [item.username, item.platform, item.post_id, item.post?.author_handle, item.post?.collection_name, item.post?.timestamp, item.post?.lang, item.post?.text, ...annotationCells(item)]);
+      const columns = customColumns(settings, items);
+      const headers = ['annotateur', 'plateforme', 'publication_id', 'auteur', 'collecte', 'date_publication', 'langue', 'texte', ...ANNOTATION_HEADERS, ...columns.map((id) => `perso_${id}`)];
+      const rows = items.map((item) => [item.username, item.platform, item.post_id, item.post?.author_handle, item.post?.collection_name, item.post?.timestamp, item.post?.lang, item.post?.text, ...annotationCells(item), ...customCells(columns, item)]);
       downloadFile(toCsv(headers, rows), `annotations_${scope === 'all' ? 'equipe' : user.username}_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8');
       showToast(`${rows.length} annotation(s) exportée(s)`);
     } catch (error: any) {
@@ -453,7 +482,6 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
           ))}
         </div>
         <div className="explorer-actions">
-          <button type="button" className="explorer-btn explorer-mobile-annotate" onClick={() => setAnnotationOpen((open) => !open)}><PencilLine size={13} /> Annoter</button>
           <button type="button" className="explorer-btn" onClick={openShareDialog} title="Partager toutes vos annotations avec une ou plusieurs personnes">
             <Share2 size={13} /> Tout partager{shares?.shared_with.length ? ` (${shares.shared_with.length})` : ''}
           </button>
@@ -471,7 +499,7 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
         </div>
       </div>
 
-      <div className="explorer-workspace">
+      <div className={`explorer-workspace ${annotationOpen ? 'panel-open' : 'panel-closed'}`}>
         <aside className="explorer-pane explorer-left">
           <div className="explorer-filters">
             <div className="explorer-view-toggle" role="tablist" aria-label="Posts affichés">
@@ -572,6 +600,10 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
           <div className="explorer-reader-top">
             <div className="explorer-position">{current ? `${current.platform === 'bluesky' ? 'Post' : 'Tweet'} ${position + 1} / ${filtered.length}` : ''}</div>
             <div className="explorer-nav">
+              <button type="button" className={`explorer-btn explorer-panel-toggle ${annotationOpen ? 'active' : ''}`} aria-expanded={annotationOpen} onClick={toggleAnnotation} disabled={!current}>
+                <PencilLine size={13} /> {annotationOpen ? 'Masquer l’annotation' : 'Annoter'}
+                {current && (annotations[annotationKey(current.platform, current.id)] || []).length > 0 && <span className="explorer-panel-count">{(annotations[annotationKey(current.platform, current.id)] || []).length}</span>}
+              </button>
               <button type="button" className="explorer-icon-btn" aria-label="Publication précédente" onClick={() => move(-1)}><ChevronLeft size={16} /></button>
               <button type="button" className="explorer-icon-btn" aria-label="Publication suivante" onClick={() => move(1)}><ChevronRight size={16} /></button>
             </div>
@@ -582,6 +614,7 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
         <aside className={`explorer-pane explorer-annotation ${annotationOpen ? 'open' : ''}`}>
           <AnnotationPanel
             target={current ? { platform: current.platform, id: current.id } : null}
+            eventId={current?.post.collection_context?.event || null}
             mine={current ? annotations[annotationKey(current.platform, current.id)] || [] : []}
             onMineChange={updateMine}
             directory={directory}
