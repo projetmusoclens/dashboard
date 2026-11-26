@@ -484,11 +484,32 @@ body {
 .explorer-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; background: #101828; color: #fff; border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 700; transition: 0.2s; z-index: 950; }
 .explorer-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* Écran de moins de 1500 px : le panneau ouvert passe par-dessus le post au lieu de réduire la colonne centrale. */
+/* Liste de gauche repliable (bouton « Liste »). */
+.explorer-workspace.list-closed .explorer-left { display: none; }
+.explorer-workspace.panel-open.list-closed { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
+.explorer-workspace.panel-closed.list-closed { grid-template-columns: minmax(0, 1fr); }
+
+/* Écran de moins de 1500 px : le panneau d'annotation reste à côté du post (jamais par-dessus) ;
+   la liste et le panneau se resserrent pour laisser la place au post. */
 @media (max-width: 1499px) {
-  .explorer-workspace, .explorer-workspace.panel-closed { grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); }
-  .explorer-workspace .explorer-annotation, .explorer-workspace.panel-closed .explorer-annotation { display: block; position: fixed; right: 0; top: 0; bottom: 0; width: min(420px, 96vw); z-index: 800; border-radius: 0; box-shadow: -12px 0 30px rgba(16, 24, 40, 0.18); transform: translateX(105%); transition: transform 0.2s; visibility: hidden; }
-  .explorer-workspace .explorer-annotation.open { transform: translateX(0); visibility: visible; }
+  .explorer-workspace { gap: 10px; }
+  .explorer-workspace.panel-open { grid-template-columns: minmax(190px, 240px) minmax(0, 1fr) minmax(270px, 320px); }
+  .explorer-workspace.panel-closed { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); }
+  .explorer-workspace.panel-open.list-closed { grid-template-columns: minmax(0, 1fr) minmax(270px, 320px); }
+  .explorer-workspace.panel-closed.list-closed { grid-template-columns: minmax(0, 1fr); }
+}
+/* Moins de 1 200 px : liste et panneau plus étroits, le post garde au moins la moitié de la largeur. */
+@media (max-width: 1199px) {
+  .explorer-workspace.panel-open { grid-template-columns: 190px minmax(0, 1fr) 270px; }
+  .explorer-workspace.panel-closed { grid-template-columns: 210px minmax(0, 1fr); }
+  .explorer-workspace.panel-open.list-closed { grid-template-columns: minmax(0, 1fr) 270px; }
+}
+/* Écran étroit : la liste passe au-dessus, le post et le panneau d'annotation côte à côte. */
+@media (max-width: 1000px) and (min-width: 761px) {
+  .explorer-workspace, .explorer-workspace.panel-open, .explorer-workspace.panel-closed { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; height: auto; }
+  .explorer-workspace.panel-open, .explorer-workspace.panel-open.list-closed { grid-template-columns: minmax(0, 1fr) minmax(250px, 300px); }
+  .explorer-workspace .explorer-left { grid-column: 1 / -1; max-height: 42vh; min-height: 260px; }
+  .explorer-workspace .explorer-center, .explorer-workspace .explorer-annotation { max-height: 80vh; overflow: auto; }
 }
 
 @media (max-width: 900px) {
@@ -499,10 +520,9 @@ body {
 @media (max-width: 760px) {
   .explorer-workspace { display: block; height: auto; min-height: 0; }
   .explorer-left { max-height: 46vh; min-height: 280px; margin-bottom: 10px; }
-  .explorer-center { padding: 10px; }
+  .explorer-center { padding: 10px; max-height: 75vh; overflow: auto; }
   .explorer-text { font-size: 16px; }
   .explorer-metrics { grid-template-columns: repeat(3, 1fr); }
-  .explorer-annotation { width: 100vw; }
   .explorer-filter-row, .explorer-form-row { grid-template-columns: 1fr; }
   .explorer-modal-backdrop { padding: 0; align-items: stretch; }
   .explorer-modal { max-height: none; height: 100dvh; border-radius: 0; }
@@ -596,15 +616,38 @@ body {
 .threads-layout.panel-closed { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); }
 .threads-layout.panel-closed .threads-annotation { display: none; }
 .threads-actions button.active { border-color: var(--accent); color: var(--accent); }
+/* Liste des conversations repliable (bouton « Liste »). */
+.threads-layout.list-closed .threads-list { display: none; }
+.threads-layout.panel-open.list-closed { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+.threads-layout.panel-closed.list-closed { grid-template-columns: minmax(0, 1fr); }
+/* Moins de 1500 px : le panneau d'annotation reste à côté de la conversation (jamais par-dessus). */
 @media (max-width: 1499px) {
-  .threads-layout, .threads-layout.panel-closed { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); }
-  .threads-layout .threads-annotation, .threads-layout.panel-closed .threads-annotation { display: block; position: fixed; right: 0; top: 0; bottom: 0; width: min(420px, 96vw); z-index: 800; border-radius: 0; box-shadow: -12px 0 30px rgba(16, 24, 40, 0.18); transform: translateX(105%); transition: transform 0.2s; visibility: hidden; }
-  .threads-layout .threads-annotation.open { transform: translateX(0); visibility: visible; }
+  .threads-layout { gap: 10px; }
+  .threads-layout.panel-open { grid-template-columns: minmax(190px, 250px) minmax(0, 1fr) minmax(270px, 320px); }
+  .threads-layout.panel-closed { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); }
+  .threads-layout.panel-open.list-closed { grid-template-columns: minmax(0, 1fr) minmax(270px, 320px); }
+  .threads-layout.panel-closed.list-closed { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 900px) {
-  .threads-layout { grid-template-columns: 1fr; height: auto; }
+/* Moins de 1 200 px : liste et panneau plus étroits. */
+@media (max-width: 1199px) {
+  .threads-layout.panel-open { grid-template-columns: 190px minmax(0, 1fr) 270px; }
+  .threads-layout.panel-closed { grid-template-columns: 210px minmax(0, 1fr); }
+  .threads-layout.panel-open.list-closed { grid-template-columns: minmax(0, 1fr) 270px; }
+}
+
+/* Écran étroit : la liste passe au-dessus, la conversation et l'annotation côte à côte. */
+@media (max-width: 1000px) and (min-width: 761px) {
+  .threads-layout, .threads-layout.panel-closed { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .threads-layout.panel-open, .threads-layout.panel-open.list-closed { grid-template-columns: minmax(0, 1fr) 260px; height: auto; }
+  .threads-list { grid-column: 1 / -1; max-height: 38vh; }
+  .threads-viewer, .threads-annotation { max-height: 78vh; overflow: auto; }
+}
+/* Téléphone : liste, conversation (hauteur limitée, elle défile) puis annotation juste en dessous. */
+@media (max-width: 760px) {
+  .threads-layout, .threads-layout.panel-open, .threads-layout.panel-closed, .threads-layout.panel-open.list-closed { grid-template-columns: 1fr; height: auto; }
   .threads-list { max-height: 40vh; }
+  .threads-viewer { max-height: 70vh; }
 }
 
 .sidebar-user { display: grid; gap: 2px; padding: 8px 10px; border-radius: 9px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }

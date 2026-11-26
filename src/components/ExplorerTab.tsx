@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Copy, Download, ExternalLink, GitBranch, Info, PencilLine, Search, Share2, X, ZoomIn } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Download, ExternalLink, GitBranch, Info, PanelLeftClose, PanelLeftOpen, PencilLine, Search, Share2, X, ZoomIn } from 'lucide-react';
 import api from '../services/api';
 import { AnnotationShares, AppSettings, Post, PostKind, PostSort, QueryParams, SharedPostRef, StoredAnnotation } from '../types';
 import { fmtNum } from '../utils/format';
@@ -10,7 +10,7 @@ import { Annotation, annotationKey, defaultAnnotation, loadAnnotations, RELEVANC
 import AnnotationPanel, { formatDate, fromServer, useDirectory, useMyAnnotations } from './AnnotationPanel';
 import { useAuth } from './AuthGate';
 import { platformLabel } from './OverviewTab';
-import { usePanelFlag } from '../utils/layout';
+import { usePanelFlag, usePersistentFlag } from '../utils/layout';
 import { useAppData } from './AppData';
 
 interface ExplorerTabProps {
@@ -136,6 +136,8 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
   // Panneau d'annotation : tiroir ouvert par « Annoter » (inséré à côté du post sur un grand écran,
   // par-dessus sinon) ; ouvert ou fermé selon le dernier choix fait dans ce navigateur.
   const [annotationOpen, setAnnotationOpen, toggleAnnotation] = usePanelFlag('heimdall-panel-explorer');
+  // Liste de gauche repliable, pour laisser la place au post et au panneau d'annotation.
+  const [listOpen, , toggleList] = usePersistentFlag('heimdall-list-explorer', () => true);
   const [exportOpen, setExportOpen] = useState(false);
   const [toast, setToast] = useState('');
 
@@ -499,7 +501,7 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
         </div>
       </div>
 
-      <div className={`explorer-workspace ${annotationOpen ? 'panel-open' : 'panel-closed'}`}>
+      <div className={`explorer-workspace ${annotationOpen ? 'panel-open' : 'panel-closed'} ${listOpen ? 'list-open' : 'list-closed'}`}>
         <aside className="explorer-pane explorer-left">
           <div className="explorer-filters">
             <div className="explorer-view-toggle" role="tablist" aria-label="Posts affichés">
@@ -600,6 +602,9 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
           <div className="explorer-reader-top">
             <div className="explorer-position">{current ? `${current.platform === 'bluesky' ? 'Post' : 'Tweet'} ${position + 1} / ${filtered.length}` : ''}</div>
             <div className="explorer-nav">
+              <button type="button" className="explorer-btn explorer-list-toggle" aria-expanded={listOpen} onClick={toggleList} title={listOpen ? 'Replier la liste pour agrandir le post' : 'Afficher la liste des publications'}>
+                {listOpen ? <PanelLeftClose size={13} /> : <PanelLeftOpen size={13} />} Liste
+              </button>
               <button type="button" className={`explorer-btn explorer-panel-toggle ${annotationOpen ? 'active' : ''}`} aria-expanded={annotationOpen} onClick={toggleAnnotation} disabled={!current}>
                 <PencilLine size={13} /> {annotationOpen ? 'Masquer l’annotation' : 'Annoter'}
                 {current && (annotations[annotationKey(current.platform, current.id)] || []).length > 0 && <span className="explorer-panel-count">{(annotations[annotationKey(current.platform, current.id)] || []).length}</span>}
