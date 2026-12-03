@@ -233,6 +233,18 @@ Exemple : l'export de quartz (`worldcup2026_twitter.archive.gz`, 3,8 millions de
    La fin est marquée par `post_facts reconstruit : … posts` puis `Vues principales préchargées`.
 4. Supprimer l'archive importée du serveur (`rm backups/quartz_sans_frapar.archive.gz`) : la sauvegarde de l'étape 2 suffit.
 
+### Copier les posts d'une autre base du serveur
+
+Pour ajouter à la base de recherche des posts déjà présents dans une autre base du même serveur, par exemple les tweets des manifestations de l'instance de TP :
+
+```bash
+cd ~/dashboard/deploy/ovh
+./backup.sh
+./copy-posts.sh manif_france_2026 worldcup2026
+```
+
+Seules les collections `posts`, `bluesky_profiles` et `collection_runs` sont copiées. Les comptes, les annotations, les réglages et les fiches d'événement de la base source ne le sont pas. La source n'est pas modifiée. Il s'agit d'une copie : les annotations faites ensuite dans le TP restent dans le TP. Relancer le script ajoute seulement les posts nouveaux, sans doublon. `post_facts` est reconstruit comme après un import (étape 3 ci-dessus).
+
 ### Sauvegardes
 
 `backup.sh` enregistre la base dans `deploy/ovh/backups/` et garde 14 jours. À programmer avec `crontab -e` :
