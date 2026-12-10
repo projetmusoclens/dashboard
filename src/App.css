@@ -722,7 +722,7 @@ body {
 .event-hint { font-size: 12px; color: #8a5a00; background: rgba(229, 160, 13, 0.12); border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
 .event-empty { height: 200px; display: grid; place-items: center; color: var(--text-muted); font-size: 13px; }
 .event-moments { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px; max-height: 360px; overflow: auto; align-content: flex-start; }
-.event-moments li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; cursor: default; outline: none; }
+.event-moments li { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; overflow-wrap: anywhere; font-size: 12px; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; cursor: default; outline: none; }
 .event-moments li.active, .event-moments li:focus { border-color: var(--accent); background: var(--accent-dim); color: var(--text-primary); }
 .event-moment-time { font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .event-moments li { border-left-width: 3px; }
@@ -803,7 +803,8 @@ ul.explorer-annotation-card-details { list-style: none; padding: 0; display: gri
 .events-item-title { font-size: 13px; font-weight: 700; }
 .events-item-meta { font-size: 11px; color: var(--text-muted); }
 .events-item-result { font-size: 11px; font-weight: 700; color: var(--accent); }
-.events-main { display: grid; gap: 12px; min-width: 0; }
+.events-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.events-main > * { min-width: 0; }
 .events-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .events-head-main { flex: 1 1 260px; min-width: 0; }
 .events-list-toggle { flex: none; }
@@ -875,6 +876,10 @@ ul.explorer-annotation-card-details { list-style: none; padding: 0; display: gri
 .chart-frame-expanded { background: var(--card-bg) !important; color: var(--text-primary); padding: 1.5rem !important; overflow: auto; }
 .chart-frame-pseudo { position: fixed !important; inset: 0; z-index: 1000; margin: 0 !important; border-radius: 0 !important; }
 .chart-box.expanded { height: max(320px, calc(100vh - 230px)); }
+/* Le graphique est posé en absolu dans sa zone : sa largeur en pixels ne compte pas dans la largeur de la carte,
+   qui peut donc rétrécir (téléphone, fenêtre étroite) ; la zone est remesurée et le graphique suit. */
+.chart-box { position: relative; min-width: 0; width: 100%; }
+.chart-box > .chart-box-inner { position: absolute; inset: 0; }
 /* Plein écran : filtres de l'en-tête repris en haut du cadre. */
 .chart-frame-filters { margin: 0 0 12px; padding: 0 70px 12px 0; border-bottom: 1px solid var(--border); }
 .chart-frame-filters .filters-panel, .chart-frame-filters > * { margin: 0; }

@@ -116,7 +116,9 @@ export const ChartBox: React.FC<{ height: number; children: React.ReactElement<{
   }, []);
   return (
     <div ref={ref} className={expanded ? 'chart-box expanded' : 'chart-box'} style={expanded ? undefined : { height }}>
-      {size && size.width > 0 && size.height > 0 && React.cloneElement(children, { width: size.width, height: size.height })}
+      <div className="chart-box-inner">
+        {size && size.width > 0 && size.height > 0 && React.cloneElement(children, { width: size.width, height: size.height })}
+      </div>
     </div>
   );
 };
