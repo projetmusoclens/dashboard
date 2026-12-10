@@ -15,6 +15,7 @@ const LOADING_SETTINGS: AppSettings = {
   custom_dimensions: [],
   custom_moment_kinds: [],
   moment_kinds: [],
+  minor_moment_kinds: [],
   updated_at: null,
   updated_by: null,
 };

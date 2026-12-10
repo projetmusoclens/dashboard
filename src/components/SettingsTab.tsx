@@ -121,8 +121,9 @@ const SettingsTab: React.FC = () => {
     return next;
   }));
   // Types de moments proposés dans les types d'événement : connus, puis ajoutés (y compris non encore enregistrés).
-  const allKinds = [...Object.keys(MOMENT_KINDS), ...momentKinds.map((kind) => kind.id).filter((id) => id && !(id in MOMENT_KINDS))];
   const kindMeta = (kind: string) => momentKinds.find((item) => item.id === kind) || momentMeta(settings, kind);
+  const allKinds = [...Object.keys(MOMENT_KINDS), ...momentKinds.map((kind) => kind.id).filter((id) => id && !(id in MOMENT_KINDS))]
+    .sort((left, right) => Number(kindMeta(left).minor) - Number(kindMeta(right).minor));
 
   return (
     <div className="settings">
@@ -233,7 +234,7 @@ const SettingsTab: React.FC = () => {
                       checked={type.moment_kinds.includes(kind)}
                       onChange={() => setType(index, { moment_kinds: type.moment_kinds.includes(kind) ? type.moment_kinds.filter((item) => item !== kind) : [...type.moment_kinds, kind] })}
                     />
-                    {kindMeta(kind).icon} {kindMeta(kind).label || kind}
+                    {kindMeta(kind).label || kind}{kindMeta(kind).minor ? <span className="settings-kind-minor">mineur</span> : null}
                   </label>
                 ))}
               </div>
@@ -246,19 +247,19 @@ const SettingsTab: React.FC = () => {
         </div>
         <h4 className="settings-subtitle">Types de moments ajoutés</h4>
         <p className="settings-help">
-          En plus des moments prévus (but, prise de parole, incident…), créez les vôtres : une icône (un caractère ou un emoji) et un nom.
-          Cochez-les ensuite dans les types d’événement où ils doivent être proposés.
+          En plus des moments prévus (but, prise de parole, incident…), créez les vôtres : un nom, et « mineur » pour un fait secondaire
+          (petit trait en bas de la courbe, masquable). Cochez-les ensuite dans les types d’événement où ils doivent être proposés.
         </p>
         <div className="settings-moment-kinds">
           {momentKinds.map((kind, index) => (
             <div key={index} className="settings-moment-kind">
-              <input aria-label="Icône" className="icon" value={kind.icon} onChange={(event) => setMomentKind(index, { icon: event.target.value })} maxLength={8} />
               <input aria-label="Nom du moment" value={kind.label} onChange={(event) => setMomentKind(index, { label: event.target.value })} maxLength={60} placeholder="Ex. Chant, Charge policière, Résultats partiels" />
+              <label className="settings-moment-minor"><input type="checkbox" checked={kind.minor} onChange={(event) => setMomentKind(index, { minor: event.target.checked })} /> Mineur</label>
               <code title="Identifiant">{kind.id || '—'}</code>
               <button type="button" className="explorer-icon-btn" onClick={() => removeMomentKind(index)} aria-label="Supprimer ce type de moment"><Trash2 size={13} /></button>
             </div>
           ))}
-          <button type="button" className="explorer-btn" onClick={() => setMomentKinds([...momentKinds, { id: '', label: '', icon: '•' }])}><Plus size={12} /> Ajouter un type de moment</button>
+          <button type="button" className="explorer-btn" onClick={() => setMomentKinds([...momentKinds, { id: '', label: '', minor: false }])}><Plus size={12} /> Ajouter un type de moment</button>
         </div>
         <div className="settings-actions">
           {statusOf('types')}

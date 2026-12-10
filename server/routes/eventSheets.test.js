@@ -75,3 +75,68 @@ test('EVENT_SHEET_SEEDS=none hides the prefilled sheets (other corpus)', async (
     if (previous === undefined) delete process.env.EVENT_SHEET_SEEDS; else process.env.EVENT_SHEET_SEEDS = previous;
   }
 });
+
+// Application avec de vrais comptes (stockage mémoire) : l'utilisateur est choisi par l'en-tête x-user.
+async function startAppWithUsers() {
+  const { createMemoryStore } = require('../services/accounts');
+  const accounts = createMemoryStore();
+  const users = {};
+  for (const [username, role] of [['admin', 'admin'], ['alice', 'annotateur'], ['bob', 'annotateur'], ['carole', 'annotateur']]) {
+    users[username] = await accounts.insertUser({ username, name: username.toUpperCase(), role, active: true });
+  }
+  const app = express();
+  app.use(express.json());
+  app.use(async (req, res, next) => { req.user = await accounts.findUserById(users[req.headers['x-user']].id); next(); });
+  registerEventSheetRoutes(app, { getDb: () => null, getStore: () => accounts, userAuth: { forget: () => {} }, safeHandler: (handler) => (req, res, next) => handler(req, res).catch(next) });
+  const server = await new Promise((resolve) => { const s = app.listen(0, () => resolve(s)); });
+  const call = async (method, path, body, user) => {
+    const res = await fetch(`http://localhost:${server.address().port}${path}`, { method, headers: { 'content-type': 'application/json', 'x-user': user }, body: body ? JSON.stringify(body) : undefined });
+    return { status: res.status, body: await res.json() };
+  };
+  return { server, call, users };
+}
+
+test('contributions: private by default, shared per moment or globally, admins see only shared ones', async () => {
+  const { server, call, users } = await startAppWithUsers();
+  const list = async (user) => (await call('GET', '/api/user-moments?event=match_1', null, user)).body.moments.map((item) => item.label);
+  try {
+    const priv = await call('POST', '/api/user-moments', { event: 'match_1', time: '2026-07-18T21:10:00Z', kind: 'offside', label: 'privé' }, 'alice');
+    assert.deepEqual([priv.status, priv.body.moment.mine, priv.body.moment.shared, priv.body.moment.name], [201, true, false, 'ALICE']);
+    assert.equal((await call('POST', '/api/user-moments', { event: 'match_1', time: 'nope' }, 'alice')).status, 400);
+    assert.equal((await call('POST', '/api/user-moments', { event: 'mauvais id!', time: '2026-07-18T21:10:00Z' }, 'alice')).status, 400);
+    const toBob = await call('POST', '/api/user-moments', { event: 'match_1', time: '2026-07-18T21:20:00Z', kind: 'free_kick', label: 'pour bob', shared_with: [users.bob.id, users.alice.id, 'inconnu'] }, 'alice');
+    assert.deepEqual(toBob.body.moment.shared_with, [users.bob.id]);
+
+    assert.deepEqual(await list('alice'), ['privé', 'pour bob']);
+    assert.deepEqual(await list('bob'), ['pour bob']);
+    assert.deepEqual(await list('carole'), []);
+    assert.deepEqual(await list('admin'), ['pour bob']);
+    const seen = (await call('GET', '/api/user-moments?event=match_1', null, 'bob')).body.moments[0];
+    assert.deepEqual([seen.mine, seen.shared_with, seen.name], [false, undefined, 'ALICE']);
+
+    // Partage de tous ses moments avec carole : elle voit aussi le moment privé.
+    assert.deepEqual((await call('PUT', '/api/user-moments/shares', { user_ids: [users.carole.id] }, 'alice')).body.shared_with, [users.carole.id]);
+    assert.deepEqual(await list('carole'), ['privé', 'pour bob']);
+    assert.deepEqual(await list('admin'), ['privé', 'pour bob']);
+    assert.deepEqual((await call('GET', '/api/user-moments/shares', null, 'carole')).body.shared_with_me.map((user) => user.username), ['alice']);
+    await call('PUT', '/api/user-moments/shares', { user_ids: [] }, 'alice');
+
+    // Seule l'autrice modifie ; l'administrateur supprime un moment partagé, pas un privé.
+    assert.equal((await call('PUT', `/api/user-moments/${toBob.body.moment.id}`, { label: 'x' }, 'bob')).status, 403);
+    const edited = await call('PUT', `/api/user-moments/${priv.body.moment.id}`, { time: '2026-07-18T21:11:00Z', kind: 'corner', label: 'corner', shared_with: [users.bob.id] }, 'alice');
+    assert.deepEqual([edited.body.moment.kind, edited.body.moment.shared], ['corner', true]);
+    await call('PUT', `/api/user-moments/${priv.body.moment.id}`, { shared_with: [] }, 'alice');
+    assert.equal((await call('DELETE', `/api/user-moments/${priv.body.moment.id}`, null, 'admin')).status, 403);
+    assert.equal((await call('DELETE', `/api/user-moments/${priv.body.moment.id}`, null, 'bob')).status, 403);
+
+    // Promotion : le moment partagé devient officiel et quitte les contributions.
+    assert.equal((await call('POST', `/api/user-moments/${toBob.body.moment.id}/promote`, null, 'bob')).status, 403);
+    const promoted = await call('POST', `/api/user-moments/${toBob.body.moment.id}/promote`, null, 'admin');
+    assert.deepEqual(promoted.body.sheet.moments.map((moment) => [moment.kind, moment.label]), [['free_kick', 'pour bob']]);
+    assert.deepEqual(await list('alice'), ['corner']);
+    assert.equal((await call('DELETE', `/api/user-moments/${priv.body.moment.id}`, null, 'alice')).status, 200);
+    assert.deepEqual(await list('alice'), []);
+  } finally {
+    server.close();
+  }
+});

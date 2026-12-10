@@ -51,7 +51,8 @@ export interface CustomDimension {
 export interface CustomMomentKind {
   id: string;
   label: string;
-  icon: string;
+  // Fait mineur : petit trait sur la courbe, masquable.
+  minor: boolean;
 }
 
 export type CustomValue = string | number | string[];
@@ -65,6 +66,8 @@ export interface AppSettings {
   custom_moment_kinds: CustomMomentKind[];
   // Tous les types de moments : connus, puis ajoutés.
   moment_kinds: string[];
+  // Types mineurs : faits de jeu, et types ajoutés marqués « mineur ».
+  minor_moment_kinds: string[];
   updated_at: string | null;
   updated_by: string | null;
 }
@@ -182,8 +185,9 @@ export interface TimelinePoint {
 }
 
 // Fiche d'un événement de collecte (match, manifestation, élection…) et son déroulé.
-export type EventMomentKind = 'start' | 'kickoff' | 'goal' | 'penalty' | 'yellow_card' | 'red_card' | 'substitution' | 'var' | 'halftime' | 'second_half' | 'extra_time' | 'shootout'
-  | 'speech' | 'highlight' | 'incident' | 'intervention' | 'announcement' | 'media' | 'end' | 'other';
+export type EventMomentKind = 'start' | 'kickoff' | 'goal' | 'disallowed_goal' | 'penalty' | 'yellow_card' | 'red_card' | 'substitution' | 'var' | 'halftime' | 'second_half' | 'extra_time' | 'shootout'
+  | 'speech' | 'highlight' | 'incident' | 'intervention' | 'announcement' | 'media' | 'end' | 'other'
+  | 'free_kick' | 'offside' | 'corner' | 'shot_on_target' | 'shot_off_target' | 'save' | 'woodwork' | 'foul' | 'injury' | 'cooling_break' | 'added_time';
 
 export interface EventMoment {
   time: string;
@@ -192,6 +196,27 @@ export interface EventMoment {
   minute: string;
   team: string;
   label: string;
+}
+
+// Moment ajouté par un utilisateur (contribution), distinct des moments officiels de la fiche.
+export interface UserMoment extends EventMoment {
+  id: string;
+  event: string;
+  user_id: string;
+  username: string;
+  // Nom affiché de l'auteur.
+  name: string;
+  mine: boolean;
+  // Pour l'auteur seulement : destinataires de ce moment, et partagé (à quelqu'un, ou via le partage global).
+  shared_with?: string[];
+  shared?: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MomentShares {
+  shared_with: UserProfile[];
+  shared_with_me: UserProfile[];
 }
 
 export interface EventSheet {

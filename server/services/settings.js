@@ -35,9 +35,16 @@ const VOCABULARY_LABELS = {
   phase: 'Phases de l’événement', dialogue: 'Dynamiques conversationnelles',
 };
 
+// Faits de jeu mineurs d'un match (petits traits sur la courbe, masquables) ; « but refusé » est majeur.
+const SPORT_MINOR_KINDS = ['free_kick', 'offside', 'corner', 'shot_on_target', 'shot_off_target', 'save', 'woodwork', 'foul', 'injury', 'cooling_break', 'added_time'];
+// Types ajoutés après la première version : ajoutés d'office au type « Match sportif » déjà enregistré
+// dans les réglages, tant qu'aucun administrateur n'a réenregistré les types (moment_kinds_version).
+const MOMENT_KINDS_VERSION = 2;
+const NEW_SPORT_KINDS = ['disallowed_goal', ...SPORT_MINOR_KINDS];
+
 // Types d'événement : libellés propres au type et moments proposés dans le déroulé (codes de MOMENT_KINDS).
 const DEFAULT_EVENT_TYPES = [
-  { id: 'sport_match', label: 'Match sportif', participants_label: 'Équipes', result_label: 'Score', start_label: 'Coup d’envoi', moment_kinds: ['kickoff', 'goal', 'penalty', 'yellow_card', 'red_card', 'substitution', 'var', 'halftime', 'second_half', 'extra_time', 'shootout', 'end', 'highlight', 'other'] },
+  { id: 'sport_match', label: 'Match sportif', participants_label: 'Équipes', result_label: 'Score', start_label: 'Coup d’envoi', moment_kinds: ['kickoff', 'goal', 'disallowed_goal', 'penalty', 'yellow_card', 'red_card', 'substitution', 'var', 'halftime', 'second_half', 'extra_time', 'shootout', 'end', 'highlight', 'other', ...SPORT_MINOR_KINDS] },
   { id: 'demonstration', label: 'Manifestation', participants_label: 'Organisateurs', result_label: 'Bilan', start_label: 'Début', moment_kinds: ['start', 'speech', 'highlight', 'incident', 'intervention', 'announcement', 'media', 'end', 'other'] },
   { id: 'election', label: 'Élection', participants_label: 'Candidats ou listes', result_label: 'Résultat', start_label: 'Ouverture', moment_kinds: ['start', 'announcement', 'speech', 'highlight', 'incident', 'media', 'end', 'other'] },
   { id: 'ceremony', label: 'Cérémonie ou spectacle', participants_label: 'Participants', result_label: 'Bilan', start_label: 'Début', moment_kinds: ['start', 'highlight', 'speech', 'announcement', 'incident', 'media', 'end', 'other'] },
@@ -46,8 +53,10 @@ const DEFAULT_EVENT_TYPES = [
   { id: 'other', label: 'Autre', participants_label: 'Participants', result_label: 'Résultat', start_label: 'Début', moment_kinds: ['start', 'highlight', 'speech', 'announcement', 'incident', 'intervention', 'media', 'end', 'other'] },
 ];
 
-// Tous les types de moments connus (icônes et couleurs dans src/components/EventSheets.tsx).
-const MOMENT_KINDS = ['start', 'kickoff', 'goal', 'penalty', 'yellow_card', 'red_card', 'substitution', 'var', 'halftime', 'second_half', 'extra_time', 'shootout', 'speech', 'highlight', 'incident', 'intervention', 'announcement', 'media', 'end', 'other'];
+// Tous les types de moments connus (libellés et couleurs dans src/components/EventSheets.tsx).
+const MOMENT_KINDS = ['start', 'kickoff', 'goal', 'disallowed_goal', 'penalty', 'yellow_card', 'red_card', 'substitution', 'var', 'halftime', 'second_half', 'extra_time', 'shootout', 'speech', 'highlight', 'incident', 'intervention', 'announcement', 'media', 'end', 'other', ...SPORT_MINOR_KINDS];
+// Types mineurs : les faits de jeu, et les types ajoutés dans les réglages marqués « mineur ».
+const MINOR_MOMENT_KINDS = [...SPORT_MINOR_KINDS];
 
 // Onglets du panneau d'annotation où placer une dimension personnalisée ('' : son propre onglet).
 const ANNOTATION_TAB_IDS = ['general', 'emotions', 'actors', 'content', 'issues', 'toxicity', 'media', 'timeline', 'dialogue'];
@@ -102,12 +111,12 @@ function cleanCustomDimensions(list) {
     .slice(0, 30);
 }
 
-// Types de moments ajoutés aux types connus (MOMENT_KINDS) : libellé et icône (un caractère ou un emoji).
+// Types de moments ajoutés aux types connus (MOMENT_KINDS) : libellé, et niveau (majeur ou mineur).
 function cleanCustomMomentKinds(list) {
   if (!Array.isArray(list)) return null;
   const seen = new Set(MOMENT_KINDS);
   return list
-    .map((kind) => ({ id: slugify(kind?.id || kind?.label), label: text(kind?.label, 60), icon: Array.from(text(kind?.icon, 8)).slice(0, 2).join('') || '•' }))
+    .map((kind) => ({ id: slugify(kind?.id || kind?.label), label: text(kind?.label, 60), minor: kind?.minor === true }))
     .filter((kind) => kind.id && kind.label && !seen.has(kind.id) && seen.add(kind.id))
     .slice(0, 30);
 }
@@ -147,8 +156,17 @@ function cleanSettings(input = {}, saved = {}) {
   if (momentKinds) settings.custom_moment_kinds = momentKinds;
   const allowedKinds = [...MOMENT_KINDS, ...(momentKinds || saved.custom_moment_kinds || []).map((kind) => kind.id)];
   const types = cleanEventTypes(input.event_types, allowedKinds);
-  if (types && types.length) settings.event_types = types;
+  if (types && types.length) {
+    settings.event_types = types;
+    settings.moment_kinds_version = MOMENT_KINDS_VERSION;
+  }
   return settings;
+}
+
+// Types d'événement enregistrés avant l'ajout des faits de jeu : ils sont proposés au type « Match sportif ».
+function upgradeEventTypes(types, version) {
+  if ((version || 1) >= MOMENT_KINDS_VERSION) return types;
+  return types.map((type) => (type.id === 'sport_match' ? { ...type, moment_kinds: Array.from(new Set([...type.moment_kinds, ...NEW_SPORT_KINDS])) } : type));
 }
 
 // Réglages effectifs : valeurs enregistrées, et valeurs par défaut pour le reste.
@@ -157,10 +175,11 @@ function mergeSettings(saved = {}) {
     app: { ...DEFAULT_SETTINGS.app, ...(saved.app || {}) },
     vocabularies: { ...DEFAULT_VOCABULARIES, ...(saved.vocabularies || {}) },
     vocabulary_labels: VOCABULARY_LABELS,
-    event_types: saved.event_types?.length ? saved.event_types : DEFAULT_EVENT_TYPES,
+    event_types: saved.event_types?.length ? upgradeEventTypes(saved.event_types, saved.moment_kinds_version) : DEFAULT_EVENT_TYPES,
     custom_dimensions: saved.custom_dimensions || [],
-    custom_moment_kinds: saved.custom_moment_kinds || [],
+    custom_moment_kinds: (saved.custom_moment_kinds || []).map(({ icon: _icon, ...kind }) => ({ ...kind, minor: kind.minor === true })),
     moment_kinds: [...MOMENT_KINDS, ...(saved.custom_moment_kinds || []).map((kind) => kind.id)],
+    minor_moment_kinds: [...MINOR_MOMENT_KINDS, ...(saved.custom_moment_kinds || []).filter((kind) => kind.minor === true).map((kind) => kind.id)],
     updated_at: saved.updated_at || null,
     updated_by: saved.updated_by || null,
   };
@@ -186,4 +205,4 @@ function createSettingsStore(getDb) {
   };
 }
 
-module.exports = { ANNOTATION_TAB_IDS, DIMENSION_KINDS, SLUG, DEFAULT_EVENT_TYPES, DEFAULT_SETTINGS, DEFAULT_VOCABULARIES, MOMENT_KINDS, VOCABULARY_LABELS, cleanSettings, createSettingsStore, mergeSettings };
+module.exports = { ANNOTATION_TAB_IDS, DIMENSION_KINDS, SLUG, DEFAULT_EVENT_TYPES, DEFAULT_SETTINGS, DEFAULT_VOCABULARIES, MINOR_MOMENT_KINDS, MOMENT_KINDS, VOCABULARY_LABELS, cleanSettings, createSettingsStore, mergeSettings };

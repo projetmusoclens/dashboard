@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
 const { createSettingsRoutes } = require('./settings');
-const { DEFAULT_VOCABULARIES, cleanSettings } = require('../services/settings');
+const { DEFAULT_VOCABULARIES, cleanSettings, mergeSettings } = require('../services/settings');
 
 async function startApp() {
   const app = express();
@@ -39,14 +39,15 @@ test('custom dimensions and moment kinds are cleaned and usable in event types',
       { label: 'Rôle de l’État', kind: 'text' },
       { label: '' },
     ],
-    custom_moment_kinds: [{ label: 'Chant', icon: '🎵🎵🎵' }, { label: 'But', id: 'goal' }],
+    custom_moment_kinds: [{ label: 'Chant', icon: '🎵🎵🎵' }, { label: 'Relance', minor: true }, { label: 'But', id: 'goal' }],
     event_types: [{ id: 'concert', label: 'Concert', moment_kinds: ['chant', 'start', 'inconnu'] }],
   });
   assert.deepEqual(settings.custom_dimensions, [
     { id: 'role_de_l_etat', label: 'Rôle de l’État', kind: 'multiple', tab: 'actors', options: [{ value: 'Arbitre', label: 'Arbitre' }, { value: 'Cible', label: 'Cible' }] },
     { id: 'ressenti', label: 'Ressenti', kind: 'scale', tab: '', options: [] },
   ]);
-  assert.deepEqual(settings.custom_moment_kinds, [{ id: 'chant', label: 'Chant', icon: '🎵🎵' }]);
+  assert.deepEqual(settings.custom_moment_kinds, [{ id: 'chant', label: 'Chant', minor: false }, { id: 'relance', label: 'Relance', minor: true }]);
+  assert.equal(settings.moment_kinds_version, 2);
   assert.deepEqual(settings.event_types[0].moment_kinds, ['chant', 'start']);
   // Type de moment déjà enregistré : accepté dans un type d'événement envoyé seul.
   assert.deepEqual(cleanSettings({ event_types: [{ id: 'c', label: 'C', moment_kinds: ['chant'] }] }, { custom_moment_kinds: [{ id: 'chant' }] }).event_types[0].moment_kinds, ['chant']);
@@ -90,3 +91,19 @@ test('APP_TITLE / APP_SUBTITLE give each instance its own default title', async 
   }
 });
 
+test('minor moment kinds: match facts, custom kinds marked minor, added to a sport type saved before them', () => {
+  const merged = mergeSettings({
+    custom_moment_kinds: [{ id: 'chant', label: 'Chant', icon: '♪' }, { id: 'relance', label: 'Relance', minor: true }],
+    event_types: [{ id: 'sport_match', label: 'Match', moment_kinds: ['kickoff', 'goal'] }, { id: 'concert', label: 'Concert', moment_kinds: ['chant'] }],
+  });
+  assert.ok(['offside', 'free_kick', 'corner', 'relance'].every((kind) => merged.minor_moment_kinds.includes(kind)));
+  assert.ok(!merged.minor_moment_kinds.includes('disallowed_goal') && merged.moment_kinds.includes('disallowed_goal'));
+  assert.deepEqual(merged.custom_moment_kinds, [{ id: 'chant', label: 'Chant', minor: false }, { id: 'relance', label: 'Relance', minor: true }]);
+  const sport = merged.event_types.find((type) => type.id === 'sport_match');
+  assert.deepEqual(sport.moment_kinds.slice(0, 3), ['kickoff', 'goal', 'disallowed_goal']);
+  assert.ok(sport.moment_kinds.includes('offside'));
+  assert.deepEqual(merged.event_types.find((type) => type.id === 'concert').moment_kinds, ['chant']);
+  // Types réenregistrés depuis : le choix de l'administrateur est respecté.
+  const chosen = mergeSettings({ moment_kinds_version: 2, event_types: [{ id: 'sport_match', label: 'Match', moment_kinds: ['kickoff', 'goal'] }] });
+  assert.deepEqual(chosen.event_types[0].moment_kinds, ['kickoff', 'goal']);
+});

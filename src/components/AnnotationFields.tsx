@@ -39,7 +39,7 @@ export const customValueText = (dimension: CustomDimension | undefined, value: C
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const momentText = (settings: AppSettings, moment: EventMoment) => {
   const meta = momentMeta(settings, moment.kind);
-  return `${timeFormat.format(new Date(moment.time))} ${meta.icon} ${[meta.label, moment.minute && `${moment.minute}′`, moment.team, moment.label].filter(Boolean).join(' · ')}`;
+  return `${timeFormat.format(new Date(moment.time))} ${[meta.label, moment.minute && `${moment.minute}′`, moment.team, moment.label].filter(Boolean).join(' · ')}`;
 };
 
 // Liste déroulante d'une liste des réglages ; une valeur hors liste (retirée depuis) reste proposée.

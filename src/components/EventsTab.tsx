@@ -1,16 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { PencilLine, RotateCcw } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, PencilLine, RotateCcw } from 'lucide-react';
 import api from '../services/api';
 import { Collection, EventMoment, EventSheet, QueryParams } from '../types';
 import { fmtNum } from '../utils/format';
 import { eventDate, eventLabel, groupByEvent } from '../utils/events';
+import { usePersistentFlag } from '../utils/layout';
 import { useAuth } from './AuthGate';
 import { eventTypeOf, useAppData, useEventTitles } from './AppData';
 import { emptySheet, EventDetails, EventSheetEditor, EventTimeline } from './EventSheets';
 
 // Onglet « Événements » : la liste des événements de la collecte et, pour l'événement choisi, sa courbe
 // resserrée avec son déroulé, ses informations et la méthodologie de la collecte. Lecture pour tous,
-// modification par les administrateurs.
+// modification de la fiche par les administrateurs ; chacun peut ajouter ses propres moments (contributions).
 
 const dateTime = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -25,6 +26,8 @@ const EventsTab: React.FC<{ collections: Collection[]; filters: QueryParams }> =
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isAdmin = user.role === 'admin';
+  // Liste des événements repliable (préférence gardée) ; repliée d'office sur les écrans étroits.
+  const [listOpen, , toggleList] = usePersistentFlag('heimdall-list-events', () => typeof window === 'undefined' || window.innerWidth > 1000);
 
   // Événements de la sélection (collectes cochées dans le filtre, sinon toutes), puis les fiches sans posts importés.
   const entries = useMemo<EventEntry[]>(() => {
@@ -75,8 +78,8 @@ const EventsTab: React.FC<{ collections: Collection[]; filters: QueryParams }> =
   if (!entries.length) return <div className="events-empty">Aucun événement dans la sélection : les événements viennent du champ <code>collection_context.event</code> des posts importés.</div>;
 
   return (
-    <div className="events-layout">
-      <aside className="events-list" aria-label="Événements">
+    <div className={`events-layout ${listOpen ? 'list-open' : 'list-closed'}`}>
+      {listOpen && <aside className="events-list" aria-label="Événements">
         {entries.map((item) => {
           const itemType = eventTypeOf(settings, item.sheet?.type);
           return (
@@ -89,12 +92,20 @@ const EventsTab: React.FC<{ collections: Collection[]; filters: QueryParams }> =
             </button>
           );
         })}
-      </aside>
+      </aside>}
 
       {entry && sheet && (
         <section className="events-main">
           <div className="events-head">
-            <div>
+            <button type="button" className="explorer-btn events-list-toggle" aria-expanded={listOpen} onClick={toggleList} title={listOpen ? 'Replier la liste des événements' : 'Afficher la liste des événements'}>
+              {listOpen ? <PanelLeftClose size={13} /> : <PanelLeftOpen size={13} />} Liste
+            </button>
+            <div className="events-head-main">
+              {!listOpen && (
+                <select className="events-picker" aria-label="Événement" value={entry.event} onChange={(event) => setSelected(event.target.value)}>
+                  {entries.map((item) => <option key={item.event} value={item.event}>{item.label}{item.count ? '' : ' (aucun post)'}</option>)}
+                </select>
+              )}
               <h2 className="events-title">{sheet.title || entry.label}{sheet.score && <span className="event-score">{sheet.score}</span>}</h2>
               <div className="event-meta">{[type.label, sheet.stage, sheet.kickoff_at ? dateTime.format(new Date(sheet.kickoff_at)) : '', sheet.venue].filter(Boolean).join(' · ')}</div>
             </div>
@@ -109,7 +120,7 @@ const EventsTab: React.FC<{ collections: Collection[]; filters: QueryParams }> =
           </div>
           <div className="events-card">
             <h3 className="events-section-title">Déroulé <span>volume de posts et moments clés</span></h3>
-            <EventTimeline sheet={sheet} collections={collections} filters={filters} onSaveMoments={isAdmin ? saveMoments : undefined} />
+            <EventTimeline sheet={sheet} collections={collections} filters={filters} onSaveMoments={isAdmin ? saveMoments : undefined} onSheetChange={(next) => replaceSheet(next.event, next)} />
           </div>
           <div className="events-card">
             <EventDetails sheet={sheet} settings={settings} />

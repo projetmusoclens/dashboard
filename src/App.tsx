@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Moon, Sun, CircleHelp, KeyRound, LogOut, PanelLeftClose, PanelLeftOpen, SlidersHorizontal } from 'lucide-react';
 import { Collection, DashboardData, Post, QueryParams, TabId, TimelineResponse } from './types';
 import { buildDashboardData, emptyDashboardData } from './data/dashboardData';
@@ -60,6 +60,18 @@ function AppContent() {
   // Filtres de l'en-tête : toujours affichés sur grand écran ; repliables en dessous (repliés à l'ouverture)
   // pour que l'en-tête fixé en haut ne mange pas la page.
   const [filtersOpen, setFiltersOpen] = useState(isWideScreen);
+  // Hauteur de l'en-tête sticky (variable : filtres ouverts ou repliés) : --header-h, pour placer les
+  // éléments collants sous l'en-tête (liste des événements).
+  const headerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || typeof ResizeObserver === 'undefined') return undefined;
+    const update = () => document.documentElement.style.setProperty('--header-h', `${Math.round(header.getBoundingClientRect().height)}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   const activeFilters = [selectedCollections.length > 0, platform, lang, startDate, endDate].filter(Boolean).length;
   const [loadingWidgets, setLoadingWidgets] = useState(false);
 
@@ -174,7 +186,7 @@ function AppContent() {
       </aside>
 
       <main className="main">
-        <div className={`page-header ${filtersOpen ? '' : 'filters-collapsed'}`}>
+        <div ref={headerRef} className={`page-header ${filtersOpen ? '' : 'filters-collapsed'}`}>
           <div>
             <h1 className="page-title">
               {appTitle} · {activeLabel}

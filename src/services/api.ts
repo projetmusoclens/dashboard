@@ -1,5 +1,5 @@
 import {
-  AnnotationShares, AppSettings, Collection, PostAnnotations, SharedPostRef, UserProfile, ConversationBranch, ConversationDetail, EventSheet, ConversationList, ConversationQuery, GraphQuery, GraphResponse, GraphType,
+  AnnotationShares, AppSettings, Collection, PostAnnotations, SharedPostRef, UserProfile, ConversationBranch, ConversationDetail, EventSheet, EventMoment, MomentShares, UserMoment, ConversationList, ConversationQuery, GraphQuery, GraphResponse, GraphType,
   Post, PostsQuery, QueryParams, StatsResponse, StoredAnnotation, SubgraphPostsResponse, TimelineResponse, User, UserRole,
 } from '../types';
 import { Annotation, AnnotationField } from '../utils/annotations';
@@ -140,6 +140,14 @@ const api = {
   getEventSheets: () => request<{ sheets: EventSheet[] }>('/api/event-sheets'),
   saveEventSheet: (event: string, sheet: Partial<EventSheet>) => request<{ sheet: EventSheet }>(`/api/event-sheets/${encodeURIComponent(event)}`, { method: 'PUT', body: sheet }),
   resetEventSheet: (event: string) => request<{ sheet: EventSheet | null }>(`/api/event-sheets/${encodeURIComponent(event)}`, { method: 'DELETE' }),
+  // Contributions : moments ajoutés par chacun, privés ou partagés.
+  getUserMoments: (event: string) => request<{ moments: UserMoment[] }>(`/api/user-moments${buildQuery({ event })}`),
+  addUserMoment: (event: string, moment: EventMoment, sharedWith: string[] = []) => request<{ moment: UserMoment }>('/api/user-moments', { method: 'POST', body: { ...moment, event, shared_with: sharedWith } }),
+  shareUserMoment: (id: string, userIds: string[]) => request<{ moment: UserMoment }>(`/api/user-moments/${encodeURIComponent(id)}`, { method: 'PUT', body: { shared_with: userIds } }),
+  deleteUserMoment: (id: string) => request<{ ok: true }>(`/api/user-moments/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  promoteUserMoment: (id: string) => request<{ sheet: EventSheet }>(`/api/user-moments/${encodeURIComponent(id)}/promote`, { method: 'POST' }),
+  getMomentShares: () => request<MomentShares>('/api/user-moments/shares'),
+  setMomentShares: (userIds: string[]) => request<{ shared_with: string[] }>('/api/user-moments/shares', { method: 'PUT', body: { user_ids: userIds } }),
   getConversationBranch: (rootId: string, branch: string) => request<ConversationBranch>(`/api/conversation${buildQuery({ rootId, branch })}`),
   // Conversation entière (sans limite d'affichage), générée par l'API : renvoie le fichier et son nom.
   exportConversation: async (rootId: string, format: 'csv' | 'json', includeRaw: boolean) => {

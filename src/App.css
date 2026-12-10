@@ -730,7 +730,30 @@ body {
 .event-moments li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; cursor: default; outline: none; }
 .event-moments li.active, .event-moments li:focus { border-color: var(--accent); background: var(--accent-dim); color: var(--text-primary); }
 .event-moment-time { font-variant-numeric: tabular-nums; color: var(--text-muted); }
-.event-moment-icon { font-size: 13px; }
+.event-moments li { border-left-width: 3px; }
+.event-moments li.contribution { border-style: dashed; border-left-style: solid; }
+.event-moments li.minor { font-size: 11px; padding: 2px 8px; }
+.event-moment-kind { font-weight: 500; }
+.event-moment-author { color: var(--text-muted); font-size: 11px; }
+.event-moments li .event-moment-action { padding: 1px; opacity: 0.6; }
+.event-moments li .event-moment-action:hover { opacity: 1; color: var(--accent); }
+.event-moment-promote { font: inherit; font-size: 11px; border: 1px solid var(--border); border-radius: 6px; background: var(--card-bg); color: var(--text-secondary); padding: 0 6px; cursor: pointer; }
+.event-moment-promote:hover { border-color: var(--accent); color: var(--accent); }
+/* Filtres de la courbe : origine des moments (calques) et types. */
+.event-filters { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-bottom: 8px; }
+.event-filter-group { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.event-layer { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+.event-layer-sample { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--text-secondary); }
+.event-layer-sample.dashed { border-top-style: dashed; }
+.event-kind-chip { font: inherit; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; text-decoration: line-through; }
+.event-kind-chip.on { text-decoration: none; color: var(--text-primary); background: var(--card-bg); }
+.event-kind-chip.minor { font-size: 10.5px; }
+.event-kind-chip.group { font-weight: 600; text-decoration: none; }
+.event-kind-chip.group:not(.on) { color: var(--text-muted); }
+.event-moment-form-note { font-size: 11px; color: var(--text-muted); }
+.event-share { margin-top: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-bg); display: grid; gap: 8px; max-width: 520px; }
+.event-share-title { font-size: 12px; color: var(--text-secondary); }
+.event-share-actions { display: flex; gap: 6px; justify-content: flex-end; }
 .event-sheet-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
 .event-sheet-facts dt { font-weight: 700; color: var(--text-primary); }
 .event-sheet-facts dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
@@ -778,7 +801,7 @@ ul.explorer-annotation-card-details { list-style: none; padding: 0; display: gri
 
 /* Onglet Événements */
 .events-layout { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 14px; align-items: start; }
-.events-list { display: grid; gap: 6px; position: sticky; top: 210px; max-height: calc(100vh - 230px); overflow: auto; }
+.events-list { display: grid; gap: 6px; position: sticky; top: calc(var(--header-h, 120px) + 14px); max-height: calc(100vh - var(--header-h, 120px) - 28px); overflow: auto; align-content: start; }
 .events-item { display: grid; gap: 2px; text-align: left; border: 1px solid var(--border); background: var(--card-bg); color: var(--text-primary); border-radius: 10px; padding: 9px 11px; font: inherit; cursor: pointer; }
 .events-item.active { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
 .events-item.no-data { opacity: 0.7; }
@@ -787,6 +810,10 @@ ul.explorer-annotation-card-details { list-style: none; padding: 0; display: gri
 .events-item-result { font-size: 11px; font-weight: 700; color: var(--accent); }
 .events-main { display: grid; gap: 12px; min-width: 0; }
 .events-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.events-head-main { flex: 1 1 260px; min-width: 0; }
+.events-list-toggle { flex: none; }
+.events-layout.list-closed { grid-template-columns: minmax(0, 1fr); }
+.events-picker { font: inherit; font-size: 13px; max-width: 100%; padding: 5px 8px; margin-bottom: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-bg); color: var(--text-primary); }
 .events-title { font-size: 18px; font-weight: 800; margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .events-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
 .events-section-title { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 10px; }
@@ -835,8 +862,10 @@ ul.explorer-annotation-card-details { list-style: none; padding: 0; display: gri
 /* Réglages : types de moments ajoutés */
 .settings-subtitle { font-size: 13px; margin: 16px 0 4px; }
 .settings-moment-kinds { display: grid; gap: 6px; justify-items: start; }
-.settings-moment-kind { display: grid; grid-template-columns: 48px minmax(180px, 320px) auto auto; gap: 6px; align-items: center; }
+.settings-moment-kind { display: grid; grid-template-columns: minmax(180px, 320px) auto auto auto; gap: 8px; align-items: center; }
+.settings-moment-kind .settings-moment-minor { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+.settings-moment-kind .settings-moment-minor input { padding: 0; }
+.settings-kind-minor { font-size: 10px; color: var(--text-muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-left: 2px; }
 .settings-moment-kind input { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--card-bg); color: var(--text-primary); }
-.settings-moment-kind .icon { text-align: center; }
 .settings-moment-kind code { font-size: 11px; color: var(--text-muted); }
 .settings-type .settings-list { width: 100%; }
