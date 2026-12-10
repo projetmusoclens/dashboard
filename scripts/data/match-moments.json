@@ -1,0 +1,6604 @@
+{
+ "source": "ESPN, fil commenté public (site.api.espn.com), heures réelles UTC",
+ "built_at": "2026-12-10T01:25:58.723Z",
+ "matches": {
+  "mexico_opening": {
+   "espn_id": "760415",
+   "kickoff": "2026-06-11T19:05:57Z",
+   "moments": [
+    {
+     "time": "2026-06-11T19:05:57Z",
+     "minute": "",
+     "team": "",
+     "label": "Coup d’envoi",
+     "kind": "kickoff"
+    },
+    {
+     "time": "2026-06-11T19:08:37Z",
+     "minute": "3",
+     "team": "Mexique",
+     "label": "faute de Aubrey Modiba sur Roberto Alvarado",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-06-11T19:09:27Z",
+     "minute": "4",
+     "team": "Mexique",
+     "label": "Brian Gutiérrez, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T19:10:02Z",
+     "minute": "5",
+     "team": "Mexique",
+     "label": "Raúl Jiménez, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-06-11T19:10:03Z",
+     "minute": "5",
+     "team": "Mexique",
+     "label": "concédé par Ronwen Williams",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-06-11T19:14:29Z",
+     "minute": "9",
+     "team": "Mexique",
+     "label": "Julián Quiñones",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-06-11T19:15:48Z",
+     "minute": "10",
+     "team": "Mexique",
+     "label": "main de Raúl Jiménez",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T19:16:06Z",
+     "minute": "11",
+     "team": "Afrique du Sud",
+     "label": "Khuliso Mudau sur Julián Quiñones",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T19:17:55Z",
+     "minute": "12",
+     "team": "Mexique",
+     "label": "concédé par Khuliso Mudau",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-06-11T19:18:28Z",
+     "minute": "13",
+     "team": "Mexique",
+     "label": "Raúl Jiménez",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T19:20:19Z",
+     "minute": "15",
+     "team": "Afrique du Sud",
+     "label": "Sphephelo Sithole sur Álvaro Fidalgo",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T19:21:14Z",
+     "minute": "16",
+     "team": "Mexique",
+     "label": "Brian Gutiérrez sur Mbekezeli Mbokazi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T19:22:15Z",
+     "minute": "17",
+     "team": "Afrique du Sud",
+     "label": "Teboho Mokoena sur Álvaro Fidalgo",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T19:22:18Z",
+     "minute": "17",
+     "team": "Afrique du Sud",
+     "label": "Teboho Mokoena",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-06-11T19:24:56Z",
+     "minute": "19",
+     "team": "Mexique",
+     "label": "Julián Quiñones",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T19:25:39Z",
+     "minute": "20",
+     "team": "Mexique",
+     "label": "César Montes sur Lyle Foster",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T19:26:31Z",
+     "minute": "21",
+     "team": "Afrique du Sud",
+     "label": "Khuliso Mudau sur César Montes",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T19:28:25Z",
+     "minute": "23",
+     "team": "Mexique",
+     "label": "Brian Gutiérrez sur Teboho Mokoena",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T19:28:33Z",
+     "minute": "23",
+     "team": "Mexique",
+     "label": "Brian Gutiérrez",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-06-11T19:30:11Z",
+     "minute": "25",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-06-11T19:30:12Z",
+     "minute": "25",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-06-11T19:35:05Z",
+     "minute": "30",
+     "team": "Mexique",
+     "label": "Brian Gutiérrez, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T19:37:50Z",
+     "minute": "32",
+     "team": "Afrique du Sud",
+     "label": "Aubrey Modiba",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-06-11T19:42:56Z",
+     "minute": "37",
+     "team": "Afrique du Sud",
+     "label": "Lyle Foster",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T19:44:38Z",
+     "minute": "39",
+     "team": "Afrique du Sud",
+     "label": "Sphephelo Sithole sur Érik Lira",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T19:47:45Z",
+     "minute": "42",
+     "team": "Mexique",
+     "label": "Julián Quiñones, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T19:47:51Z",
+     "minute": "42",
+     "team": "Mexique",
+     "label": "Julián Quiñones (poteau)",
+     "kind": "woodwork"
+    },
+    {
+     "time": "2026-06-11T19:48:00Z",
+     "minute": "43",
+     "team": "Mexique",
+     "label": "Roberto Alvarado sur Mbekezeli Mbokazi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T19:49:23Z",
+     "minute": "44",
+     "team": "Afrique du Sud",
+     "label": "concédé par Jesús Gallardo",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-06-11T19:50:08Z",
+     "minute": "45",
+     "team": "Afrique du Sud",
+     "label": "Mbekezeli Mbokazi, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-06-11T19:52:18Z",
+     "minute": "45+2",
+     "team": "Mexique",
+     "label": "Jesús Gallardo, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T19:54:01Z",
+     "minute": "45+4",
+     "team": "Mexique",
+     "label": "Brian Gutiérrez",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T19:54:57Z",
+     "minute": "45+4",
+     "team": "",
+     "label": "Mi-temps",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-06-11T20:11:30Z",
+     "minute": "45",
+     "team": "",
+     "label": "Reprise",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-06-11T20:12:06Z",
+     "minute": "46",
+     "team": "Mexique",
+     "label": "Brian Gutiérrez",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T20:13:51Z",
+     "minute": "48",
+     "team": "Mexique",
+     "label": "Julián Quiñones, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-06-11T20:15:27Z",
+     "minute": "49",
+     "team": "Mexique",
+     "label": "faute de Sphephelo Sithole sur Brian Gutiérrez",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-06-11T20:15:31Z",
+     "minute": "49",
+     "team": "Afrique du Sud",
+     "label": "Sphephelo Sithole",
+     "kind": "red_card"
+    },
+    {
+     "time": "2026-06-11T20:17:37Z",
+     "minute": "52",
+     "team": "Mexique",
+     "label": "Raúl Jiménez, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T20:17:40Z",
+     "minute": "52",
+     "team": "Mexique",
+     "label": "Jesús Gallardo",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T20:18:34Z",
+     "minute": "53",
+     "team": "Mexique",
+     "label": "concédé par Khuliso Mudau",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-06-11T20:21:30Z",
+     "minute": "55",
+     "team": "Afrique du Sud",
+     "label": "Aubrey Modiba, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-06-11T20:22:26Z",
+     "minute": "56",
+     "team": "Afrique du Sud",
+     "label": "Thalente Mbatha remplace Lyle Foster",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-06-11T20:23:21Z",
+     "minute": "57",
+     "team": "Mexique",
+     "label": "faute de Aubrey Modiba sur Érik Lira",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-06-11T20:24:24Z",
+     "minute": "58",
+     "team": "Mexique",
+     "label": "Israel Reyes",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-06-11T20:27:07Z",
+     "minute": "61",
+     "team": "Mexique",
+     "label": "Roberto Alvarado sur Aubrey Modiba",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T20:27:28Z",
+     "minute": "61",
+     "team": "Afrique du Sud",
+     "label": "Themba Zwane remplace Jayden Adams",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-06-11T20:28:58Z",
+     "minute": "63",
+     "team": "Mexique",
+     "label": "Julián Quiñones sur Khuliso Mudau",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T20:31:59Z",
+     "minute": "66",
+     "team": "Mexique",
+     "label": "Luis Chávez remplace Brian Gutiérrez",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-06-11T20:32:03Z",
+     "minute": "66",
+     "team": "Mexique",
+     "label": "Gilberto Mora remplace Álvaro Fidalgo",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-06-11T20:33:07Z",
+     "minute": "67",
+     "team": "Mexique",
+     "label": "Raúl Jiménez (tête)",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-06-11T20:34:17Z",
+     "minute": "68",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-06-11T20:34:17Z",
+     "minute": "68",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-06-11T20:38:01Z",
+     "minute": "72",
+     "team": "Mexique",
+     "label": "Raúl Jiménez",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-06-11T20:39:00Z",
+     "minute": "73",
+     "team": "Mexique",
+     "label": "blessure de Raúl Jiménez",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-06-11T20:39:01Z",
+     "minute": "73",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-06-11T20:39:45Z",
+     "minute": "74",
+     "team": "Mexique",
+     "label": "faute de Nkosinathi Sibisi sur Julián Quiñones",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-06-11T20:39:47Z",
+     "minute": "74",
+     "team": "Afrique du Sud",
+     "label": "Nkosinathi Sibisi",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-06-11T20:41:34Z",
+     "minute": "76",
+     "team": "Mexique",
+     "label": "Luis Chávez sur Aubrey Modiba",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T20:42:08Z",
+     "minute": "76",
+     "team": "Mexique",
+     "label": "Edson Álvarez remplace Érik Lira",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-06-11T20:42:17Z",
+     "minute": "76",
+     "team": "Mexique",
+     "label": "Armando González remplace Raúl Jiménez",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-06-11T20:42:27Z",
+     "minute": "76",
+     "team": "Afrique du Sud",
+     "label": "Evidence Makgopa remplace Iqraam Rayners",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-06-11T20:42:44Z",
+     "minute": "77",
+     "team": "Afrique du Sud",
+     "label": "Oswin Appollis remplace Aubrey Modiba",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-06-11T20:44:49Z",
+     "minute": "79",
+     "team": "Mexique",
+     "label": "Alexis Vega remplace Julián Quiñones",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-06-11T20:45:28Z",
+     "minute": "79",
+     "team": "Mexique",
+     "label": "Gilberto Mora sur Teboho Mokoena",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T20:46:32Z",
+     "minute": "81",
+     "team": "Afrique du Sud",
+     "label": "Themba Zwane sur Roberto Alvarado",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T20:46:46Z",
+     "minute": "81",
+     "team": "",
+     "label": "arrêt de jeu",
+     "kind": "var"
+    },
+    {
+     "time": "2026-06-11T20:46:46Z",
+     "minute": "81",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-06-11T20:48:17Z",
+     "minute": "82",
+     "team": "Afrique du Sud",
+     "label": "VAR : Card upgraded Themba Zwane",
+     "kind": "var"
+    },
+    {
+     "time": "2026-06-11T20:48:18Z",
+     "minute": "82",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-06-11T20:49:54Z",
+     "minute": "84",
+     "team": "Afrique du Sud",
+     "label": "Themba Zwane",
+     "kind": "red_card"
+    },
+    {
+     "time": "2026-06-11T20:54:47Z",
+     "minute": "89",
+     "team": "Mexique",
+     "label": "Armando González sur Mbekezeli Mbokazi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T20:56:08Z",
+     "minute": "90",
+     "team": "Mexique",
+     "label": "faute de Mbekezeli Mbokazi sur Edson Álvarez",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-06-11T20:57:41Z",
+     "minute": "90+2",
+     "team": "Mexique",
+     "label": "César Montes sur Khuliso Mudau",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T20:57:57Z",
+     "minute": "90+2",
+     "team": "Mexique",
+     "label": "César Montes",
+     "kind": "red_card"
+    },
+    {
+     "time": "2026-06-11T21:03:02Z",
+     "minute": "90+7",
+     "team": "Mexique",
+     "label": "Jesús Gallardo sur Khuliso Mudau",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-06-11T21:03:44Z",
+     "minute": "90+8",
+     "team": "",
+     "label": "",
+     "kind": "end"
+    }
+   ]
+  },
+  "france_paraguay": {
+   "espn_id": "760503",
+   "kickoff": "2026-07-04T21:03:54Z",
+   "moments": [
+    {
+     "time": "2026-07-04T21:03:54Z",
+     "minute": "",
+     "team": "",
+     "label": "Coup d’envoi",
+     "kind": "kickoff"
+    },
+    {
+     "time": "2026-07-04T21:10:00Z",
+     "minute": "7",
+     "team": "France",
+     "label": "concédé par Miguel Almirón",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T21:15:31Z",
+     "minute": "12",
+     "team": "France",
+     "label": "Manu Koné sur Matías Galarza",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T21:17:09Z",
+     "minute": "14",
+     "team": "France",
+     "label": "Michael Olise sur Matías Galarza",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T21:21:20Z",
+     "minute": "18",
+     "team": "France",
+     "label": "concédé par Júnior Alonso",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T21:22:16Z",
+     "minute": "19",
+     "team": "France",
+     "label": "Bradley Barcola sur Juan Jose Cáceres",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T21:22:19Z",
+     "minute": "19",
+     "team": "France",
+     "label": "Bradley Barcola",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-04T21:25:23Z",
+     "minute": "22",
+     "team": "France",
+     "label": "Manu Koné, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T21:25:24Z",
+     "minute": "22",
+     "team": "France",
+     "label": "concédé par Diego Gómez",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T21:26:20Z",
+     "minute": "23",
+     "team": "France",
+     "label": "concédé par Gustavo Velázquez",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T21:26:45Z",
+     "minute": "23",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-04T21:26:45Z",
+     "minute": "23",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-04T21:31:24Z",
+     "minute": "28",
+     "team": "Paraguay",
+     "label": "Júnior Alonso",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T21:31:27Z",
+     "minute": "28",
+     "team": "Paraguay",
+     "label": "Diego Gómez",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T21:32:57Z",
+     "minute": "30",
+     "team": "France",
+     "label": "Bradley Barcola sur Miguel Almirón",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T21:33:53Z",
+     "minute": "30",
+     "team": "Paraguay",
+     "label": "Matías Galarza sur Manu Koné",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T21:36:13Z",
+     "minute": "33",
+     "team": "France",
+     "label": "Adrien Rabiot",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T21:36:39Z",
+     "minute": "33",
+     "team": "France",
+     "label": "William Saliba sur Julio Enciso",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T21:37:26Z",
+     "minute": "34",
+     "team": "Paraguay",
+     "label": "Gustavo Velázquez sur Mike Maignan",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T21:37:53Z",
+     "minute": "34",
+     "team": "France",
+     "label": "faute de Andrés Cubas sur Kylian Mbappé",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-04T21:39:20Z",
+     "minute": "36",
+     "team": "France",
+     "label": "concédé par Andrés Cubas",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T21:39:35Z",
+     "minute": "36",
+     "team": "France",
+     "label": "Dayot Upamecano sur Gustavo Gómez",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T21:41:51Z",
+     "minute": "38",
+     "team": "France",
+     "label": "Ousmane Dembélé, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T21:41:54Z",
+     "minute": "38",
+     "team": "France",
+     "label": "concédé par Júnior Alonso",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T21:43:44Z",
+     "minute": "40",
+     "team": "Paraguay",
+     "label": "Julio Enciso sur Jules Koundé",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T21:44:31Z",
+     "minute": "41",
+     "team": "France",
+     "label": "concédé par Omar Alderete",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T21:46:50Z",
+     "minute": "43",
+     "team": "France",
+     "label": "Manu Koné",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T21:48:52Z",
+     "minute": "45",
+     "team": "France",
+     "label": "Adrien Rabiot, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T21:52:04Z",
+     "minute": "45+4",
+     "team": "",
+     "label": "Mi-temps",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-04T22:09:10Z",
+     "minute": "45",
+     "team": "",
+     "label": "Reprise",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-04T22:09:49Z",
+     "minute": "46",
+     "team": "France",
+     "label": "Lucas Digne sur Miguel Almirón",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T22:10:50Z",
+     "minute": "47",
+     "team": "Paraguay",
+     "label": "Gustavo Velázquez sur Michael Olise",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T22:12:40Z",
+     "minute": "49",
+     "team": "France",
+     "label": "Adrien Rabiot",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T22:13:21Z",
+     "minute": "50",
+     "team": "Paraguay",
+     "label": "Miguel Almirón, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T22:13:22Z",
+     "minute": "50",
+     "team": "Paraguay",
+     "label": "concédé par William Saliba",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T22:15:00Z",
+     "minute": "51",
+     "team": "France",
+     "label": "concédé par Juan José Cáceres",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T22:15:12Z",
+     "minute": "52",
+     "team": "France",
+     "label": "Ousmane Dembélé",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T22:15:46Z",
+     "minute": "52",
+     "team": "Paraguay",
+     "label": "blessure de Orlando Gill",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-04T22:15:46Z",
+     "minute": "52",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-04T22:18:09Z",
+     "minute": "54",
+     "team": "France",
+     "label": "Manu Koné, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-04T22:18:10Z",
+     "minute": "54",
+     "team": "France",
+     "label": "concédé par Orlando Gill",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T22:19:33Z",
+     "minute": "56",
+     "team": "France",
+     "label": "concédé par Juan José Cáceres",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T22:22:04Z",
+     "minute": "58",
+     "team": "Paraguay",
+     "label": "José Canale remplace Omar Alderete because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-04T22:23:42Z",
+     "minute": "60",
+     "team": "France",
+     "label": "Bradley Barcola",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T22:24:25Z",
+     "minute": "61",
+     "team": "Paraguay",
+     "label": "Gustavo Caballero remplace Julio Enciso because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-04T22:24:49Z",
+     "minute": "61",
+     "team": "France",
+     "label": "Désiré Doué remplace Bradley Barcola",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-04T22:27:32Z",
+     "minute": "64",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T22:29:02Z",
+     "minute": "65",
+     "team": "Paraguay",
+     "label": "Diego Gómez sur Désiré Doué",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T22:29:26Z",
+     "minute": "66",
+     "team": "France",
+     "label": "blessure de Désiré Doué",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-04T22:29:26Z",
+     "minute": "66",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-04T22:30:16Z",
+     "minute": "67",
+     "team": "France",
+     "label": "VAR : Penalty France.",
+     "kind": "var"
+    },
+    {
+     "time": "2026-07-04T22:30:16Z",
+     "minute": "67",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-04T22:33:27Z",
+     "minute": "70",
+     "team": "France",
+     "label": "Kylian Mbappé (penalty)",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-04T22:34:43Z",
+     "minute": "71",
+     "team": "Paraguay",
+     "label": "Mauricio remplace Diego Gómez",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-04T22:35:07Z",
+     "minute": "71",
+     "team": "Paraguay",
+     "label": "Gabriel Ávalos remplace Miguel Almirón",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-04T22:36:06Z",
+     "minute": "72",
+     "team": "Paraguay",
+     "label": "Andrés Cubas sur Adrien Rabiot",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T22:36:26Z",
+     "minute": "73",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-04T22:36:26Z",
+     "minute": "73",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-04T22:40:37Z",
+     "minute": "77",
+     "team": "France",
+     "label": "Kylian Mbappé sur Juan Jose Cáceres",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T22:43:39Z",
+     "minute": "80",
+     "team": "Paraguay",
+     "label": "Gabriel Ávalos sur Dayot Upamecano",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T22:44:58Z",
+     "minute": "81",
+     "team": "France",
+     "label": "Manu Koné sur Juan Jose Cáceres",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T22:45:00Z",
+     "minute": "81",
+     "team": "France",
+     "label": "Manu Koné",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-04T22:47:27Z",
+     "minute": "84",
+     "team": "France",
+     "label": "faute de Gustavo Caballero sur Michael Olise",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-04T22:47:56Z",
+     "minute": "84",
+     "team": "France",
+     "label": "Rayan Cherki remplace Ousmane Dembélé",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-04T22:50:19Z",
+     "minute": "87",
+     "team": "Paraguay",
+     "label": "Júnior Alonso",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T22:50:52Z",
+     "minute": "87",
+     "team": "Paraguay",
+     "label": "Matías Galarza sur Manu Koné",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T22:52:19Z",
+     "minute": "89",
+     "team": "France",
+     "label": "Kylian Mbappé, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-04T22:53:38Z",
+     "minute": "90",
+     "team": "Paraguay",
+     "label": "Maurício",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T22:54:40Z",
+     "minute": "90+1",
+     "team": "France",
+     "label": "Désiré Doué, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-04T22:55:03Z",
+     "minute": "90+1",
+     "team": "France",
+     "label": "faute de Matías Galarza sur Michael Olise",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-04T22:56:09Z",
+     "minute": "90+2",
+     "team": "Paraguay",
+     "label": "Gustavo Caballero sur Dayot Upamecano",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T22:57:18Z",
+     "minute": "90+4",
+     "team": "France",
+     "label": "concédé par Júnior Alonso",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T23:00:07Z",
+     "minute": "90+6",
+     "team": "France",
+     "label": "Kylian Mbappé, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-04T23:00:23Z",
+     "minute": "90+7",
+     "team": "France",
+     "label": "Michael Olise sur Matías Galarza",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T23:00:32Z",
+     "minute": "90+7",
+     "team": "France",
+     "label": "Michael Olise",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-04T23:01:21Z",
+     "minute": "90+8",
+     "team": "Paraguay",
+     "label": "concédé par William Saliba",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T23:02:38Z",
+     "minute": "90+9",
+     "team": "Paraguay",
+     "label": "Juan Jose Cáceres sur Kylian Mbappé",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T23:03:21Z",
+     "minute": "90+10",
+     "team": "France",
+     "label": "concédé par Matías Galarza",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-04T23:04:01Z",
+     "minute": "90+10",
+     "team": "France",
+     "label": "Désiré Doué sur Maurício",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-04T23:04:23Z",
+     "minute": "90+11",
+     "team": "",
+     "label": "",
+     "kind": "end"
+    }
+   ]
+  },
+  "fra_mar_qf": {
+   "espn_id": "760510",
+   "kickoff": "2026-07-09T20:00:51Z",
+   "moments": [
+    {
+     "time": "2026-07-09T20:00:51Z",
+     "minute": "",
+     "team": "",
+     "label": "Coup d’envoi",
+     "kind": "kickoff"
+    },
+    {
+     "time": "2026-07-09T20:01:55Z",
+     "minute": "2",
+     "team": "Maroc",
+     "label": "Neil El Aynaoui sur Manu Koné",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T20:04:25Z",
+     "minute": "4",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T20:04:26Z",
+     "minute": "4",
+     "team": "France",
+     "label": "concédé par Yassine Bounou",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-09T20:04:48Z",
+     "minute": "4",
+     "team": "France",
+     "label": "Dayot Upamecano, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-09T20:09:02Z",
+     "minute": "9",
+     "team": "France",
+     "label": "Désiré Doué sur Brahim Díaz",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T20:10:14Z",
+     "minute": "10",
+     "team": "France",
+     "label": "Désiré Doué, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T20:14:00Z",
+     "minute": "14",
+     "team": "France",
+     "label": "faute de Neil El Aynaoui sur Michael Olise",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-09T20:15:21Z",
+     "minute": "15",
+     "team": "France",
+     "label": "Lucas Digne sur Azzedine Ounahi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T20:18:40Z",
+     "minute": "18",
+     "team": "France",
+     "label": "Ousmane Dembélé",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T20:19:29Z",
+     "minute": "19",
+     "team": "Maroc",
+     "label": "main de Neil El Aynaoui",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T20:20:02Z",
+     "minute": "20",
+     "team": "France",
+     "label": "Ousmane Dembélé, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T20:20:39Z",
+     "minute": "20",
+     "team": "France",
+     "label": "concédé par Noussair Mazraoui",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-09T20:21:10Z",
+     "minute": "21",
+     "team": "France",
+     "label": "Adrien Rabiot",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T20:24:00Z",
+     "minute": "24",
+     "team": "Maroc",
+     "label": "concédé par Lucas Digne",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-09T20:25:23Z",
+     "minute": "25",
+     "team": "Maroc",
+     "label": "Noussair Mazraoui sur Kylian Mbappé",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T20:28:35Z",
+     "minute": "28",
+     "team": "France",
+     "label": "arrêté : Kylian Mbappé",
+     "kind": "penalty"
+    },
+    {
+     "time": "2026-07-09T20:29:26Z",
+     "minute": "29",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-09T20:29:26Z",
+     "minute": "29",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-09T20:33:00Z",
+     "minute": "33",
+     "team": "France",
+     "label": "Ousmane Dembélé",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T20:35:42Z",
+     "minute": "35",
+     "team": "France",
+     "label": "Désiré Doué, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-09T20:35:43Z",
+     "minute": "35",
+     "team": "France",
+     "label": "concédé par Yassine Bounou",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-09T20:36:28Z",
+     "minute": "36",
+     "team": "France",
+     "label": "Jules Koundé, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T20:38:10Z",
+     "minute": "38",
+     "team": "France",
+     "label": "faute de Neil El Aynaoui sur Manu Koné",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-09T20:39:03Z",
+     "minute": "39",
+     "team": "France",
+     "label": "William Saliba sur Brahim Díaz",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T20:42:09Z",
+     "minute": "42",
+     "team": "France",
+     "label": "Dayot Upamecano sur Bilal El Khannouss",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T20:42:35Z",
+     "minute": "42",
+     "team": "Maroc",
+     "label": "Azzedine Ounahi sur Adrien Rabiot",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T20:46:48Z",
+     "minute": "45+1",
+     "team": "France",
+     "label": "Manu Koné, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T20:46:59Z",
+     "minute": "45+2",
+     "team": "France",
+     "label": "Michael Olise, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T20:47:04Z",
+     "minute": "45+2",
+     "team": "France",
+     "label": "Lucas Digne (poteau)",
+     "kind": "woodwork"
+    },
+    {
+     "time": "2026-07-09T20:48:13Z",
+     "minute": "45+3",
+     "team": "France",
+     "label": "Désiré Doué sur Achraf Hakimi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T20:49:36Z",
+     "minute": "45+4",
+     "team": "France",
+     "label": "main de Adrien Rabiot",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T20:50:33Z",
+     "minute": "45+5",
+     "team": "Maroc",
+     "label": "Achraf Hakimi",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T20:50:49Z",
+     "minute": "45+5",
+     "team": "",
+     "label": "Mi-temps",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-09T21:09:27Z",
+     "minute": "45",
+     "team": "",
+     "label": "Reprise",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-09T21:11:41Z",
+     "minute": "48",
+     "team": "Maroc",
+     "label": "Brahim Díaz, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T21:15:40Z",
+     "minute": "52",
+     "team": "Maroc",
+     "label": "concédé par Michael Olise",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-09T21:18:25Z",
+     "minute": "54",
+     "team": "Maroc",
+     "label": "Ayyoub Bouaddi sur Michael Olise",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T21:18:56Z",
+     "minute": "55",
+     "team": "France",
+     "label": "Désiré Doué, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-09T21:19:55Z",
+     "minute": "56",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T21:22:19Z",
+     "minute": "58",
+     "team": "France",
+     "label": "main de Jules Koundé",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T21:23:45Z",
+     "minute": "60",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-09T21:25:41Z",
+     "minute": "62",
+     "team": "Maroc",
+     "label": "Soufiane Rahimi remplace Bilal El Khannouss",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-09T21:25:46Z",
+     "minute": "62",
+     "team": "Maroc",
+     "label": "Sofyan Amrabat remplace Ayyoub Bouaddi",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-09T21:26:59Z",
+     "minute": "63",
+     "team": "Maroc",
+     "label": "Issa Diop sur Kylian Mbappé",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T21:27:01Z",
+     "minute": "63",
+     "team": "Maroc",
+     "label": "Issa Diop",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-09T21:29:47Z",
+     "minute": "66",
+     "team": "France",
+     "label": "Ousmane Dembélé",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-09T21:31:24Z",
+     "minute": "67",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-09T21:34:41Z",
+     "minute": "71",
+     "team": "France",
+     "label": "Warren Zaïre-Emery remplace Manu Koné",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-09T21:36:48Z",
+     "minute": "73",
+     "team": "Maroc",
+     "label": "concédé par Dayot Upamecano",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-09T21:37:46Z",
+     "minute": "74",
+     "team": "Maroc",
+     "label": "Zakaria El Ouahdi remplace Anass Salah-Eddine",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-09T21:37:50Z",
+     "minute": "74",
+     "team": "Maroc",
+     "label": "Gessime Yassine remplace Brahim Díaz",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-09T21:38:17Z",
+     "minute": "74",
+     "team": "Maroc",
+     "label": "Gessime Yassine sur Désiré Doué",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T21:40:06Z",
+     "minute": "76",
+     "team": "France",
+     "label": "blessure de Kylian Mbappé",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-09T21:40:06Z",
+     "minute": "76",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-09T21:41:08Z",
+     "minute": "77",
+     "team": "France",
+     "label": "Jean-Philippe Mateta remplace Kylian Mbappé because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-09T21:41:18Z",
+     "minute": "77",
+     "team": "France",
+     "label": "Bradley Barcola remplace Désiré Doué",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-09T21:42:30Z",
+     "minute": "79",
+     "team": "France",
+     "label": "Warren Zaïre-Emery sur Gessime Yassine",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T21:43:42Z",
+     "minute": "80",
+     "team": "France",
+     "label": "concédé par Issa Diop",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-09T21:45:43Z",
+     "minute": "82",
+     "team": "France",
+     "label": "Jules Koundé sur Zakaria El Ouahdi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T21:46:33Z",
+     "minute": "83",
+     "team": "Maroc",
+     "label": "faute de Adrien Rabiot sur Achraf Hakimi",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-09T21:47:14Z",
+     "minute": "83",
+     "team": "Maroc",
+     "label": "Azzedine Ounahi, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-09T21:47:36Z",
+     "minute": "84",
+     "team": "Maroc",
+     "label": "concédé par Michael Olise",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-09T21:48:20Z",
+     "minute": "84",
+     "team": "Maroc",
+     "label": "Neil El Aynaoui",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T21:48:44Z",
+     "minute": "85",
+     "team": "Maroc",
+     "label": "Amine Sbaï remplace Chemsdine Talbi",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-09T21:50:00Z",
+     "minute": "86",
+     "team": "France",
+     "label": "Michael Olise",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T21:50:30Z",
+     "minute": "87",
+     "team": "France",
+     "label": "Malo Gusto remplace Jules Koundé",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-09T21:51:26Z",
+     "minute": "87",
+     "team": "France",
+     "label": "Bradley Barcola, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-09T21:51:29Z",
+     "minute": "88",
+     "team": "France",
+     "label": "concédé par Yassine Bounou",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-09T21:52:08Z",
+     "minute": "88",
+     "team": "France",
+     "label": "Jean-Philippe Mateta",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T21:54:09Z",
+     "minute": "90",
+     "team": "Maroc",
+     "label": "Achraf Hakimi sur Bradley Barcola",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T21:55:40Z",
+     "minute": "90+2",
+     "team": "Maroc",
+     "label": "concédé par Lucas Digne",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-09T21:57:10Z",
+     "minute": "90+3",
+     "team": "Maroc",
+     "label": "main de Amine Sbaï",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T21:57:22Z",
+     "minute": "90+3",
+     "team": "Maroc",
+     "label": "Zakaria El Ouahdi sur Michael Olise",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T21:57:58Z",
+     "minute": "90+4",
+     "team": "France",
+     "label": "Jean-Philippe Mateta, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-09T21:58:41Z",
+     "minute": "90+5",
+     "team": "Maroc",
+     "label": "Gessime Yassine",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T21:59:40Z",
+     "minute": "90+6",
+     "team": "Maroc",
+     "label": "Amine Sbaï sur Michael Olise",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-09T22:00:31Z",
+     "minute": "90+7",
+     "team": "France",
+     "label": "Michael Olise",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-09T22:00:50Z",
+     "minute": "90+7",
+     "team": "",
+     "label": "",
+     "kind": "end"
+    }
+   ]
+  },
+  "esp_bel_qf": {
+   "espn_id": "760511",
+   "kickoff": "2026-07-10T19:00:36Z",
+   "moments": [
+    {
+     "time": "2026-07-10T19:00:36Z",
+     "minute": "",
+     "team": "",
+     "label": "Coup d’envoi",
+     "kind": "kickoff"
+    },
+    {
+     "time": "2026-07-10T19:02:00Z",
+     "minute": "2",
+     "team": "Belgique",
+     "label": "Nicolas Raskin sur Lamine Yamal",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T19:02:37Z",
+     "minute": "3",
+     "team": "Espagne",
+     "label": "Marc Cucurella",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-10T19:09:24Z",
+     "minute": "9",
+     "team": "Belgique",
+     "label": "Leandro Trossard sur Lamine Yamal",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T19:10:15Z",
+     "minute": "10",
+     "team": "Espagne",
+     "label": "Rodri, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T19:10:52Z",
+     "minute": "11",
+     "team": "Espagne",
+     "label": "Pedro Porro sur Jérémy Doku",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T19:12:47Z",
+     "minute": "13",
+     "team": "Espagne",
+     "label": "Álex Baena, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T19:14:51Z",
+     "minute": "15",
+     "team": "Belgique",
+     "label": "Charles De Ketelaere, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T19:17:56Z",
+     "minute": "18",
+     "team": "Belgique",
+     "label": "Maxim De Cuyper sur Pedro Porro",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T19:19:35Z",
+     "minute": "19",
+     "team": "Espagne",
+     "label": "Lamine Yamal sur Brandon Mechele",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T19:20:59Z",
+     "minute": "21",
+     "team": "Espagne",
+     "label": "Lamine Yamal",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T19:22:13Z",
+     "minute": "22",
+     "team": "Belgique",
+     "label": "Nathan Ngoy sur Mikel Oyarzabal",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T19:23:07Z",
+     "minute": "23",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-10T19:23:07Z",
+     "minute": "23",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-10T19:28:36Z",
+     "minute": "28",
+     "team": "Espagne",
+     "label": "Álex Baena sur Timothy Castagne",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T19:29:55Z",
+     "minute": "30",
+     "team": "Espagne",
+     "label": "Dani Olmo, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-10T19:29:57Z",
+     "minute": "30",
+     "team": "Espagne",
+     "label": "Fabián Ruiz",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-10T19:31:36Z",
+     "minute": "31",
+     "team": "Belgique",
+     "label": "blessure de Timothy Castagne",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-10T19:31:37Z",
+     "minute": "31",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-10T19:33:41Z",
+     "minute": "34",
+     "team": "Espagne",
+     "label": "faute de Jérémy Doku sur Lamine Yamal",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-10T19:34:54Z",
+     "minute": "35",
+     "team": "Espagne",
+     "label": "Lamine Yamal, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-10T19:35:00Z",
+     "minute": "35",
+     "team": "Espagne",
+     "label": "concédé par Jérémy Doku",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-10T19:35:28Z",
+     "minute": "35",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-10T19:36:25Z",
+     "minute": "36",
+     "team": "Espagne",
+     "label": "main de Álex Baena",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T19:36:41Z",
+     "minute": "37",
+     "team": "Belgique",
+     "label": "Charles De Ketelaere",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-10T19:39:48Z",
+     "minute": "40",
+     "team": "Espagne",
+     "label": "Lamine Yamal",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T19:40:47Z",
+     "minute": "41",
+     "team": "Belgique",
+     "label": "Charles De Ketelaere (tête)",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-10T19:43:07Z",
+     "minute": "43",
+     "team": "Espagne",
+     "label": "Pau Cubarsí sur Kevin De Bruyne",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T19:43:07Z",
+     "minute": "43",
+     "team": "Espagne",
+     "label": "main de Pau Cubarsí",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T19:43:09Z",
+     "minute": "43",
+     "team": "Espagne",
+     "label": "Pau Cubarsí",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-10T19:44:32Z",
+     "minute": "44",
+     "team": "Espagne",
+     "label": "faute de Maxim De Cuyper sur Lamine Yamal",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-10T19:45:17Z",
+     "minute": "45",
+     "team": "Espagne",
+     "label": "Pedro Porro",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T19:46:17Z",
+     "minute": "45+1",
+     "team": "Espagne",
+     "label": "concédé par Brandon Mechele",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-10T19:46:51Z",
+     "minute": "45+2",
+     "team": "Espagne",
+     "label": "concédé par Kevin De Bruyne",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-10T19:47:06Z",
+     "minute": "45+2",
+     "team": "Espagne",
+     "label": "Fabián Ruiz, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T19:48:24Z",
+     "minute": "45+3",
+     "team": "Espagne",
+     "label": "blessure de Dani Olmo",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-10T19:48:24Z",
+     "minute": "45+3",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-10T19:50:15Z",
+     "minute": "45+5",
+     "team": "Espagne",
+     "label": "Mikel Oyarzabal sur Nicolas Raskin",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T19:50:39Z",
+     "minute": "45+6",
+     "team": "",
+     "label": "Mi-temps",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-10T20:07:11Z",
+     "minute": "45",
+     "team": "",
+     "label": "Reprise",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-10T20:08:01Z",
+     "minute": "46",
+     "team": "Espagne",
+     "label": "Marc Cucurella sur Leandro Trossard",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:08:46Z",
+     "minute": "47",
+     "team": "Belgique",
+     "label": "Brandon Mechele sur Dani Olmo",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:09:45Z",
+     "minute": "48",
+     "team": "Espagne",
+     "label": "Lamine Yamal",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-10T20:11:09Z",
+     "minute": "49",
+     "team": "Belgique",
+     "label": "Kevin De Bruyne sur Fabián Ruiz",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:11:33Z",
+     "minute": "50",
+     "team": "Belgique",
+     "label": "concédé par Aymeric Laporte",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-10T20:12:11Z",
+     "minute": "50",
+     "team": "Belgique",
+     "label": "Nicolas Raskin sur Álex Baena",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:13:49Z",
+     "minute": "52",
+     "team": "Espagne",
+     "label": "Lamine Yamal, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T20:13:50Z",
+     "minute": "52",
+     "team": "Espagne",
+     "label": "concédé par Brandon Mechele",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-10T20:14:17Z",
+     "minute": "53",
+     "team": "Espagne",
+     "label": "Dani Olmo",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T20:16:30Z",
+     "minute": "55",
+     "team": "Belgique",
+     "label": "Maxim De Cuyper",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T20:16:43Z",
+     "minute": "55",
+     "team": "Espagne",
+     "label": "Ferran Torres remplace Álex Baena",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-10T20:17:06Z",
+     "minute": "55",
+     "team": "Espagne",
+     "label": "Pedri remplace Fabián Ruiz",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-10T20:20:15Z",
+     "minute": "59",
+     "team": "Espagne",
+     "label": "Lamine Yamal sur Jérémy Doku",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:22:04Z",
+     "minute": "60",
+     "team": "Belgique",
+     "label": "Axel Witsel remplace Leandro Trossard",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-10T20:22:06Z",
+     "minute": "60",
+     "team": "Belgique",
+     "label": "Romelu Lukaku remplace Hans Vanaken",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-10T20:22:18Z",
+     "minute": "61",
+     "team": "Belgique",
+     "label": "Joaquin Seys remplace Maxim De Cuyper",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-10T20:22:45Z",
+     "minute": "61",
+     "team": "Espagne",
+     "label": "Lamine Yamal, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-10T20:23:27Z",
+     "minute": "62",
+     "team": "Belgique",
+     "label": "Kevin De Bruyne, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-10T20:24:03Z",
+     "minute": "62",
+     "team": "Espagne",
+     "label": "Mikel Oyarzabal, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-10T20:24:07Z",
+     "minute": "62",
+     "team": "Espagne",
+     "label": "concédé par Nathan Ngoy",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-10T20:25:15Z",
+     "minute": "64",
+     "team": "Belgique",
+     "label": "Nicolas Raskin sur Dani Olmo",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:27:14Z",
+     "minute": "66",
+     "team": "Espagne",
+     "label": "Pedro Porro sur Jérémy Doku",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:27:54Z",
+     "minute": "66",
+     "team": "Belgique",
+     "label": "blessure de Thibaut Courtois",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-10T20:27:55Z",
+     "minute": "66",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-10T20:28:42Z",
+     "minute": "67",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-10T20:28:42Z",
+     "minute": "67",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-10T20:31:32Z",
+     "minute": "70",
+     "team": "Belgique",
+     "label": "Jérémy Doku sur Pedro Porro",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:32:20Z",
+     "minute": "71",
+     "team": "Espagne",
+     "label": "Marc Cucurella",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-10T20:32:48Z",
+     "minute": "71",
+     "team": "Belgique",
+     "label": "Senne Lammens remplace Thibaut Courtois because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-10T20:36:10Z",
+     "minute": "74",
+     "team": "Espagne",
+     "label": "Lamine Yamal, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T20:37:56Z",
+     "minute": "76",
+     "team": "Belgique",
+     "label": "Axel Witsel sur Pedri",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:38:33Z",
+     "minute": "77",
+     "team": "Espagne",
+     "label": "Pedro Porro sur Nicolas Raskin",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:40:43Z",
+     "minute": "79",
+     "team": "Espagne",
+     "label": "Pedro Porro sur Jérémy Doku",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:40:56Z",
+     "minute": "79",
+     "team": "Espagne",
+     "label": "Nico Williams remplace Mikel Oyarzabal",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-10T20:43:55Z",
+     "minute": "82",
+     "team": "Belgique",
+     "label": "Nicolas Raskin sur Pau Cubarsí",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:45:38Z",
+     "minute": "84",
+     "team": "Belgique",
+     "label": "Kevin De Bruyne, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-10T20:46:41Z",
+     "minute": "85",
+     "team": "Espagne",
+     "label": "faute de Kevin De Bruyne sur Ferran Torres",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-10T20:46:47Z",
+     "minute": "85",
+     "team": "Belgique",
+     "label": "Kevin De Bruyne",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-10T20:47:19Z",
+     "minute": "86",
+     "team": "Belgique",
+     "label": "Alexis Saelemaekers remplace Kevin De Bruyne",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-10T20:47:38Z",
+     "minute": "86",
+     "team": "Espagne",
+     "label": "Mikel Merino remplace Dani Olmo",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-10T20:49:30Z",
+     "minute": "88",
+     "team": "Espagne",
+     "label": "Pau Cubarsí, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-10T20:49:33Z",
+     "minute": "88",
+     "team": "Espagne",
+     "label": "Mikel Merino",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-10T20:52:39Z",
+     "minute": "90+1",
+     "team": "Espagne",
+     "label": "Mikel Merino sur Axel Witsel",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:53:08Z",
+     "minute": "90+1",
+     "team": "Belgique",
+     "label": "main de Jérémy Doku",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:54:28Z",
+     "minute": "90+3",
+     "team": "Espagne",
+     "label": "Aymeric Laporte sur Jérémy Doku",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:54:33Z",
+     "minute": "90+3",
+     "team": "Espagne",
+     "label": "Aymeric Laporte",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-10T20:55:38Z",
+     "minute": "90+4",
+     "team": "Belgique",
+     "label": "Nicolas Raskin sur Mikel Merino",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:56:27Z",
+     "minute": "90+5",
+     "team": "Espagne",
+     "label": "faute de Axel Witsel sur Rodri",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-10T20:56:30Z",
+     "minute": "90+5",
+     "team": "Belgique",
+     "label": "Axel Witsel",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-10T20:57:41Z",
+     "minute": "90+6",
+     "team": "Belgique",
+     "label": "Romelu Lukaku sur Unai Simón",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-10T20:58:39Z",
+     "minute": "90+7",
+     "team": "Espagne",
+     "label": "Marc Cucurella, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-10T20:59:30Z",
+     "minute": "90+8",
+     "team": "",
+     "label": "",
+     "kind": "end"
+    }
+   ]
+  },
+  "nor_eng_qf": {
+   "espn_id": "760512",
+   "kickoff": "2026-07-11T21:01:24Z",
+   "moments": [
+    {
+     "time": "2026-07-11T21:01:24Z",
+     "minute": "",
+     "team": "",
+     "label": "Coup d’envoi",
+     "kind": "kickoff"
+    },
+    {
+     "time": "2026-07-11T21:08:04Z",
+     "minute": "7",
+     "team": "Angleterre",
+     "label": "Noni Madueke",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-11T21:09:02Z",
+     "minute": "8",
+     "team": "Norvège",
+     "label": "Sander Berge sur Jude Bellingham",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T21:11:28Z",
+     "minute": "11",
+     "team": "Angleterre",
+     "label": "main de Noni Madueke",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T21:16:39Z",
+     "minute": "16",
+     "team": "Angleterre",
+     "label": "concédé par Kristoffer Ajer",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-11T21:20:48Z",
+     "minute": "20",
+     "team": "Angleterre",
+     "label": "main de Jude Bellingham",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T21:24:17Z",
+     "minute": "23",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-11T21:24:18Z",
+     "minute": "23",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-11T21:28:30Z",
+     "minute": "28",
+     "team": "Angleterre",
+     "label": "faute de Kristoffer Ajer sur Jude Bellingham",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-11T21:29:50Z",
+     "minute": "29",
+     "team": "Angleterre",
+     "label": "Harry Kane",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T21:32:25Z",
+     "minute": "31",
+     "team": "Norvège",
+     "label": "Julian Ryerson sur Anthony Gordon",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T21:36:08Z",
+     "minute": "35",
+     "team": "Norvège",
+     "label": "Erling Haaland, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-11T21:36:26Z",
+     "minute": "36",
+     "team": "Norvège",
+     "label": "Andreas Schjelderup",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-11T21:38:40Z",
+     "minute": "38",
+     "team": "Norvège",
+     "label": "Alexander Sørloth sur Nico O'Reilly",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T21:39:41Z",
+     "minute": "39",
+     "team": "Angleterre",
+     "label": "Anthony Gordon sur Julian Ryerson",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T21:40:17Z",
+     "minute": "39",
+     "team": "Norvège",
+     "label": "Alexander Sørloth",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T21:40:47Z",
+     "minute": "40",
+     "team": "Norvège",
+     "label": "Martin Ødegaard, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-11T21:42:44Z",
+     "minute": "42",
+     "team": "Norvège",
+     "label": "Julian Ryerson sur Anthony Gordon",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T21:44:37Z",
+     "minute": "44",
+     "team": "Norvège",
+     "label": "Alexander Sørloth, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T21:45:16Z",
+     "minute": "44",
+     "team": "Angleterre",
+     "label": "concédé par Torbjørn Heggem",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-11T21:46:04Z",
+     "minute": "45",
+     "team": "Angleterre",
+     "label": "Jude Bellingham, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T21:46:10Z",
+     "minute": "45",
+     "team": "Angleterre",
+     "label": "Declan Rice",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-11T21:47:32Z",
+     "minute": "45+2",
+     "team": "Angleterre",
+     "label": "Jude Bellingham",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-11T21:49:19Z",
+     "minute": "45+3",
+     "team": "Angleterre",
+     "label": "Harry Kane, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-11T21:50:16Z",
+     "minute": "45+4",
+     "team": "Angleterre",
+     "label": "Harry Kane",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-11T21:50:46Z",
+     "minute": "45+5",
+     "team": "",
+     "label": "Mi-temps",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-11T22:06:30Z",
+     "minute": "45",
+     "team": "Angleterre",
+     "label": "Bukayo Saka remplace Noni Madueke",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T22:06:31Z",
+     "minute": "45",
+     "team": "Angleterre",
+     "label": "Eberechi Eze remplace Declan Rice",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T22:07:28Z",
+     "minute": "45",
+     "team": "",
+     "label": "Reprise",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-11T22:08:27Z",
+     "minute": "46",
+     "team": "Angleterre",
+     "label": "faute de Sander Berge sur Harry Kane",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-11T22:09:42Z",
+     "minute": "48",
+     "team": "Angleterre",
+     "label": "Eberechi Eze, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T22:13:30Z",
+     "minute": "52",
+     "team": "Angleterre",
+     "label": "Bukayo Saka, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T22:14:08Z",
+     "minute": "52",
+     "team": "Norvège",
+     "label": "concédé par Jordan Pickford",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-11T22:15:02Z",
+     "minute": "53",
+     "team": "Norvège",
+     "label": "Erling Haaland",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T22:15:03Z",
+     "minute": "53",
+     "team": "Norvège",
+     "label": "concédé par Jordan Pickford",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-11T22:16:00Z",
+     "minute": "54",
+     "team": "Norvège",
+     "label": "concédé par John Stones",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-11T22:16:48Z",
+     "minute": "55",
+     "team": "Norvège",
+     "label": "But de Torbjørn Heggem annulé après VAR",
+     "kind": "disallowed_goal"
+    },
+    {
+     "time": "2026-07-11T22:18:47Z",
+     "minute": "57",
+     "team": "Norvège",
+     "label": "VAR : No Goal Norway 1-1 England.",
+     "kind": "disallowed_goal"
+    },
+    {
+     "time": "2026-07-11T22:18:47Z",
+     "minute": "57",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-11T22:21:18Z",
+     "minute": "59",
+     "team": "Norvège",
+     "label": "blessure de Julian Ryerson",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-11T22:21:19Z",
+     "minute": "59",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-11T22:22:09Z",
+     "minute": "60",
+     "team": "Norvège",
+     "label": "Fredrik Aursnes remplace Julian Ryerson because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T22:26:33Z",
+     "minute": "65",
+     "team": "Norvège",
+     "label": "Sander Berge sur Jude Bellingham",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T22:29:44Z",
+     "minute": "68",
+     "team": "Norvège",
+     "label": "Oscar Bobb remplace Alexander Sørloth",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T22:29:46Z",
+     "minute": "68",
+     "team": "Norvège",
+     "label": "Antonio Nusa remplace Andreas Schjelderup",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T22:29:52Z",
+     "minute": "68",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-11T22:32:48Z",
+     "minute": "71",
+     "team": "Angleterre",
+     "label": "Reece James remplace Anthony Gordon",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T22:36:49Z",
+     "minute": "75",
+     "team": "Norvège",
+     "label": "concédé par Ezri Konsa",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-11T22:37:58Z",
+     "minute": "76",
+     "team": "Norvège",
+     "label": "Fredrik Aursnes",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T22:38:00Z",
+     "minute": "76",
+     "team": "Norvège",
+     "label": "Kristoffer Ajer (poteau)",
+     "kind": "woodwork"
+    },
+    {
+     "time": "2026-07-11T22:43:57Z",
+     "minute": "82",
+     "team": "Norvège",
+     "label": "concédé par Bukayo Saka",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-11T22:46:52Z",
+     "minute": "85",
+     "team": "Norvège",
+     "label": "Antonio Nusa, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-11T22:48:03Z",
+     "minute": "86",
+     "team": "Angleterre",
+     "label": "Djed Spence remplace Nico O'Reilly",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T22:49:43Z",
+     "minute": "88",
+     "team": "Angleterre",
+     "label": "concédé par David Møller Wolfe",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-11T22:50:36Z",
+     "minute": "89",
+     "team": "Angleterre",
+     "label": "Harry Kane sur Fredrik Aursnes",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T22:51:13Z",
+     "minute": "89",
+     "team": "Angleterre",
+     "label": "Morgan Rogers remplace Ezri Konsa",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T22:51:36Z",
+     "minute": "90",
+     "team": "Norvège",
+     "label": "Marcus Pedersen remplace David Møller Wolfe",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T22:53:33Z",
+     "minute": "90+2",
+     "team": "Norvège",
+     "label": "Patrick Berg sur Eberechi Eze",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T22:55:35Z",
+     "minute": "90+4",
+     "team": "Norvège",
+     "label": "blessure de Torbjørn Heggem",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-11T22:55:35Z",
+     "minute": "90+4",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-11T22:57:25Z",
+     "minute": "90+5",
+     "team": "Angleterre",
+     "label": "Jude Bellingham",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T22:58:08Z",
+     "minute": "90+6",
+     "team": "Angleterre",
+     "label": "Eberechi Eze sur Fredrik Aursnes",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T22:59:36Z",
+     "minute": "90+8",
+     "team": "Angleterre",
+     "label": "blessure de Jude Bellingham",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-11T22:59:37Z",
+     "minute": "90+8",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-11T23:01:00Z",
+     "minute": "90+9",
+     "team": "",
+     "label": "Fin du temps réglementaire",
+     "kind": "end"
+    },
+    {
+     "time": "2026-07-11T23:05:50Z",
+     "minute": "90",
+     "team": "Norvège",
+     "label": "Leo Østigård remplace Torbjørn Heggem",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T23:07:23Z",
+     "minute": "90",
+     "team": "",
+     "label": "",
+     "kind": "extra_time"
+    },
+    {
+     "time": "2026-07-11T23:08:39Z",
+     "minute": "92",
+     "team": "Angleterre",
+     "label": "concédé par Marcus Pedersen",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-11T23:09:33Z",
+     "minute": "93",
+     "team": "Angleterre",
+     "label": "Harry Kane, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-11T23:09:56Z",
+     "minute": "93",
+     "team": "Angleterre",
+     "label": "Morgan Rogers, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-11T23:09:58Z",
+     "minute": "93",
+     "team": "Angleterre",
+     "label": "Jude Bellingham",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-11T23:17:37Z",
+     "minute": "101",
+     "team": "Angleterre",
+     "label": "VAR : No Penalty England.",
+     "kind": "var"
+    },
+    {
+     "time": "2026-07-11T23:17:37Z",
+     "minute": "101",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-11T23:20:30Z",
+     "minute": "104",
+     "team": "Norvège",
+     "label": "Antonio Nusa, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T23:20:33Z",
+     "minute": "104",
+     "team": "Norvège",
+     "label": "concédé par Bukayo Saka",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-11T23:23:54Z",
+     "minute": "105+2",
+     "team": "Angleterre",
+     "label": "Eberechi Eze",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-11T23:24:34Z",
+     "minute": "105+3",
+     "team": "Angleterre",
+     "label": "Jude Bellingham",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T23:25:08Z",
+     "minute": "105+3",
+     "team": "Norvège",
+     "label": "Marcus Holmgren Pedersen sur Bukayo Saka",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T23:25:29Z",
+     "minute": "105+4",
+     "team": "",
+     "label": "Mi-temps de la prolongation",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-11T23:28:09Z",
+     "minute": "105",
+     "team": "Norvège",
+     "label": "Jørgen Strand Larsen remplace Erling Haaland",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T23:29:24Z",
+     "minute": "105",
+     "team": "",
+     "label": "Reprise de la prolongation",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-11T23:30:12Z",
+     "minute": "106",
+     "team": "Norvège",
+     "label": "Sander Berge sur Jude Bellingham",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T23:31:19Z",
+     "minute": "107",
+     "team": "Angleterre",
+     "label": "Bukayo Saka sur Leo Østigard",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T23:32:36Z",
+     "minute": "109",
+     "team": "Norvège",
+     "label": "Patrick Berg",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T23:33:25Z",
+     "minute": "109",
+     "team": "Angleterre",
+     "label": "Bukayo Saka, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-11T23:33:35Z",
+     "minute": "110",
+     "team": "Angleterre",
+     "label": "Djed Spence, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-11T23:34:09Z",
+     "minute": "110",
+     "team": "Angleterre",
+     "label": "Bukayo Saka",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-11T23:34:50Z",
+     "minute": "111",
+     "team": "Angleterre",
+     "label": "Dan Burn remplace Jude Bellingham",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-11T23:37:31Z",
+     "minute": "114",
+     "team": "Norvège",
+     "label": "Antonio Nusa, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T23:37:33Z",
+     "minute": "114",
+     "team": "Norvège",
+     "label": "concédé par Reece James",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-11T23:38:10Z",
+     "minute": "114",
+     "team": "Norvège",
+     "label": "Oscar Bobb",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-11T23:39:49Z",
+     "minute": "116",
+     "team": "Angleterre",
+     "label": "Morgan Rogers sur Patrick Berg",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T23:40:08Z",
+     "minute": "116",
+     "team": "Angleterre",
+     "label": "Reece James sur Antonio Nusa",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-11T23:40:50Z",
+     "minute": "117",
+     "team": "Angleterre",
+     "label": "blessure de Jordan Pickford",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-11T23:40:51Z",
+     "minute": "117",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-11T23:40:58Z",
+     "minute": "117",
+     "team": "Norvège",
+     "label": "Kristoffer Ajer",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-11T23:42:38Z",
+     "minute": "119",
+     "team": "Norvège",
+     "label": "Antonio Nusa",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-11T23:46:33Z",
+     "minute": "120+3",
+     "team": "",
+     "label": "après prolongation",
+     "kind": "end"
+    }
+   ]
+  },
+  "arg_sui_qf": {
+   "espn_id": "760513",
+   "kickoff": "2026-07-12T01:00:41Z",
+   "moments": [
+    {
+     "time": "2026-07-12T01:00:41Z",
+     "minute": "",
+     "team": "",
+     "label": "Coup d’envoi",
+     "kind": "kickoff"
+    },
+    {
+     "time": "2026-07-12T01:01:18Z",
+     "minute": "1",
+     "team": "Suisse",
+     "label": "Denis Zakaria, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T01:01:23Z",
+     "minute": "1",
+     "team": "Suisse",
+     "label": "Denis Zakaria sur Alexis Mac Allister",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:03:07Z",
+     "minute": "3",
+     "team": "Argentine",
+     "label": "Julián Álvarez sur Ricardo Rodríguez",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:06:57Z",
+     "minute": "7",
+     "team": "Suisse",
+     "label": "Granit Xhaka",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T01:07:35Z",
+     "minute": "7",
+     "team": "Suisse",
+     "label": "main de Ricardo Rodríguez",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:09:02Z",
+     "minute": "9",
+     "team": "Argentine",
+     "label": "Alexis Mac Allister, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T01:09:03Z",
+     "minute": "9",
+     "team": "Argentine",
+     "label": "concédé par Nico Elvedi",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-12T01:09:32Z",
+     "minute": "9",
+     "team": "Argentine",
+     "label": "Alexis Mac Allister",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T01:09:34Z",
+     "minute": "9",
+     "team": "Argentine",
+     "label": "concédé par Breel Embolo",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-12T01:10:18Z",
+     "minute": "10",
+     "team": "Argentine",
+     "label": "Alexis Mac Allister (tête)",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-12T01:12:44Z",
+     "minute": "13",
+     "team": "Argentine",
+     "label": "Cristian Romero sur Breel Embolo",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:15:05Z",
+     "minute": "15",
+     "team": "Suisse",
+     "label": "main de Granit Xhaka",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:17:12Z",
+     "minute": "17",
+     "team": "Suisse",
+     "label": "Ricardo Rodríguez sur Rodrigo De Paul",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:20:16Z",
+     "minute": "20",
+     "team": "Suisse",
+     "label": "Djibril Sow, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-12T01:20:31Z",
+     "minute": "20",
+     "team": "Argentine",
+     "label": "Julián Alvarez",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-12T01:21:55Z",
+     "minute": "22",
+     "team": "Suisse",
+     "label": "Remo Freuler sur Nicolás Tagliafico",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:22:56Z",
+     "minute": "23",
+     "team": "Suisse",
+     "label": "Djibril Sow sur Lisandro Martínez",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:23:02Z",
+     "minute": "23",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-12T01:23:03Z",
+     "minute": "23",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-12T01:28:11Z",
+     "minute": "28",
+     "team": "Suisse",
+     "label": "Granit Xhaka sur Rodrigo De Paul",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:31:53Z",
+     "minute": "32",
+     "team": "Suisse",
+     "label": "Dan Ndoye sur Rodrigo De Paul",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:34:23Z",
+     "minute": "34",
+     "team": "Suisse",
+     "label": "concédé par Nahuel Molina",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-12T01:35:02Z",
+     "minute": "35",
+     "team": "Argentine",
+     "label": "Julián Álvarez sur Fabian Rieder",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:36:10Z",
+     "minute": "36",
+     "team": "Suisse",
+     "label": "faute de Leandro Paredes sur Fabian Rieder",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-12T01:39:31Z",
+     "minute": "39",
+     "team": "Suisse",
+     "label": "Denis Zakaria sur Nicolás Tagliafico",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:40:37Z",
+     "minute": "40",
+     "team": "Argentine",
+     "label": "Lisandro Martínez sur Breel Embolo",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:41:48Z",
+     "minute": "42",
+     "team": "Argentine",
+     "label": "Leandro Paredes sur Djibril Sow",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:43:48Z",
+     "minute": "44",
+     "team": "Suisse",
+     "label": "Breel Embolo sur Leandro Paredes",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:44:13Z",
+     "minute": "44",
+     "team": "Suisse",
+     "label": "Breel Embolo",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-12T01:45:27Z",
+     "minute": "45",
+     "team": "Suisse",
+     "label": "faute de Lisandro Martínez sur Breel Embolo",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-12T01:45:40Z",
+     "minute": "45",
+     "team": "Suisse",
+     "label": "Dan Ndoye",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-12T01:46:50Z",
+     "minute": "45+2",
+     "team": "Suisse",
+     "label": "main de Djibril Sow",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:47:49Z",
+     "minute": "45+3",
+     "team": "Suisse",
+     "label": "Djibril Sow sur Nicolás Tagliafico",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T01:49:23Z",
+     "minute": "45+4",
+     "team": "Suisse",
+     "label": "blessure de Dan Ndoye",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-12T01:49:24Z",
+     "minute": "45+4",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-12T01:50:11Z",
+     "minute": "45+5",
+     "team": "",
+     "label": "Mi-temps",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-12T02:06:22Z",
+     "minute": "45",
+     "team": "",
+     "label": "Reprise",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-12T02:08:05Z",
+     "minute": "47",
+     "team": "Suisse",
+     "label": "Fabian Rieder, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T02:08:24Z",
+     "minute": "48",
+     "team": "Argentine",
+     "label": "Nicolás Tagliafico sur Djibril Sow",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T02:10:24Z",
+     "minute": "50",
+     "team": "Argentine",
+     "label": "Nahuel Molina",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T02:10:55Z",
+     "minute": "50",
+     "team": "Suisse",
+     "label": "Breel Embolo",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-12T02:12:26Z",
+     "minute": "52",
+     "team": "Argentine",
+     "label": "Julián Álvarez, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T02:12:27Z",
+     "minute": "52",
+     "team": "Argentine",
+     "label": "concédé par Denis Zakaria",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-12T02:16:20Z",
+     "minute": "55",
+     "team": "Suisse",
+     "label": "Dan Ndoye, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T02:16:29Z",
+     "minute": "56",
+     "team": "Argentine",
+     "label": "blessure de Leandro Paredes",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-12T02:16:29Z",
+     "minute": "56",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-12T02:19:50Z",
+     "minute": "59",
+     "team": "Suisse",
+     "label": "Remo Freuler sur Alexis Mac Allister",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T02:21:12Z",
+     "minute": "60",
+     "team": "Suisse",
+     "label": "Breel Embolo, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-12T02:22:45Z",
+     "minute": "62",
+     "team": "Suisse",
+     "label": "Djibril Sow sur Nicolás Tagliafico",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T02:24:18Z",
+     "minute": "63",
+     "team": "Suisse",
+     "label": "concédé par Nahuel Molina",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-12T02:26:07Z",
+     "minute": "65",
+     "team": "Suisse",
+     "label": "Dan Ndoye, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-12T02:26:43Z",
+     "minute": "66",
+     "team": "Suisse",
+     "label": "Granit Xhaka, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-12T02:28:18Z",
+     "minute": "67",
+     "team": "Suisse",
+     "label": "Dan Ndoye",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-12T02:31:05Z",
+     "minute": "70",
+     "team": "Argentine",
+     "label": "VAR : Card Changed.",
+     "kind": "var"
+    },
+    {
+     "time": "2026-07-12T02:31:07Z",
+     "minute": "70",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-12T02:32:41Z",
+     "minute": "72",
+     "team": "Suisse",
+     "label": "Breel Embolo",
+     "kind": "red_card"
+    },
+    {
+     "time": "2026-07-12T02:35:25Z",
+     "minute": "75",
+     "team": "Argentine",
+     "label": "Nicolás Tagliafico",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-12T02:35:44Z",
+     "minute": "75",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-12T02:35:45Z",
+     "minute": "75",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-12T02:38:45Z",
+     "minute": "78",
+     "team": "Argentine",
+     "label": "Nico González remplace Nicolás Tagliafico",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T02:39:50Z",
+     "minute": "79",
+     "team": "Argentine",
+     "label": "Julián Álvarez sur Nico Elvedi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T02:45:34Z",
+     "minute": "85",
+     "team": "Argentine",
+     "label": "Lionel Messi",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-12T02:46:05Z",
+     "minute": "85",
+     "team": "Argentine",
+     "label": "Lautaro Martínez remplace Rodrigo De Paul",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T02:46:18Z",
+     "minute": "85",
+     "team": "Argentine",
+     "label": "Gonzalo Montiel remplace Nahuel Molina",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T02:46:58Z",
+     "minute": "86",
+     "team": "Suisse",
+     "label": "Silvan Widmer remplace Djibril Sow",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T02:47:07Z",
+     "minute": "86",
+     "team": "Suisse",
+     "label": "Zeki Amdouni remplace Dan Ndoye",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T02:47:13Z",
+     "minute": "86",
+     "team": "Suisse",
+     "label": "Miro Muheim remplace Fabian Rieder",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T02:50:11Z",
+     "minute": "89",
+     "team": "Argentine",
+     "label": "Alexis Mac Allister",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T02:51:48Z",
+     "minute": "90+1",
+     "team": "Argentine",
+     "label": "concédé par Nico Elvedi",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-12T02:52:46Z",
+     "minute": "90+2",
+     "team": "Argentine",
+     "label": "Lionel Messi",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T02:53:45Z",
+     "minute": "90+3",
+     "team": "Argentine",
+     "label": "Nico González",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T02:56:15Z",
+     "minute": "90+5",
+     "team": "Suisse",
+     "label": "Eray Cömert remplace Ricardo Rodríguez",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T02:58:48Z",
+     "minute": "90+8",
+     "team": "Argentine",
+     "label": "concédé par Silvan Widmer",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-12T02:59:24Z",
+     "minute": "90+9",
+     "team": "Argentine",
+     "label": "Lisandro Martínez, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-12T03:00:22Z",
+     "minute": "90+9",
+     "team": "Argentine",
+     "label": "Gonzalo Montiel sur Miro Muheim",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T03:00:53Z",
+     "minute": "90+10",
+     "team": "",
+     "label": "Fin du temps réglementaire",
+     "kind": "end"
+    },
+    {
+     "time": "2026-07-12T03:04:53Z",
+     "minute": "90",
+     "team": "Argentine",
+     "label": "Thiago Almada remplace Enzo Fernández",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T03:05:45Z",
+     "minute": "90",
+     "team": "",
+     "label": "",
+     "kind": "extra_time"
+    },
+    {
+     "time": "2026-07-12T03:06:28Z",
+     "minute": "91",
+     "team": "Argentine",
+     "label": "Lautaro Martínez, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T03:06:29Z",
+     "minute": "91",
+     "team": "Argentine",
+     "label": "Nico González, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T03:06:30Z",
+     "minute": "91",
+     "team": "Argentine",
+     "label": "concédé par Silvan Widmer",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-12T03:07:14Z",
+     "minute": "92",
+     "team": "Argentine",
+     "label": "Julián Álvarez",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T03:08:15Z",
+     "minute": "93",
+     "team": "Argentine",
+     "label": "Thiago Almada, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-12T03:10:32Z",
+     "minute": "95",
+     "team": "Argentine",
+     "label": "Thiago Almada (poteau)",
+     "kind": "woodwork"
+    },
+    {
+     "time": "2026-07-12T03:11:11Z",
+     "minute": "96",
+     "team": "Suisse",
+     "label": "Ardon Jashari remplace Denis Zakaria",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T03:11:49Z",
+     "minute": "97",
+     "team": "Argentine",
+     "label": "Thiago Almada sur Remo Freuler",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T03:11:52Z",
+     "minute": "97",
+     "team": "Argentine",
+     "label": "Thiago Almada",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-12T03:12:49Z",
+     "minute": "98",
+     "team": "Suisse",
+     "label": "Manuel Akanji sur Lisandro Martínez",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T03:13:17Z",
+     "minute": "98",
+     "team": "Argentine",
+     "label": "Lautaro Martínez sur Manuel Akanji",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T03:13:22Z",
+     "minute": "98",
+     "team": "Argentine",
+     "label": "Lautaro Martínez",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-12T03:14:34Z",
+     "minute": "99",
+     "team": "Suisse",
+     "label": "Granit Xhaka",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T03:17:29Z",
+     "minute": "102",
+     "team": "Suisse",
+     "label": "Zeki Amdouni sur Lionel Messi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T03:17:29Z",
+     "minute": "102",
+     "team": "Argentine",
+     "label": "faute de Zeki Amdouni sur Lionel Messi",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-12T03:18:40Z",
+     "minute": "103",
+     "team": "Argentine",
+     "label": "Lionel Messi, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T03:20:32Z",
+     "minute": "105",
+     "team": "Suisse",
+     "label": "Ardon Jashari",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T03:21:31Z",
+     "minute": "105+1",
+     "team": "Argentine",
+     "label": "Lisandro Martínez, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T03:21:36Z",
+     "minute": "105+1",
+     "team": "Argentine",
+     "label": "concédé par Remo Freuler",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-12T03:22:00Z",
+     "minute": "105+2",
+     "team": "Argentine",
+     "label": "Cristian Romero",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T03:22:10Z",
+     "minute": "105+2",
+     "team": "",
+     "label": "Mi-temps de la prolongation",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-12T03:24:37Z",
+     "minute": "105",
+     "team": "Argentine",
+     "label": "Nicolás Otamendi remplace Cristian Romero",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T03:25:23Z",
+     "minute": "105",
+     "team": "",
+     "label": "Reprise de la prolongation",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-12T03:26:34Z",
+     "minute": "107",
+     "team": "Argentine",
+     "label": "Alexis Mac Allister sur Miro Muheim",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T03:29:38Z",
+     "minute": "110",
+     "team": "Argentine",
+     "label": "José Manuel López remplace Leandro Paredes because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T03:30:13Z",
+     "minute": "110",
+     "team": "Suisse",
+     "label": "Manuel Akanji sur Lautaro Martínez",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T03:31:51Z",
+     "minute": "112",
+     "team": "Argentine",
+     "label": "Lionel Messi, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-12T03:32:05Z",
+     "minute": "112",
+     "team": "Argentine",
+     "label": "Julián Álvarez",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-12T03:34:09Z",
+     "minute": "114",
+     "team": "Argentine",
+     "label": "José Manuel López",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-12T03:34:45Z",
+     "minute": "115",
+     "team": "Suisse",
+     "label": "Rubén Vargas remplace Remo Freuler",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-12T03:36:03Z",
+     "minute": "116",
+     "team": "Argentine",
+     "label": "blessure de Emiliano Martínez",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-12T03:36:03Z",
+     "minute": "116",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-12T03:38:09Z",
+     "minute": "118",
+     "team": "Argentine",
+     "label": "José Manuel López sur Ardon Jashari",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-12T03:39:13Z",
+     "minute": "119",
+     "team": "Argentine",
+     "label": "Lionel Messi, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-12T03:39:13Z",
+     "minute": "119",
+     "team": "Argentine",
+     "label": "concédé par Granit Xhaka",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-12T03:39:44Z",
+     "minute": "120",
+     "team": "Argentine",
+     "label": "Lionel Messi",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-12T03:41:05Z",
+     "minute": "120+1",
+     "team": "Argentine",
+     "label": "Thiago Almada, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-12T03:41:07Z",
+     "minute": "120+1",
+     "team": "Argentine",
+     "label": "Lautaro Martínez",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-12T03:43:04Z",
+     "minute": "120+3",
+     "team": "Suisse",
+     "label": "Rubén Vargas",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-12T03:44:36Z",
+     "minute": "120+4",
+     "team": "",
+     "label": "après prolongation",
+     "kind": "end"
+    }
+   ]
+  },
+  "fra_esp_df": {
+   "espn_id": "760514",
+   "kickoff": "2026-07-14T19:00:07Z",
+   "moments": [
+    {
+     "time": "2026-07-14T19:00:07Z",
+     "minute": "",
+     "team": "",
+     "label": "Coup d’envoi",
+     "kind": "kickoff"
+    },
+    {
+     "time": "2026-07-14T19:05:26Z",
+     "minute": "6",
+     "team": "France",
+     "label": "concédé par Pau Cubarsí",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-14T19:06:00Z",
+     "minute": "6",
+     "team": "France",
+     "label": "Adrien Rabiot",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T19:07:59Z",
+     "minute": "8",
+     "team": "Espagne",
+     "label": "faute de Adrien Rabiot sur Dani Olmo",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-14T19:08:29Z",
+     "minute": "9",
+     "team": "France",
+     "label": "Adrien Rabiot",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-14T19:10:08Z",
+     "minute": "11",
+     "team": "Espagne",
+     "label": "Álex Baena, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T19:14:08Z",
+     "minute": "15",
+     "team": "Espagne",
+     "label": "faute de Michael Olise sur Rodri",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-14T19:15:22Z",
+     "minute": "16",
+     "team": "France",
+     "label": "concédé par Pau Cubarsí",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-14T19:19:29Z",
+     "minute": "20",
+     "team": "France",
+     "label": "Lucas Digne sur Lamine Yamal",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T19:21:59Z",
+     "minute": "22",
+     "team": "Espagne",
+     "label": "Mikel Oyarzabal (penalty)",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-14T19:23:38Z",
+     "minute": "24",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-14T19:23:39Z",
+     "minute": "24",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-14T19:28:12Z",
+     "minute": "29",
+     "team": "France",
+     "label": "blessure de William Saliba",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-14T19:28:13Z",
+     "minute": "29",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-14T19:29:54Z",
+     "minute": "30",
+     "team": "France",
+     "label": "Maxence Lacroix remplace William Saliba because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-14T19:30:32Z",
+     "minute": "31",
+     "team": "Espagne",
+     "label": "Marc Cucurella sur Michael Olise",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T19:30:37Z",
+     "minute": "31",
+     "team": "Espagne",
+     "label": "Marc Cucurella",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-14T19:33:15Z",
+     "minute": "34",
+     "team": "Espagne",
+     "label": "Dani Olmo",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T19:33:58Z",
+     "minute": "34",
+     "team": "Espagne",
+     "label": "Álex Baena",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-14T19:34:29Z",
+     "minute": "35",
+     "team": "Espagne",
+     "label": "Rodri sur Michael Olise",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T19:35:52Z",
+     "minute": "36",
+     "team": "France",
+     "label": "Bradley Barcola",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T19:36:41Z",
+     "minute": "37",
+     "team": "Espagne",
+     "label": "Pedro Porro",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T19:37:15Z",
+     "minute": "38",
+     "team": "Espagne",
+     "label": "Fabián Ruiz, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T19:37:16Z",
+     "minute": "38",
+     "team": "Espagne",
+     "label": "concédé par Dayot Upamecano",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-14T19:38:20Z",
+     "minute": "39",
+     "team": "Espagne",
+     "label": "Lamine Yamal sur Lucas Digne",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T19:39:04Z",
+     "minute": "39",
+     "team": "Espagne",
+     "label": "Rodri sur Michael Olise",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T19:39:29Z",
+     "minute": "40",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-14T19:40:09Z",
+     "minute": "41",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-14T19:41:59Z",
+     "minute": "42",
+     "team": "France",
+     "label": "concédé par Pau Cubarsí",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-14T19:42:37Z",
+     "minute": "43",
+     "team": "Espagne",
+     "label": "blessure de Aymeric Laporte",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-14T19:42:38Z",
+     "minute": "43",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-14T19:43:24Z",
+     "minute": "44",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-14T19:45:05Z",
+     "minute": "45",
+     "team": "France",
+     "label": "Adrien Rabiot sur Fabián Ruiz",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T19:46:01Z",
+     "minute": "45+1",
+     "team": "France",
+     "label": "Jules Koundé sur Álex Baena",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T19:47:10Z",
+     "minute": "45+3",
+     "team": "France",
+     "label": "Adrien Rabiot",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-14T19:49:05Z",
+     "minute": "45+4",
+     "team": "Espagne",
+     "label": "Álex Baena sur Jules Koundé",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T19:51:22Z",
+     "minute": "45+7",
+     "team": "",
+     "label": "Mi-temps",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-14T20:04:52Z",
+     "minute": "45",
+     "team": "France",
+     "label": "Manu Koné remplace Adrien Rabiot",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-14T20:06:58Z",
+     "minute": "45",
+     "team": "",
+     "label": "Reprise",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-14T20:10:13Z",
+     "minute": "49",
+     "team": "Espagne",
+     "label": "Fabián Ruiz sur Dayot Upamecano",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:11:26Z",
+     "minute": "50",
+     "team": "France",
+     "label": "Maxence Lacroix sur Mikel Oyarzabal",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:12:09Z",
+     "minute": "51",
+     "team": "Espagne",
+     "label": "Lamine Yamal",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-14T20:13:22Z",
+     "minute": "52",
+     "team": "Espagne",
+     "label": "Mikel Oyarzabal",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T20:16:57Z",
+     "minute": "55",
+     "team": "Espagne",
+     "label": "Álex Baena",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-14T20:18:09Z",
+     "minute": "57",
+     "team": "France",
+     "label": "Désiré Doué remplace Bradley Barcola",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-14T20:19:15Z",
+     "minute": "58",
+     "team": "Espagne",
+     "label": "Álex Baena, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T20:19:32Z",
+     "minute": "58",
+     "team": "Espagne",
+     "label": "Pedro Porro",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-14T20:22:22Z",
+     "minute": "61",
+     "team": "Espagne",
+     "label": "Lamine Yamal",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-14T20:25:58Z",
+     "minute": "64",
+     "team": "France",
+     "label": "concédé par Unai Simón",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-14T20:26:17Z",
+     "minute": "65",
+     "team": "France",
+     "label": "concédé par Pedro Porro",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-14T20:26:36Z",
+     "minute": "65",
+     "team": "France",
+     "label": "Aurélien Tchouaméni",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T20:26:56Z",
+     "minute": "65",
+     "team": "France",
+     "label": "Manu Koné sur Dani Olmo",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:28:29Z",
+     "minute": "67",
+     "team": "France",
+     "label": "Kylian Mbappé, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T20:28:31Z",
+     "minute": "67",
+     "team": "France",
+     "label": "concédé par Marc Cucurella",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-14T20:28:58Z",
+     "minute": "67",
+     "team": "France",
+     "label": "Désiré Doué, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T20:29:21Z",
+     "minute": "68",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-14T20:30:29Z",
+     "minute": "69",
+     "team": "France",
+     "label": "Jules Koundé sur Álex Baena",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:30:46Z",
+     "minute": "69",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-14T20:30:47Z",
+     "minute": "69",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-14T20:33:54Z",
+     "minute": "72",
+     "team": "France",
+     "label": "Théo Hernández remplace Lucas Digne",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-14T20:33:59Z",
+     "minute": "72",
+     "team": "France",
+     "label": "Rayan Cherki remplace Michael Olise",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-14T20:34:25Z",
+     "minute": "73",
+     "team": "Espagne",
+     "label": "Dani Olmo sur Aurélien Tchouaméni",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:35:47Z",
+     "minute": "74",
+     "team": "Espagne",
+     "label": "Ferran Torres remplace Mikel Oyarzabal",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-14T20:35:59Z",
+     "minute": "75",
+     "team": "Espagne",
+     "label": "Ferran Torres",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-14T20:37:35Z",
+     "minute": "76",
+     "team": "Espagne",
+     "label": "Lamine Yamal sur Kylian Mbappé",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:38:29Z",
+     "minute": "77",
+     "team": "France",
+     "label": "Maxence Lacroix sur Rodri",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:39:03Z",
+     "minute": "78",
+     "team": "Espagne",
+     "label": "Mikel Merino remplace Dani Olmo",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-14T20:39:10Z",
+     "minute": "78",
+     "team": "Espagne",
+     "label": "Pedri remplace Fabián Ruiz",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-14T20:39:47Z",
+     "minute": "78",
+     "team": "Espagne",
+     "label": "Ferran Torres",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T20:40:34Z",
+     "minute": "79",
+     "team": "Espagne",
+     "label": "Rodri sur Manu Koné",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:42:53Z",
+     "minute": "81",
+     "team": "France",
+     "label": "Désiré Doué, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-14T20:44:41Z",
+     "minute": "83",
+     "team": "France",
+     "label": "VAR : Other Decision Cancelled.",
+     "kind": "var"
+    },
+    {
+     "time": "2026-07-14T20:44:41Z",
+     "minute": "83",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-14T20:45:11Z",
+     "minute": "84",
+     "team": "Espagne",
+     "label": "Marcos Llorente remplace Pedro Porro",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-14T20:45:12Z",
+     "minute": "84",
+     "team": "Espagne",
+     "label": "Nico Williams remplace Álex Baena",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-14T20:45:38Z",
+     "minute": "84",
+     "team": "Espagne",
+     "label": "Ferran Torres sur Theo Hernández",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:46:52Z",
+     "minute": "85",
+     "team": "Espagne",
+     "label": "Rodri sur Ousmane Dembélé",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:47:41Z",
+     "minute": "86",
+     "team": "France",
+     "label": "Kylian Mbappé sur Unai Simón",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:47:44Z",
+     "minute": "86",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-14T20:49:20Z",
+     "minute": "88",
+     "team": "Espagne",
+     "label": "Lamine Yamal sur Désiré Doué",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:50:05Z",
+     "minute": "89",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T20:51:47Z",
+     "minute": "90",
+     "team": "France",
+     "label": "concédé par Marc Cucurella",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-14T20:54:35Z",
+     "minute": "90+3",
+     "team": "France",
+     "label": "Manu Koné sur Rodri",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-14T20:55:43Z",
+     "minute": "90+4",
+     "team": "Espagne",
+     "label": "Nico Williams",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T20:56:15Z",
+     "minute": "90+5",
+     "team": "France",
+     "label": "Ousmane Dembélé, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-14T20:58:09Z",
+     "minute": "90+7",
+     "team": "France",
+     "label": "Ousmane Dembélé, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-14T20:58:21Z",
+     "minute": "90+7",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-14T20:59:11Z",
+     "minute": "90+7",
+     "team": "",
+     "label": "",
+     "kind": "end"
+    }
+   ]
+  },
+  "eng_arg_df": {
+   "espn_id": "760515",
+   "kickoff": "2026-07-15T19:00:18Z",
+   "moments": [
+    {
+     "time": "2026-07-15T19:00:18Z",
+     "minute": "",
+     "team": "",
+     "label": "Coup d’envoi",
+     "kind": "kickoff"
+    },
+    {
+     "time": "2026-07-15T19:01:28Z",
+     "minute": "2",
+     "team": "Argentine",
+     "label": "Leandro Paredes sur Jude Bellingham",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:02:50Z",
+     "minute": "3",
+     "team": "Argentine",
+     "label": "Enzo Fernández sur Elliot Anderson",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:06:06Z",
+     "minute": "6",
+     "team": "Argentine",
+     "label": "Giuliano Simeone sur Elliot Anderson",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:06:51Z",
+     "minute": "7",
+     "team": "Angleterre",
+     "label": "concédé par Alexis Mac Allister",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-15T19:07:45Z",
+     "minute": "8",
+     "team": "Angleterre",
+     "label": "Marc Guéhi sur Julián Álvarez",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:08:30Z",
+     "minute": "9",
+     "team": "Angleterre",
+     "label": "Reece James sur Nicolás Tagliafico",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:09:17Z",
+     "minute": "9",
+     "team": "Argentine",
+     "label": "Giuliano Simeone sur Elliot Anderson",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:09:42Z",
+     "minute": "10",
+     "team": "Angleterre",
+     "label": "Elliot Anderson sur Enzo Fernández",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:11:28Z",
+     "minute": "12",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-15T19:13:17Z",
+     "minute": "13",
+     "team": "Argentine",
+     "label": "Giuliano Simeone",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-15T19:16:02Z",
+     "minute": "16",
+     "team": "Argentine",
+     "label": "Giuliano Simeone sur Anthony Gordon",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:20:27Z",
+     "minute": "21",
+     "team": "Argentine",
+     "label": "Lionel Messi",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-15T19:21:16Z",
+     "minute": "21",
+     "team": "Angleterre",
+     "label": "Morgan Rogers sur Nicolás Tagliafico",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:22:33Z",
+     "minute": "23",
+     "team": "Angleterre",
+     "label": "Jude Bellingham sur Alexis Mac Allister",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:22:33Z",
+     "minute": "23",
+     "team": "Argentine",
+     "label": "faute de Jude Bellingham sur Alexis Mac Allister",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-15T19:23:27Z",
+     "minute": "24",
+     "team": "Argentine",
+     "label": "concédé par Djed Spence",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-15T19:24:23Z",
+     "minute": "25",
+     "team": "Argentine",
+     "label": "Giuliano Simeone sur Jordan Pickford",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:24:39Z",
+     "minute": "25",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-15T19:24:40Z",
+     "minute": "25",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-15T19:30:13Z",
+     "minute": "30",
+     "team": "Angleterre",
+     "label": "Anthony Gordon sur Giuliano Simeone",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:31:39Z",
+     "minute": "32",
+     "team": "Argentine",
+     "label": "Enzo Fernández sur Jude Bellingham",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:32:53Z",
+     "minute": "33",
+     "team": "Angleterre",
+     "label": "John Stones",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T19:33:34Z",
+     "minute": "34",
+     "team": "Argentine",
+     "label": "Giuliano Simeone sur Marc Guéhi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:35:03Z",
+     "minute": "35",
+     "team": "Argentine",
+     "label": "Nahuel Molina sur Jude Bellingham",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:36:23Z",
+     "minute": "37",
+     "team": "Argentine",
+     "label": "faute de Elliot Anderson sur Lionel Messi",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-15T19:37:08Z",
+     "minute": "37",
+     "team": "Angleterre",
+     "label": "Elliot Anderson",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-15T19:38:08Z",
+     "minute": "38",
+     "team": "Argentine",
+     "label": "Lionel Messi, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T19:38:12Z",
+     "minute": "38",
+     "team": "Argentine",
+     "label": "Enzo Fernández",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T19:41:28Z",
+     "minute": "42",
+     "team": "Argentine",
+     "label": "Lisandro Martínez sur Morgan Rogers",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:41:31Z",
+     "minute": "42",
+     "team": "Argentine",
+     "label": "Lisandro Martínez",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-15T19:42:44Z",
+     "minute": "43",
+     "team": "Argentine",
+     "label": "Enzo Fernández sur Elliot Anderson",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:46:59Z",
+     "minute": "45+2",
+     "team": "Angleterre",
+     "label": "Morgan Rogers",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-15T19:47:57Z",
+     "minute": "45+3",
+     "team": "Argentine",
+     "label": "Leandro Paredes sur Elliot Anderson",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T19:48:28Z",
+     "minute": "45+4",
+     "team": "Angleterre",
+     "label": "concédé par Enzo Fernández",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-15T19:48:31Z",
+     "minute": "45+4",
+     "team": "",
+     "label": "Mi-temps",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-15T20:06:05Z",
+     "minute": "45",
+     "team": "",
+     "label": "Reprise",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-15T20:07:46Z",
+     "minute": "47",
+     "team": "Argentine",
+     "label": "Julián Álvarez, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-15T20:07:56Z",
+     "minute": "47",
+     "team": "Argentine",
+     "label": "Julián Álvarez",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T20:07:56Z",
+     "minute": "47",
+     "team": "Argentine",
+     "label": "concédé par Jordan Pickford",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-15T20:11:48Z",
+     "minute": "51",
+     "team": "Argentine",
+     "label": "Cristian Romero sur Jude Bellingham",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T20:11:52Z",
+     "minute": "51",
+     "team": "Argentine",
+     "label": "Cristian Romero",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-15T20:13:36Z",
+     "minute": "53",
+     "team": "Argentine",
+     "label": "faute de Jude Bellingham sur Cristian Romero",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-15T20:14:44Z",
+     "minute": "54",
+     "team": "Argentine",
+     "label": "Leandro Paredes",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T20:15:30Z",
+     "minute": "55",
+     "team": "Angleterre",
+     "label": "Anthony Gordon",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-15T20:18:04Z",
+     "minute": "57",
+     "team": "Argentine",
+     "label": "concédé par Djed Spence",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-15T20:21:34Z",
+     "minute": "61",
+     "team": "Argentine",
+     "label": "Enzo Fernández",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T20:24:58Z",
+     "minute": "64",
+     "team": "Argentine",
+     "label": "Nico González remplace Leandro Paredes",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-15T20:26:50Z",
+     "minute": "66",
+     "team": "Angleterre",
+     "label": "Declan Rice, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-15T20:27:03Z",
+     "minute": "66",
+     "team": "Angleterre",
+     "label": "Harry Kane, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T20:27:15Z",
+     "minute": "67",
+     "team": "Angleterre",
+     "label": "Morgan Rogers sur Nicolás Tagliafico",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T20:27:41Z",
+     "minute": "67",
+     "team": "Argentine",
+     "label": "concédé par Declan Rice",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-15T20:28:34Z",
+     "minute": "68",
+     "team": "Argentine",
+     "label": "concédé par Elliot Anderson",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-15T20:29:18Z",
+     "minute": "69",
+     "team": "Argentine",
+     "label": "Nico González, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-15T20:29:21Z",
+     "minute": "69",
+     "team": "Argentine",
+     "label": "Cristian Romero sur Djed Spence",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T20:29:36Z",
+     "minute": "69",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-15T20:29:36Z",
+     "minute": "69",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-15T20:32:32Z",
+     "minute": "72",
+     "team": "Angleterre",
+     "label": "Ezri Konsa remplace Anthony Gordon",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-15T20:32:56Z",
+     "minute": "72",
+     "team": "Argentine",
+     "label": "Gonzalo Montiel remplace Nahuel Molina",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-15T20:33:03Z",
+     "minute": "72",
+     "team": "Argentine",
+     "label": "Rodrigo De Paul remplace Giuliano Simeone",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-15T20:33:04Z",
+     "minute": "72",
+     "team": "Argentine",
+     "label": "Nicolás Otamendi remplace Lisandro Martínez",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-15T20:36:08Z",
+     "minute": "76",
+     "team": "Argentine",
+     "label": "Alexis Mac Allister (poteau)",
+     "kind": "woodwork"
+    },
+    {
+     "time": "2026-07-15T20:36:10Z",
+     "minute": "76",
+     "team": "Argentine",
+     "label": "Julián Álvarez",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T20:36:48Z",
+     "minute": "76",
+     "team": "Argentine",
+     "label": "Alexis Mac Allister, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-15T20:38:00Z",
+     "minute": "77",
+     "team": "Argentine",
+     "label": "Nico González",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-15T20:39:29Z",
+     "minute": "79",
+     "team": "Angleterre",
+     "label": "Morgan Rogers, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T20:41:20Z",
+     "minute": "81",
+     "team": "Argentine",
+     "label": "Nico González sur Harry Kane",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T20:41:40Z",
+     "minute": "81",
+     "team": "Argentine",
+     "label": "Lautaro Martínez remplace Nicolás Tagliafico",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-15T20:41:50Z",
+     "minute": "81",
+     "team": "Angleterre",
+     "label": "blessure de Reece James",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-15T20:41:51Z",
+     "minute": "81",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-15T20:42:53Z",
+     "minute": "82",
+     "team": "Angleterre",
+     "label": "Dan Burn remplace Reece James because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-15T20:43:04Z",
+     "minute": "82",
+     "team": "Angleterre",
+     "label": "Nico O'Reilly remplace Declan Rice",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-15T20:44:14Z",
+     "minute": "84",
+     "team": "Argentine",
+     "label": "Rodrigo De Paul, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T20:45:32Z",
+     "minute": "85",
+     "team": "Argentine",
+     "label": "Enzo Fernández",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T20:45:34Z",
+     "minute": "85",
+     "team": "Argentine",
+     "label": "concédé par Jordan Pickford",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-15T20:46:00Z",
+     "minute": "85",
+     "team": "Argentine",
+     "label": "Enzo Fernández",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-15T20:49:05Z",
+     "minute": "88",
+     "team": "Angleterre",
+     "label": "blessure de John Stones",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-15T20:49:05Z",
+     "minute": "88",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-15T20:52:23Z",
+     "minute": "90+2",
+     "team": "Argentine",
+     "label": "Alexis Mac Allister, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-15T20:52:34Z",
+     "minute": "90+2",
+     "team": "Argentine",
+     "label": "Lautaro Martínez (tête)",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-15T20:54:42Z",
+     "minute": "90+4",
+     "team": "Argentine",
+     "label": "Rodrigo De Paul",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-15T20:56:18Z",
+     "minute": "90+6",
+     "team": "Angleterre",
+     "label": "Ivan Toney remplace John Stones",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-15T20:56:35Z",
+     "minute": "90+6",
+     "team": "Angleterre",
+     "label": "Marcus Rashford remplace Djed Spence",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-15T20:59:43Z",
+     "minute": "90+9",
+     "team": "Angleterre",
+     "label": "Jude Bellingham sur Lionel Messi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T21:02:08Z",
+     "minute": "90+12",
+     "team": "Angleterre",
+     "label": "Nico O'Reilly sur Emiliano Martínez",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-15T21:02:58Z",
+     "minute": "90+12",
+     "team": "",
+     "label": "",
+     "kind": "end"
+    }
+   ]
+  },
+  "fra_eng_pf": {
+   "espn_id": "760516",
+   "kickoff": "2026-07-18T21:00:13Z",
+   "moments": [
+    {
+     "time": "2026-07-18T21:00:13Z",
+     "minute": "",
+     "team": "",
+     "label": "Coup d’envoi",
+     "kind": "kickoff"
+    },
+    {
+     "time": "2026-07-18T21:02:28Z",
+     "minute": "3",
+     "team": "Angleterre",
+     "label": "Declan Rice",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-18T21:03:40Z",
+     "minute": "4",
+     "team": "Angleterre",
+     "label": "Jarell Quansah sur Désiré Doué",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T21:04:49Z",
+     "minute": "5",
+     "team": "France",
+     "label": "Kylian Mbappé, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T21:06:24Z",
+     "minute": "7",
+     "team": "Angleterre",
+     "label": "Marcus Rashford, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T21:06:25Z",
+     "minute": "7",
+     "team": "Angleterre",
+     "label": "concédé par Malo Gusto",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-18T21:07:29Z",
+     "minute": "8",
+     "team": "Angleterre",
+     "label": "Eberechi Eze, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T21:08:15Z",
+     "minute": "9",
+     "team": "France",
+     "label": "Malo Gusto sur Eberechi Eze",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T21:10:20Z",
+     "minute": "11",
+     "team": "France",
+     "label": "Rayan Cherki, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-18T21:10:25Z",
+     "minute": "11",
+     "team": "France",
+     "label": "Warren Zaïre-Emery, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T21:11:05Z",
+     "minute": "11",
+     "team": "Angleterre",
+     "label": "Bukayo Saka",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-18T21:13:14Z",
+     "minute": "13",
+     "team": "France",
+     "label": "Maxence Lacroix sur Ivan Toney",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T21:14:18Z",
+     "minute": "15",
+     "team": "France",
+     "label": "concédé par Marc Guéhi",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-18T21:17:22Z",
+     "minute": "18",
+     "team": "Angleterre",
+     "label": "Bukayo Saka, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T21:17:22Z",
+     "minute": "18",
+     "team": "Angleterre",
+     "label": "concédé par Maxence Lacroix",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-18T21:18:05Z",
+     "minute": "18",
+     "team": "Angleterre",
+     "label": "Ezri Konsa (tête)",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-18T21:19:33Z",
+     "minute": "20",
+     "team": "Angleterre",
+     "label": "Eberechi Eze sur Malo Gusto",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T21:20:14Z",
+     "minute": "21",
+     "team": "France",
+     "label": "Ibrahima Konaté sur Ivan Toney",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T21:20:52Z",
+     "minute": "21",
+     "team": "Angleterre",
+     "label": "Ivan Toney",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-18T21:22:09Z",
+     "minute": "22",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T21:22:19Z",
+     "minute": "23",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-18T21:22:19Z",
+     "minute": "23",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-18T21:27:26Z",
+     "minute": "28",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-18T21:31:41Z",
+     "minute": "32",
+     "team": "France",
+     "label": "Désiré Doué sur Jarell Quansah",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T21:33:03Z",
+     "minute": "33",
+     "team": "Angleterre",
+     "label": "Marcus Rashford, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-18T21:33:05Z",
+     "minute": "33",
+     "team": "Angleterre",
+     "label": "Ivan Toney",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-18T21:33:58Z",
+     "minute": "34",
+     "team": "Angleterre",
+     "label": "Djed Spence sur Rayan Cherki",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T21:34:24Z",
+     "minute": "35",
+     "team": "France",
+     "label": "Kylian Mbappé, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-18T21:34:25Z",
+     "minute": "35",
+     "team": "France",
+     "label": "concédé par Dean Henderson",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-18T21:36:16Z",
+     "minute": "37",
+     "team": "Angleterre",
+     "label": "Marcus Rashford, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-18T21:36:19Z",
+     "minute": "37",
+     "team": "Angleterre",
+     "label": "Bukayo Saka, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T21:36:24Z",
+     "minute": "37",
+     "team": "Angleterre",
+     "label": "Bukayo Saka",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-18T21:39:48Z",
+     "minute": "40",
+     "team": "Angleterre",
+     "label": "Ezri Konsa sur Désiré Doué",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T21:45:31Z",
+     "minute": "45+1",
+     "team": "France",
+     "label": "Ibrahima Konaté sur Djed Spence",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T21:46:06Z",
+     "minute": "45+1",
+     "team": "Angleterre",
+     "label": "Bukayo Saka",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-18T21:48:41Z",
+     "minute": "45+4",
+     "team": "Angleterre",
+     "label": "Ivan Toney, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T21:48:42Z",
+     "minute": "45+4",
+     "team": "Angleterre",
+     "label": "concédé par Maxence Lacroix",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-18T21:49:38Z",
+     "minute": "45+5",
+     "team": "Angleterre",
+     "label": "Marc Guéhi sur Mike Maignan",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T21:49:48Z",
+     "minute": "45+5",
+     "team": "",
+     "label": "Mi-temps",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-18T22:06:46Z",
+     "minute": "45",
+     "team": "France",
+     "label": "Ousmane Dembélé remplace Rayan Cherki",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-18T22:06:46Z",
+     "minute": "45",
+     "team": "France",
+     "label": "Bradley Barcola remplace Désiré Doué",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-18T22:06:47Z",
+     "minute": "45",
+     "team": "France",
+     "label": "Lucas Digne remplace Théo Hernández",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-18T22:06:47Z",
+     "minute": "45",
+     "team": "France",
+     "label": "Dayot Upamecano remplace Ibrahima Konaté",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-18T22:06:47Z",
+     "minute": "45",
+     "team": "Angleterre",
+     "label": "Ollie Watkins remplace Marcus Rashford",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-18T22:08:03Z",
+     "minute": "45",
+     "team": "",
+     "label": "Reprise",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-18T22:08:51Z",
+     "minute": "46",
+     "team": "Angleterre",
+     "label": "Djed Spence sur Ousmane Dembélé",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T22:10:33Z",
+     "minute": "48",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-18T22:12:36Z",
+     "minute": "50",
+     "team": "Angleterre",
+     "label": "Ollie Watkins",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T22:13:44Z",
+     "minute": "51",
+     "team": "France",
+     "label": "Adrien Rabiot",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T22:16:11Z",
+     "minute": "54",
+     "team": "Angleterre",
+     "label": "Eberechi Eze",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T22:16:42Z",
+     "minute": "54",
+     "team": "France",
+     "label": "Bradley Barcola",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-18T22:18:08Z",
+     "minute": "56",
+     "team": "Angleterre",
+     "label": "faute de Bradley Barcola sur Morgan Rogers",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-18T22:18:58Z",
+     "minute": "56",
+     "team": "France",
+     "label": "Ousmane Dembélé",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-18T22:20:06Z",
+     "minute": "58",
+     "team": "France",
+     "label": "Bradley Barcola sur Bukayo Saka",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T22:21:05Z",
+     "minute": "59",
+     "team": "Angleterre",
+     "label": "concédé par Dayot Upamecano",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-18T22:21:52Z",
+     "minute": "59",
+     "team": "Angleterre",
+     "label": "Ivan Toney, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-18T22:23:28Z",
+     "minute": "61",
+     "team": "France",
+     "label": "Michael Olise",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T22:25:09Z",
+     "minute": "63",
+     "team": "Angleterre",
+     "label": "Declan Rice sur Adrien Rabiot",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T22:26:05Z",
+     "minute": "64",
+     "team": "Angleterre",
+     "label": "Eberechi Eze, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T22:26:47Z",
+     "minute": "64",
+     "team": "France",
+     "label": "Ousmane Dembélé, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-18T22:27:47Z",
+     "minute": "65",
+     "team": "France",
+     "label": "Dayot Upamecano, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-18T22:28:54Z",
+     "minute": "66",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-18T22:30:08Z",
+     "minute": "68",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T22:30:18Z",
+     "minute": "68",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-18T22:34:32Z",
+     "minute": "72",
+     "team": "France",
+     "label": "Adrien Rabiot sur Jarell Quansah",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T22:35:00Z",
+     "minute": "72",
+     "team": "France",
+     "label": "Michael Olise sur Marc Guéhi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T22:35:43Z",
+     "minute": "73",
+     "team": "France",
+     "label": "Dayot Upamecano sur Ivan Toney",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T22:37:10Z",
+     "minute": "75",
+     "team": "France",
+     "label": "Michael Olise",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T22:38:26Z",
+     "minute": "76",
+     "team": "France",
+     "label": "Lucas Digne sur Bukayo Saka",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T22:39:55Z",
+     "minute": "77",
+     "team": "Angleterre",
+     "label": "Ollie Watkins sur Malo Gusto",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T22:41:10Z",
+     "minute": "79",
+     "team": "France",
+     "label": "Kylian Mbappé, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T22:41:18Z",
+     "minute": "79",
+     "team": "France",
+     "label": "Lucas Digne sur Morgan Rogers",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T22:41:53Z",
+     "minute": "79",
+     "team": "Angleterre",
+     "label": "Elliot Anderson remplace Ivan Toney",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-18T22:42:02Z",
+     "minute": "79",
+     "team": "Angleterre",
+     "label": "Jude Bellingham remplace Eberechi Eze",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-18T22:42:55Z",
+     "minute": "80",
+     "team": "Angleterre",
+     "label": "Jude Bellingham, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-18T22:42:58Z",
+     "minute": "80",
+     "team": "Angleterre",
+     "label": "Morgan Rogers, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T22:43:22Z",
+     "minute": "81",
+     "team": "France",
+     "label": "Michael Olise",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T22:43:33Z",
+     "minute": "81",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-18T22:44:50Z",
+     "minute": "82",
+     "team": "Angleterre",
+     "label": "blessure de Jarell Quansah",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-18T22:44:50Z",
+     "minute": "82",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-18T22:45:38Z",
+     "minute": "83",
+     "team": "Angleterre",
+     "label": "Reece James remplace Jarell Quansah because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-18T22:46:32Z",
+     "minute": "84",
+     "team": "France",
+     "label": "Kylian Mbappé, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-18T22:47:29Z",
+     "minute": "85",
+     "team": "France",
+     "label": "Malo Gusto sur Djed Spence",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T22:49:44Z",
+     "minute": "87",
+     "team": "Angleterre",
+     "label": "Bukayo Saka (penalty)",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-18T22:53:14Z",
+     "minute": "90+1",
+     "team": "France",
+     "label": "Bradley Barcola, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-18T22:53:15Z",
+     "minute": "90+1",
+     "team": "France",
+     "label": "concédé par Reece James",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-18T22:53:37Z",
+     "minute": "90+1",
+     "team": "France",
+     "label": "Jules Koundé remplace Malo Gusto because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-18T22:53:41Z",
+     "minute": "90+1",
+     "team": "France",
+     "label": "Kylian Mbappé",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-18T22:54:49Z",
+     "minute": "90+2",
+     "team": "France",
+     "label": "Adrien Rabiot sur Jude Bellingham",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-18T22:55:17Z",
+     "minute": "90+3",
+     "team": "Angleterre",
+     "label": "Trevoh Chalobah remplace Marc Guéhi",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-18T22:56:49Z",
+     "minute": "90+4",
+     "team": "Angleterre",
+     "label": "blessure de Djed Spence",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-18T22:56:49Z",
+     "minute": "90+4",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-18T22:58:27Z",
+     "minute": "90+6",
+     "team": "France",
+     "label": "Ousmane Dembélé",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-18T23:00:19Z",
+     "minute": "90+8",
+     "team": "Angleterre",
+     "label": "Jude Bellingham",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-18T23:01:40Z",
+     "minute": "90+9",
+     "team": "",
+     "label": "",
+     "kind": "end"
+    }
+   ]
+  },
+  "esp_arg_finale": {
+   "espn_id": "760517",
+   "kickoff": "2026-07-19T19:05:58Z",
+   "moments": [
+    {
+     "time": "2026-07-19T19:05:58Z",
+     "minute": "",
+     "team": "",
+     "label": "Coup d’envoi",
+     "kind": "kickoff"
+    },
+    {
+     "time": "2026-07-19T19:07:21Z",
+     "minute": "2",
+     "team": "Espagne",
+     "label": "Pedro Porro sur Nico González",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:09:34Z",
+     "minute": "4",
+     "team": "Argentine",
+     "label": "Gonzalo Montiel sur Álex Baena",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:10:15Z",
+     "minute": "5",
+     "team": "Espagne",
+     "label": "Lamine Yamal, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-19T19:13:36Z",
+     "minute": "8",
+     "team": "Espagne",
+     "label": "Lamine Yamal sur Nicolás Tagliafico",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:17:20Z",
+     "minute": "12",
+     "team": "Espagne",
+     "label": "concédé par Lisandro Martínez",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T19:19:51Z",
+     "minute": "14",
+     "team": "Argentine",
+     "label": "Alexis Mac Allister sur Dani Olmo",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:21:28Z",
+     "minute": "16",
+     "team": "Espagne",
+     "label": "Álex Baena sur Lionel Messi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:23:54Z",
+     "minute": "18",
+     "team": "Argentine",
+     "label": "Nicolás Tagliafico sur Dani Olmo",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:25:09Z",
+     "minute": "20",
+     "team": "Espagne",
+     "label": "Dani Olmo sur Enzo Fernández",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:26:40Z",
+     "minute": "21",
+     "team": "Espagne",
+     "label": "Mikel Oyarzabal",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-19T19:27:23Z",
+     "minute": "22",
+     "team": "Argentine",
+     "label": "Nico González",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-19T19:28:44Z",
+     "minute": "23",
+     "team": "Espagne",
+     "label": "concédé par Rodrigo De Paul",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T19:29:47Z",
+     "minute": "24",
+     "team": "Espagne",
+     "label": "Rodri sur Lionel Messi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:30:02Z",
+     "minute": "25",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-19T19:30:02Z",
+     "minute": "25",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-19T19:33:29Z",
+     "minute": "28",
+     "team": "Argentine",
+     "label": "main de Alexis Mac Allister",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:34:22Z",
+     "minute": "29",
+     "team": "Argentine",
+     "label": "Nicolás Tagliafico sur Lamine Yamal",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:38:24Z",
+     "minute": "33",
+     "team": "Espagne",
+     "label": "Rodri sur Alexis Mac Allister",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:39:24Z",
+     "minute": "34",
+     "team": "Argentine",
+     "label": "Julián Álvarez sur Pedro Porro",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:40:15Z",
+     "minute": "35",
+     "team": "Espagne",
+     "label": "Marc Cucurella",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-19T19:41:38Z",
+     "minute": "36",
+     "team": "Argentine",
+     "label": "Nicolás Tagliafico sur Rodri",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:43:28Z",
+     "minute": "38",
+     "team": "Argentine",
+     "label": "Julián Álvarez sur Rodri",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:44:29Z",
+     "minute": "39",
+     "team": "Espagne",
+     "label": "Mikel Oyarzabal, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-19T19:46:03Z",
+     "minute": "41",
+     "team": "Argentine",
+     "label": "Lisandro Martínez sur Mikel Oyarzabal",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:46:05Z",
+     "minute": "41",
+     "team": "Argentine",
+     "label": "Lisandro Martínez",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-19T19:48:32Z",
+     "minute": "43",
+     "team": "Espagne",
+     "label": "Marc Cucurella",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-19T19:49:44Z",
+     "minute": "44",
+     "team": "Argentine",
+     "label": "Nicolás Otamendi remplace Lisandro Martínez because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T19:53:19Z",
+     "minute": "45+3",
+     "team": "Espagne",
+     "label": "Mikel Oyarzabal sur Lionel Messi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T19:54:58Z",
+     "minute": "45+4",
+     "team": "",
+     "label": "Mi-temps",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-19T20:21:55Z",
+     "minute": "45",
+     "team": "Argentine",
+     "label": "Leandro Paredes remplace Nico González",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T20:22:22Z",
+     "minute": "45",
+     "team": "",
+     "label": "Reprise",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-19T20:23:05Z",
+     "minute": "46",
+     "team": "Espagne",
+     "label": "Álex Baena, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-19T20:24:25Z",
+     "minute": "48",
+     "team": "Argentine",
+     "label": "concédé par Aymeric Laporte",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T20:26:46Z",
+     "minute": "50",
+     "team": "Espagne",
+     "label": "Álex Baena sur Rodrigo De Paul",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T20:27:38Z",
+     "minute": "51",
+     "team": "Espagne",
+     "label": "Álex Baena sur Gonzalo Montiel",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T20:28:24Z",
+     "minute": "52",
+     "team": "Espagne",
+     "label": "faute de Leandro Paredes sur Rodri",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-19T20:28:39Z",
+     "minute": "52",
+     "team": "Argentine",
+     "label": "Leandro Paredes",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-19T20:30:35Z",
+     "minute": "54",
+     "team": "Espagne",
+     "label": "Pedro Porro sur Julián Álvarez",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T20:31:07Z",
+     "minute": "54",
+     "team": "Espagne",
+     "label": "Álex Baena sur Gonzalo Montiel",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T20:32:27Z",
+     "minute": "56",
+     "team": "Argentine",
+     "label": "Julián Álvarez sur Aymeric Laporte",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T20:33:11Z",
+     "minute": "56",
+     "team": "Espagne",
+     "label": "concédé par Gonzalo Montiel",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T20:34:39Z",
+     "minute": "58",
+     "team": "Argentine",
+     "label": "Nahuel Molina remplace Gonzalo Montiel",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T20:36:24Z",
+     "minute": "60",
+     "team": "Espagne",
+     "label": "faute de Leandro Paredes sur Pedro Porro",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-19T20:38:00Z",
+     "minute": "61",
+     "team": "Espagne",
+     "label": "Lamine Yamal, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-19T20:38:33Z",
+     "minute": "62",
+     "team": "Espagne",
+     "label": "Ferran Torres remplace Mikel Oyarzabal",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T20:38:35Z",
+     "minute": "62",
+     "team": "Espagne",
+     "label": "Pedri remplace Fabián Ruiz",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T20:39:07Z",
+     "minute": "62",
+     "team": "Argentine",
+     "label": "Nicolás Otamendi sur Ferran Torres",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T20:40:47Z",
+     "minute": "64",
+     "team": "Espagne",
+     "label": "Dani Olmo, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-19T20:40:50Z",
+     "minute": "64",
+     "team": "Espagne",
+     "label": "concédé par Emiliano Martínez",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T20:41:51Z",
+     "minute": "65",
+     "team": "Espagne",
+     "label": "concédé par Leandro Paredes",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T20:42:13Z",
+     "minute": "65",
+     "team": "Espagne",
+     "label": "Dani Olmo, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-19T20:43:04Z",
+     "minute": "66",
+     "team": "Espagne",
+     "label": "concédé par Nicolás Tagliafico",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T20:43:45Z",
+     "minute": "67",
+     "team": "Espagne",
+     "label": "Ferran Torres, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-19T20:44:09Z",
+     "minute": "67",
+     "team": "",
+     "label": "",
+     "kind": "cooling_break"
+    },
+    {
+     "time": "2026-07-19T20:47:07Z",
+     "minute": "70",
+     "team": "Argentine",
+     "label": "Facundo Medina remplace Cristian Romero because of an injury",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T20:47:10Z",
+     "minute": "70",
+     "team": "Argentine",
+     "label": "Giuliano Simeone remplace Rodrigo De Paul",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T20:52:03Z",
+     "minute": "75",
+     "team": "Espagne",
+     "label": "Nico Williams remplace Álex Baena",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T20:52:05Z",
+     "minute": "75",
+     "team": "Espagne",
+     "label": "Mikel Merino remplace Dani Olmo",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T20:52:30Z",
+     "minute": "76",
+     "team": "Espagne",
+     "label": "faute de Leandro Paredes sur Mikel Merino",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-19T20:53:34Z",
+     "minute": "77",
+     "team": "Espagne",
+     "label": "Pedri, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-19T20:54:13Z",
+     "minute": "77",
+     "team": "Espagne",
+     "label": "Pau Cubarsí, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-19T20:54:24Z",
+     "minute": "78",
+     "team": "Espagne",
+     "label": "concédé par Nahuel Molina",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T20:57:16Z",
+     "minute": "80",
+     "team": "Espagne",
+     "label": "concédé par Nicolás Tagliafico",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T20:57:52Z",
+     "minute": "81",
+     "team": "Espagne",
+     "label": "Aymeric Laporte, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-19T20:58:01Z",
+     "minute": "81",
+     "team": "Argentine",
+     "label": "Giuliano Simeone sur Marc Cucurella",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T20:59:21Z",
+     "minute": "82",
+     "team": "Argentine",
+     "label": "Enzo Fernández",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-19T21:01:14Z",
+     "minute": "84",
+     "team": "Argentine",
+     "label": "Enzo Fernández sur Mikel Merino",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:03:48Z",
+     "minute": "87",
+     "team": "Espagne",
+     "label": "Ferran Torres",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-19T21:06:18Z",
+     "minute": "89",
+     "team": "Espagne",
+     "label": "Rodri",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-19T21:07:30Z",
+     "minute": "90+1",
+     "team": "Espagne",
+     "label": "Ferran Torres sur Nicolás Otamendi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:08:10Z",
+     "minute": "90+1",
+     "team": "Espagne",
+     "label": "Aymeric Laporte sur Lionel Messi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:08:35Z",
+     "minute": "90+2",
+     "team": "Argentine",
+     "label": "Cristian Romero",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-19T21:09:40Z",
+     "minute": "90+3",
+     "team": "Espagne",
+     "label": "Nico Williams, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-19T21:09:48Z",
+     "minute": "90+3",
+     "team": "Espagne",
+     "label": "faute de Enzo Fernández sur Pau Cubarsí",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-19T21:09:50Z",
+     "minute": "90+3",
+     "team": "Argentine",
+     "label": "Enzo Fernández",
+     "kind": "red_card"
+    },
+    {
+     "time": "2026-07-19T21:10:06Z",
+     "minute": "90+3",
+     "team": "Espagne",
+     "label": "blessure de Pau Cubarsí",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-19T21:10:07Z",
+     "minute": "90+3",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-19T21:13:17Z",
+     "minute": "90+6",
+     "team": "Espagne",
+     "label": "faute de Leandro Paredes sur Ferran Torres",
+     "kind": "free_kick"
+    },
+    {
+     "time": "2026-07-19T21:15:21Z",
+     "minute": "90+8",
+     "team": "Espagne",
+     "label": "Lamine Yamal, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-19T21:15:22Z",
+     "minute": "90+8",
+     "team": "Espagne",
+     "label": "concédé par Emiliano Martínez",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T21:15:41Z",
+     "minute": "90+9",
+     "team": "",
+     "label": "Fin du temps réglementaire",
+     "kind": "end"
+    },
+    {
+     "time": "2026-07-19T21:20:48Z",
+     "minute": "90",
+     "team": "",
+     "label": "",
+     "kind": "extra_time"
+    },
+    {
+     "time": "2026-07-19T21:22:07Z",
+     "minute": "92",
+     "team": "Espagne",
+     "label": "Pedro Porro sur Nicolás Tagliafico",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:23:34Z",
+     "minute": "93",
+     "team": "Espagne",
+     "label": "Nico Williams, arrêté",
+     "kind": "shot_on_target"
+    },
+    {
+     "time": "2026-07-19T21:23:42Z",
+     "minute": "93",
+     "team": "Espagne",
+     "label": "Pedri sur Alexis Mac Allister",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:24:42Z",
+     "minute": "94",
+     "team": "Argentine",
+     "label": "Giuliano Simeone sur Aymeric Laporte",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:26:23Z",
+     "minute": "96",
+     "team": "Espagne",
+     "label": "Mikel Merino sur Nicolás Otamendi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:27:58Z",
+     "minute": "98",
+     "team": "Argentine",
+     "label": "blessure de Emiliano Martínez",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-19T21:27:59Z",
+     "minute": "98",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-19T21:29:05Z",
+     "minute": "99",
+     "team": "Espagne",
+     "label": "Martín Zubimendi remplace Rodri",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T21:29:13Z",
+     "minute": "99",
+     "team": "Espagne",
+     "label": "Eric García remplace Aymeric Laporte",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T21:30:26Z",
+     "minute": "100",
+     "team": "Argentine",
+     "label": "Lionel Messi sur Pau Cubarsí",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:31:41Z",
+     "minute": "101",
+     "team": "Espagne",
+     "label": "Lamine Yamal",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-19T21:32:08Z",
+     "minute": "102",
+     "team": "Argentine",
+     "label": "Marcos Senesi remplace Julián Alvarez",
+     "kind": "substitution"
+    },
+    {
+     "time": "2026-07-19T21:33:07Z",
+     "minute": "103",
+     "team": "Espagne",
+     "label": "Mikel Merino",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-19T21:34:17Z",
+     "minute": "104",
+     "team": "Espagne",
+     "label": "Nico Williams, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-19T21:38:40Z",
+     "minute": "105+3",
+     "team": "Argentine",
+     "label": "Giuliano Simeone sur Pedro Porro",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:38:49Z",
+     "minute": "105+3",
+     "team": "",
+     "label": "Mi-temps de la prolongation",
+     "kind": "halftime"
+    },
+    {
+     "time": "2026-07-19T21:41:52Z",
+     "minute": "105",
+     "team": "",
+     "label": "Reprise de la prolongation",
+     "kind": "second_half"
+    },
+    {
+     "time": "2026-07-19T21:42:30Z",
+     "minute": "106",
+     "team": "Espagne",
+     "label": "Ferran Torres",
+     "kind": "goal"
+    },
+    {
+     "time": "2026-07-19T21:44:26Z",
+     "minute": "108",
+     "team": "Espagne",
+     "label": "Lamine Yamal sur Nicolás Tagliafico",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:47:13Z",
+     "minute": "111",
+     "team": "Argentine",
+     "label": "Alexis Mac Allister sur Marc Cucurella",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:47:16Z",
+     "minute": "111",
+     "team": "Argentine",
+     "label": "Alexis Mac Allister",
+     "kind": "yellow_card"
+    },
+    {
+     "time": "2026-07-19T21:47:51Z",
+     "minute": "111",
+     "team": "Argentine",
+     "label": "Nicolás Tagliafico sur Mikel Merino",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:49:07Z",
+     "minute": "113",
+     "team": "Espagne",
+     "label": "Nico Williams",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-19T21:49:47Z",
+     "minute": "113",
+     "team": "Espagne",
+     "label": "Ferran Torres",
+     "kind": "offside"
+    },
+    {
+     "time": "2026-07-19T21:50:27Z",
+     "minute": "114",
+     "team": "Espagne",
+     "label": "Nico Williams sur Leandro Paredes",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:51:21Z",
+     "minute": "115",
+     "team": "Argentine",
+     "label": "concédé par Eric García",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T21:53:15Z",
+     "minute": "117",
+     "team": "Argentine",
+     "label": "Lionel Messi, contré",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-19T21:53:19Z",
+     "minute": "117",
+     "team": "Espagne",
+     "label": "blessure de Mikel Merino",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-19T21:53:19Z",
+     "minute": "117",
+     "team": "",
+     "label": "",
+     "kind": "injury"
+    },
+    {
+     "time": "2026-07-19T21:55:51Z",
+     "minute": "119",
+     "team": "Espagne",
+     "label": "Nico Williams sur Marcos Senesi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T21:56:36Z",
+     "minute": "120",
+     "team": "Argentine",
+     "label": "concédé par Pau Cubarsí",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T21:57:15Z",
+     "minute": "120+1",
+     "team": "Argentine",
+     "label": "concédé par Martín Zubimendi",
+     "kind": "corner"
+    },
+    {
+     "time": "2026-07-19T21:57:56Z",
+     "minute": "120+2",
+     "team": "Argentine",
+     "label": "Giuliano Simeone",
+     "kind": "shot_off_target"
+    },
+    {
+     "time": "2026-07-19T21:59:28Z",
+     "minute": "120+3",
+     "team": "Argentine",
+     "label": "Nicolás Tagliafico sur Pau Cubarsí",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T22:00:22Z",
+     "minute": "120+4",
+     "team": "Espagne",
+     "label": "Eric García sur Nicolás Otamendi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T22:01:24Z",
+     "minute": "120+5",
+     "team": "Espagne",
+     "label": "Marc Cucurella sur Nicolás Otamendi",
+     "kind": "foul"
+    },
+    {
+     "time": "2026-07-19T22:02:23Z",
+     "minute": "120+5",
+     "team": "",
+     "label": "après prolongation",
+     "kind": "end"
+    }
+   ]
+  }
+ }
+}

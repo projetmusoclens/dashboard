@@ -319,14 +319,16 @@ export const EventTimeline: React.FC<{
   const hasMajor = presentKinds.some((kind) => !isMinor(kind));
   const groupShown = (minorGroup: boolean) => presentKinds.filter((kind) => isMinor(kind) === minorGroup).every((kind) => !hiddenKinds.has(kind));
   // Libellés des moments majeurs : un libellé trop proche du précédent (moins de ~58 px) passe sur la ligne
-  // du dessus, jusqu'à 4 lignes.
+  // du dessus, jusqu'à 4 lignes ; au-delà, le moment n'a pas de libellé.
   const range = span ? span.end - span.start : Math.max(1, Number(points[points.length - 1]?.ts ?? 0) - Number(points[0]?.ts ?? 0));
   const gap = range * (58 / Math.max(200, boxWidth - 60));
   const labelRow = new Map<string, number>();
   const rowEnds: number[] = [];
-  shown.filter((moment) => !momentMeta(settings, moment.kind).minor).forEach((moment, position) => {
+  shown.filter((moment) => !momentMeta(settings, moment.kind).minor).forEach((moment) => {
     let row = rowEnds.findIndex((end) => moment.ts - end > gap);
-    if (row < 0) row = rowEnds.length < 4 ? rowEnds.length : position % 4;
+    if (row < 0 && rowEnds.length < 4) row = rowEnds.length;
+    // Plus de place : pas de libellé (il s'affiche au survol du moment dans la liste).
+    if (row < 0) return;
     rowEnds[row] = moment.ts;
     labelRow.set(moment.key, row);
   });
@@ -418,7 +420,7 @@ export const EventTimeline: React.FC<{
                   strokeDasharray={dash}
                   strokeOpacity={moment.official ? 1 : 0.85}
                   ifOverflow="hidden"
-                  label={{ value: active ? meta.label : momentShort(settings, moment), position: 'top', offset: 5 + (labelRow.get(moment.key) || 0) * 13, fontSize: 11, fill: meta.color }}
+                  label={active || labelRow.has(moment.key) ? { value: active ? meta.label : momentShort(settings, moment), position: 'top', offset: 5 + (labelRow.get(moment.key) || 0) * 13, fontSize: 11, fill: meta.color } : undefined}
                 />
               );
             })}

@@ -245,6 +245,20 @@ cd ~/dashboard/deploy/ovh
 
 Seules les collections `posts`, `bluesky_profiles` et `collection_runs` sont copiées. Les comptes, les annotations, les réglages et les fiches d'événement de la base source ne le sont pas. La source n'est pas modifiée. Il s'agit d'une copie : les annotations faites ensuite dans le TP restent dans le TP. Relancer le script ajoute seulement les posts nouveaux, sans doublon. `post_facts` est reconstruit comme après un import (étape 3 ci-dessus).
 
+### Ajouter les faits de jeu des matchs aux fiches
+
+`scripts/match-moments.js` ajoute aux fiches des matchs tous leurs faits de jeu, majeurs et mineurs : buts, cartons, remplacements, VAR, fautes, corners, hors-jeu, tirs, arrêts de jeu… Ils viennent du fil commenté public d'ESPN, avec l'heure réelle (UTC) de chaque fait. Les correspondances entre événements et matchs ESPN sont dans `MATCHES`, en tête du script.
+
+1. `node scripts/match-moments.js build` récupère les données et écrit `scripts/data/match-moments.json`, à relire et à commiter.
+2. Après une sauvegarde sur le serveur (`./backup.sh`), sur votre machine :
+   ```bash
+   node scripts/match-moments.js apply --api https://145-239-80-211.sslip.io --dry-run   # montre ce qui changera
+   node scripts/match-moments.js apply --api https://145-239-80-211.sslip.io             # enregistre
+   ```
+   Le script demande un identifiant et un mot de passe **administrateur**, puis enregistre les fiches par l'API.
+
+Dans chaque fiche, les moments des types produits par le script sont remplacés : coup d'envoi, buts, cartons, remplacements, mi-temps, fin et faits mineurs. Une correction faite à la main sur l'un de ces moments est donc écrasée. Les autres moments sont gardés : temps forts, types ajoutés dans les réglages, contributions des utilisateurs. Relancer le script ne crée pas de doublons.
+
 ### Sauvegardes
 
 `backup.sh` enregistre la base dans `deploy/ovh/backups/` et garde 14 jours. À programmer avec `crontab -e` :
