@@ -19,6 +19,7 @@ const LOADING_SETTINGS: AppSettings = {
   moment_kinds: [],
   minor_moment_kinds: [],
   collection_labels: {},
+  event_labels: {},
   updated_at: null,
   updated_by: null,
 };
@@ -72,12 +73,20 @@ export const useSettings = () => useAppData().settings;
 export const useCollectionLabels = () => useAppData().settings.collection_labels || {};
 
 // Libellé de chaque événement d'après sa fiche : « titre · tour » (par ex. « France – Angleterre · match pour la 3e place »).
-export function useEventTitles(): Record<string, string> {
+// Titres des fiches (avec la phase, s'il y en a une).
+export function useSheetTitles(): Record<string, string> {
   const { sheets } = useAppData();
   return useMemo(() => Object.fromEntries(sheets.filter((sheet) => sheet.title).map((sheet) => [
     sheet.event,
     sheet.stage ? `${sheet.title} · ${sheet.stage.charAt(0).toLowerCase()}${sheet.stage.slice(1)}` : sheet.title,
   ])), [sheets]);
+}
+
+// Noms des événements montrés aux utilisateurs : le nom choisi dans les Réglages, sinon le titre de la fiche.
+export function useEventTitles(): Record<string, string> {
+  const sheetTitles = useSheetTitles();
+  const { settings } = useAppData();
+  return useMemo(() => ({ ...sheetTitles, ...(settings.event_labels || {}) }), [sheetTitles, settings.event_labels]);
 }
 
 // Éléments d'une liste d'annotation, et libellé d'une valeur (la valeur elle-même si elle n'est plus dans la liste).

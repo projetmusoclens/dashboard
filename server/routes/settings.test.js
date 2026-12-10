@@ -107,3 +107,20 @@ test('minor moment kinds: match facts, custom kinds marked minor, added to a spo
   const chosen = mergeSettings({ moment_kinds_version: 2, event_types: [{ id: 'sport_match', label: 'Match', moment_kinds: ['kickoff', 'goal'] }] });
   assert.deepEqual(chosen.event_types[0].moment_kinds, ['kickoff', 'goal']);
 });
+
+test('event display names: kept as typed, empty names dropped, saved and read back by everyone', async () => {
+  assert.deepEqual(cleanSettings({ event_labels: { manif_6_10: '  Manifestation du 6 octobre ', manif_10_10: '', '': 'x' } }).event_labels, { manif_6_10: 'Manifestation du 6 octobre' });
+  assert.equal(cleanSettings({ event_labels: ['x'] }).event_labels, undefined);
+  assert.deepEqual(mergeSettings({}).event_labels, {});
+  const { server, call } = await startApp();
+  try {
+    assert.equal((await call('PUT', '/api/settings', { event_labels: { manif_6_10: 'Manif 6/10' } })).status, 403);
+    assert.equal((await call('PUT', '/api/settings', { event_labels: { manif_6_10: 'Manif 6/10' } }, 'admin')).status, 200);
+    assert.deepEqual((await call('GET', '/api/settings')).body.event_labels, { manif_6_10: 'Manif 6/10' });
+    // Une autre section enregistrée ne touche pas aux noms des événements.
+    await call('PUT', '/api/settings', { app: { title: 'Autre' } }, 'admin');
+    assert.deepEqual((await call('GET', '/api/settings')).body.event_labels, { manif_6_10: 'Manif 6/10' });
+  } finally {
+    server.close();
+  }
+});

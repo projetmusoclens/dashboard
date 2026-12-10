@@ -33,7 +33,7 @@ const PAGE_SUBTITLES: Record<TabId, string> = {
   threads: 'Conversations reconstruites à partir des réponses collectées',
   graphs: 'Réseaux de hashtags et de mentions',
   users: 'Créer les comptes, attribuer les rôles et désactiver un accès',
-  settings: 'Titre du dashboard, listes des dimensions d’annotation, noms des collectes et types d’événement',
+  settings: 'Titre du dashboard, listes des dimensions d’annotation, noms des événements et des collectes, types d’événement',
 };
 
 function AppContent() {

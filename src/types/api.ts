@@ -70,6 +70,8 @@ export interface AppSettings {
   minor_moment_kinds: string[];
   // Noms d'affichage des collectes (clé de collecte → libellé), choisis par les administrateurs.
   collection_labels: Record<string, string>;
+  // Noms d'affichage des événements (prioritaires sur le titre de la fiche).
+  event_labels: Record<string, string>;
   updated_at: string | null;
   updated_by: string | null;
 }

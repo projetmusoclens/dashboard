@@ -933,3 +933,6 @@ ul.explorer-annotation-card-details { list-style: none; padding: 0; display: gri
 .zoomable .recharts-wrapper { cursor: crosshair; }
 /* Pas de cadre noir autour d'une courbe cliquée à la souris (il reste pour la navigation au clavier). */
 .recharts-wrapper:focus:not(:focus-visible), .recharts-surface:focus:not(:focus-visible) { outline: none; }
+.settings-event { border-top: 0; padding-top: 10px; }
+.settings-event .settings-collection-info strong { font-size: 13px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.settings-event input { font-weight: 600; }

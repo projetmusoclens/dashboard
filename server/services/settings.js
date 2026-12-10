@@ -148,6 +148,16 @@ function cleanCollectionLabels(map) {
     .slice(0, 1000));
 }
 
+// Noms d'affichage des événements (manif_6_10 → « Manifestation du 6 octobre ») : { clé d'événement: libellé }.
+// Prioritaires sur le titre de la fiche. Un libellé vide retire le nom (l'événement reprend son nom habituel).
+function cleanEventLabels(map) {
+  if (!map || typeof map !== 'object' || Array.isArray(map)) return null;
+  return Object.fromEntries(Object.entries(map)
+    .map(([key, label]) => [text(key, 200), text(label, 120)])
+    .filter(([key, label]) => key && label)
+    .slice(0, 1000));
+}
+
 // Ne garde que les réglages connus et valides ; les clés absentes ne sont pas enregistrées.
 // saved : réglages déjà enregistrés (types de moments personnalisés acceptés dans les types d'événement).
 function cleanSettings(input = {}, saved = {}) {
@@ -166,6 +176,8 @@ function cleanSettings(input = {}, saved = {}) {
   if (momentKinds) settings.custom_moment_kinds = momentKinds;
   const collectionLabels = cleanCollectionLabels(input.collection_labels);
   if (collectionLabels) settings.collection_labels = collectionLabels;
+  const eventLabels = cleanEventLabels(input.event_labels);
+  if (eventLabels) settings.event_labels = eventLabels;
   const allowedKinds = [...MOMENT_KINDS, ...(momentKinds || saved.custom_moment_kinds || []).map((kind) => kind.id)];
   const types = cleanEventTypes(input.event_types, allowedKinds);
   if (types && types.length) {
@@ -193,6 +205,7 @@ function mergeSettings(saved = {}) {
     moment_kinds: [...MOMENT_KINDS, ...(saved.custom_moment_kinds || []).map((kind) => kind.id)],
     minor_moment_kinds: [...MINOR_MOMENT_KINDS, ...(saved.custom_moment_kinds || []).filter((kind) => kind.minor === true).map((kind) => kind.id)],
     collection_labels: saved.collection_labels || {},
+    event_labels: saved.event_labels || {},
     updated_at: saved.updated_at || null,
     updated_by: saved.updated_by || null,
   };

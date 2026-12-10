@@ -113,7 +113,7 @@ const EventsTab: React.FC<{ collections: Collection[]; filters: QueryParams }> =
                   {entries.map((item) => <option key={item.event} value={item.event}>{item.label}{item.count ? '' : ` ${t('(aucun post)')}`}</option>)}
                 </select>
               )}
-              <h2 className="events-title">{sheet.title || entry.label}{sheet.score && <span className="event-score">{sheet.score}</span>}</h2>
+              <h2 className="events-title">{settings.event_labels?.[entry.event] || sheet.title || entry.label}{sheet.score && <span className="event-score">{sheet.score}</span>}</h2>
               <div className="event-meta">{[t(type.label), sheet.stage, sheet.kickoff_at ? dateFormat(DATE_TIME).format(new Date(sheet.kickoff_at)) : '', sheet.venue].filter(Boolean).join(' · ')}</div>
             </div>
             {isAdmin && (
@@ -125,7 +125,7 @@ const EventsTab: React.FC<{ collections: Collection[]; filters: QueryParams }> =
               </div>
             )}
           </div>
-          <ChartFrame id="event-timeline" title={`${sheet.title || entry.label} · ${t('Déroulé')}`} extra={{ event: entry.event }} className="events-card">
+          <ChartFrame id="event-timeline" title={`${settings.event_labels?.[entry.event] || sheet.title || entry.label} · ${t('Déroulé')}`} extra={{ event: entry.event }} className="events-card">
             <h3 className="events-section-title">{t('Déroulé')} <span>{t('volume de posts et moments clés')}</span></h3>
             <EventTimeline sheet={sheet} collections={collections} filters={filters} onSaveMoments={isAdmin ? saveMoments : undefined} onSheetChange={(next) => replaceSheet(next.event, next)} />
           </ChartFrame>

@@ -732,7 +732,7 @@ export const EN: Record<string, string> = {
   'Conversations reconstruites à partir des réponses collectées': 'Conversations rebuilt from the collected replies',
   'Réseaux de hashtags et de mentions': 'Hashtag and mention networks',
   'Créer les comptes, attribuer les rôles et désactiver un accès': 'Create accounts, assign roles and disable access',
-  'Titre du dashboard, listes des dimensions d’annotation, noms des collectes et types d’événement': 'Dashboard title, annotation dimension lists, collection names and event types',
+  'Titre du dashboard, listes des dimensions d’annotation, noms des événements et des collectes, types d’événement': 'Dashboard title, annotation dimension lists, event and collection names, event types',
   'Officiels': 'Official',
   'Mes moments': 'My moments',
   'Prise de parole': 'Speech',
@@ -1023,4 +1023,8 @@ export const EN: Record<string, string> = {
   'Période précédente': 'Previous period',
   'Période suivante': 'Next period',
   'Vue entière': 'Full view',
+  'Noms des événements et des collectes': 'Event and collection names',
+  'Les événements et les collectes gardent leur nom technique dans la base (ex. manif_6_10, twitter_live). Donnez-leur ici le nom à montrer aux utilisateurs : il remplace le nom technique partout dans le dashboard (filtres, onglet Événements, Explorer, statistiques). Le nom d’un événement passe avant le titre de sa fiche. La période indiquée est celle des posts réellement collectés. Un nom vidé rend le nom habituel.': 'Events and collections keep their technical name in the database (e.g. manif_6_10, twitter_live). Give them here the name to show to users: it replaces the technical name everywhere in the dashboard (filters, Events tab, Explorer, statistics). An event’s name takes precedence over its sheet title. The period shown is that of the posts actually collected. Clearing a name restores the usual one.',
+  'Nom affiché pour l’événement {name}': 'Display name for event {name}',
+  'Noms enregistrés.': 'Names saved.',
 };

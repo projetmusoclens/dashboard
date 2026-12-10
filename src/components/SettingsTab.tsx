@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import api from '../services/api';
 import { AppSettings, Collection, CustomDimension, CustomMomentKind, EventTypeDefinition, VocabularyItem } from '../types';
-import { useAppData, useEventTitles } from './AppData';
-import { dateFormat, formatNumber, t } from '../i18n';
-import { collectionPeriod, groupByEvent } from '../utils/events';
+import { useAppData, useEventTitles, useSheetTitles } from './AppData';
+import { dateFormat, formatNumber, t, tn } from '../i18n';
+import { collectionPeriod, eventLabel, groupByEvent } from '../utils/events';
 import { MOMENT_KINDS, momentMeta } from './EventSheets';
 import { ANNOTATION_TABS } from './AnnotationFields';
 
@@ -30,16 +30,20 @@ const DIMENSION_KINDS: { value: CustomDimension['kind']; label: string }[] = [
 ];
 type DimensionDraft = CustomDimension & { optionsText: string };
 // Formulaires en cours de saisie, section par section.
-interface Drafts { app: AppSettings['app']; lists: Record<string, string>; types: EventTypeDefinition[]; dimensions: DimensionDraft[]; momentKinds: CustomMomentKind[]; labels: Record<string, string> }
-type SettingsUpdate = Partial<Pick<AppSettings, 'app' | 'vocabularies' | 'event_types' | 'custom_dimensions' | 'custom_moment_kinds' | 'collection_labels'>>;
+interface Drafts { app: AppSettings['app']; lists: Record<string, string>; types: EventTypeDefinition[]; dimensions: DimensionDraft[]; momentKinds: CustomMomentKind[]; labels: Record<string, string>; eventLabels: Record<string, string> }
+type SettingsUpdate = Partial<Pick<AppSettings, 'app' | 'vocabularies' | 'event_types' | 'custom_dimensions' | 'custom_moment_kinds' | 'collection_labels' | 'event_labels'>>;
 // Brouillons remplacés par les valeurs enregistrées après chaque enregistrement d'une section.
-const SECTION_DRAFTS: Record<string, (keyof Drafts)[]> = { app: ['app'], vocabularies: ['lists'], dimensions: ['dimensions'], types: ['types', 'momentKinds'], collections: ['labels'] };
+const SECTION_DRAFTS: Record<string, (keyof Drafts)[]> = { app: ['app'], vocabularies: ['lists'], dimensions: ['dimensions'], types: ['types', 'momentKinds'], collections: ['labels', 'eventLabels'] };
+// Noms saisis, sans espaces autour ; les noms vides sont retirés.
+const trimmedNames = (names: Record<string, string>) => Object.fromEntries(Object.entries(names).map(([key, value]) => [key, value.trim()]).filter(([, value]) => value));
 const toDraft = (dimension: CustomDimension): DimensionDraft => ({ ...dimension, optionsText: toLines(dimension.options) });
 
 const SettingsTab: React.FC<{ collections?: Collection[] }> = ({ collections = [] }) => {
   const { settings, setSettings } = useAppData();
   const titles = useEventTitles();
+  const sheetTitles = useSheetTitles();
   const [labels, setLabels] = useState<Record<string, string>>(settings.collection_labels || {});
+  const [eventLabels, setEventLabels] = useState<Record<string, string>>(settings.event_labels || {});
   const [app, setApp] = useState(settings.app);
   const [lists, setLists] = useState<Record<string, string>>({});
   const [types, setTypes] = useState<EventTypeDefinition[]>(settings.event_types);
@@ -59,12 +63,13 @@ const SettingsTab: React.FC<{ collections?: Collection[] }> = ({ collections = [
     setDimensions(kept.dimensions ?? settings.custom_dimensions.map(toDraft));
     setMomentKinds(kept.momentKinds ?? settings.custom_moment_kinds);
     setLabels(kept.labels ?? settings.collection_labels ?? {});
+    setEventLabels(kept.eventLabels ?? settings.event_labels ?? {});
   }, [settings]);
 
   // kept : brouillons à garder après l'enregistrement ; par défaut, tous sauf ceux de la section enregistrée.
   const save = async (section: string, update: SettingsUpdate, message: string, kept?: Partial<Drafts>) => {
     setStatus({ section, message: t('Enregistrement…') });
-    const drafts: Partial<Drafts> = { app, lists, types, dimensions, momentKinds, labels };
+    const drafts: Partial<Drafts> = { app, lists, types, dimensions, momentKinds, labels, eventLabels };
     (SECTION_DRAFTS[section] || []).forEach((key) => { delete drafts[key]; });
     try {
       const next = await api.saveSettings(update);
@@ -79,7 +84,7 @@ const SettingsTab: React.FC<{ collections?: Collection[] }> = ({ collections = [
   };
   // Suppressions : immédiates (après confirmation) pour un élément déjà enregistré ; un élément pas encore
   // enregistré est simplement retiré du formulaire. Les autres saisies en cours de la section sont gardées.
-  const current = (): Drafts => ({ app, lists, types, dimensions, momentKinds, labels });
+  const current = (): Drafts => ({ app, lists, types, dimensions, momentKinds, labels, eventLabels });
   const removeDimension = async (index: number) => {
     const target = dimensions[index];
     const rest = dimensions.filter((_, position) => position !== index);
@@ -215,14 +220,28 @@ const SettingsTab: React.FC<{ collections?: Collection[] }> = ({ collections = [
       </section>
 
       <section className="settings-card">
-        <h3>{t('Noms des collectes')}</h3>
+        <h3>{t('Noms des événements et des collectes')}</h3>
         <p className="settings-help">
-          {t('Les collectes gardent leur nom technique dans la base (ex. twitter_live), qui peut laisser croire qu’elles portent sur une seule date. Donnez-leur ici un nom lisible : il remplace le nom technique partout dans le dashboard (filtres, Explorer, statistiques). La période indiquée est celle des posts réellement collectés. Un nom vidé rend le nom technique.')}
+          {t('Les événements et les collectes gardent leur nom technique dans la base (ex. manif_6_10, twitter_live). Donnez-leur ici le nom à montrer aux utilisateurs : il remplace le nom technique partout dans le dashboard (filtres, onglet Événements, Explorer, statistiques). Le nom d’un événement passe avant le titre de sa fiche. La période indiquée est celle des posts réellement collectés. Un nom vidé rend le nom habituel.')}
         </p>
         {!collections.length && <p className="settings-help">{t('Aucune collecte chargée.')}</p>}
         {groupByEvent(collections, titles).map((group) => (
           <div key={group.event || '-'} className="settings-collections">
-            <h4 className="settings-subtitle">{group.label}</h4>
+            {group.event ? (
+              <div className="settings-collection settings-event">
+                <div className="settings-collection-info">
+                  <strong>{t('Événement')} <code>{group.event}</code></strong>
+                  <span>{tn(group.collections.length, '{n} collecte', '{n} collectes')} · {t('{n} posts', { n: formatNumber(group.count) })}</span>
+                </div>
+                <input
+                  aria-label={t('Nom affiché pour l’événement {name}', { name: group.event })}
+                  value={eventLabels[group.event] || ''}
+                  maxLength={120}
+                  placeholder={eventLabel(group.event, sheetTitles)}
+                  onChange={(event) => setEventLabels({ ...eventLabels, [group.event]: event.target.value })}
+                />
+              </div>
+            ) : <h4 className="settings-subtitle">{group.label}</h4>}
             {group.collections.map((collection) => (
               <div key={collection.id} className="settings-collection">
                 <div className="settings-collection-info">
@@ -242,7 +261,7 @@ const SettingsTab: React.FC<{ collections?: Collection[] }> = ({ collections = [
         ))}
         <div className="settings-actions">
           {statusOf('collections')}
-          <button type="button" className="explorer-btn primary" onClick={() => save('collections', { collection_labels: Object.fromEntries(Object.entries(labels).map(([key, value]) => [key, value.trim()]).filter(([, value]) => value)) }, t('Noms des collectes enregistrés.'))}>{t('Enregistrer les noms')}</button>
+          <button type="button" className="explorer-btn primary" onClick={() => save('collections', { collection_labels: trimmedNames(labels), event_labels: trimmedNames(eventLabels) }, t('Noms enregistrés.'))}>{t('Enregistrer les noms')}</button>
         </div>
       </section>
 
