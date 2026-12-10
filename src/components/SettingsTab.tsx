@@ -39,7 +39,7 @@ const toDraft = (dimension: CustomDimension): DimensionDraft => ({ ...dimension,
 const SettingsTab: React.FC<{ collections?: Collection[] }> = ({ collections = [] }) => {
   const { settings, setSettings } = useAppData();
   const titles = useEventTitles();
-  const [labels, setLabels] = useState<Record<string, string>>(settings.collection_labels);
+  const [labels, setLabels] = useState<Record<string, string>>(settings.collection_labels || {});
   const [app, setApp] = useState(settings.app);
   const [lists, setLists] = useState<Record<string, string>>({});
   const [types, setTypes] = useState<EventTypeDefinition[]>(settings.event_types);
@@ -58,7 +58,7 @@ const SettingsTab: React.FC<{ collections?: Collection[] }> = ({ collections = [
     setTypes(kept.types ?? settings.event_types);
     setDimensions(kept.dimensions ?? settings.custom_dimensions.map(toDraft));
     setMomentKinds(kept.momentKinds ?? settings.custom_moment_kinds);
-    setLabels(kept.labels ?? settings.collection_labels);
+    setLabels(kept.labels ?? settings.collection_labels ?? {});
   }, [settings]);
 
   // kept : brouillons à garder après l'enregistrement ; par défaut, tous sauf ceux de la section enregistrée.
