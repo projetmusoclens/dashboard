@@ -20,6 +20,8 @@ function cleanUserMoment(input = {}) {
     minute: text(input.minute, 12),
     team: text(input.team, 80),
     label: text(input.label, 300),
+    // Source facultative : lien ou nom.
+    source: text(input.source, 500),
   };
 }
 

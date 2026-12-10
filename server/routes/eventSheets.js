@@ -105,7 +105,7 @@ function registerEventSheetRoutes(app, { getDb, getStore, userAuth, safeHandler 
     const item = await moments.find(req.params.id);
     if (!item || !await visibleOne(item.event, req.user, item._id)) return res.status(404).json({ error: 'Moment introuvable.' });
     const current = (await listSheets(store)).find((sheet) => sheet.event === item.event) || { event: item.event, moments: [] };
-    const official = { time: item.time, kind: item.kind, minute: item.minute, team: item.team, label: item.label };
+    const official = { time: item.time, kind: item.kind, minute: item.minute, team: item.team, label: item.label, source: item.source || '' };
     await store.save(item.event, { ...cleanSheet({ ...current, moments: [...current.moments, official] }), updated_at: new Date().toISOString(), updated_by: req.user.username });
     await moments.remove(item._id);
     return res.json({ sheet: (await listSheets(store)).find((sheet) => sheet.event === item.event) });

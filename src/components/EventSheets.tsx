@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
-import { Plus, Share2, Trash2, X } from 'lucide-react';
+import { ExternalLink, Plus, Share2, Trash2, X } from 'lucide-react';
 import api from '../services/api';
 import { AppSettings, Collection, EventMoment, EventMomentKind, EventSheet, EventTypeDefinition, QueryParams, TimelineResponse, UserMoment, UserProfile } from '../types';
 import { fmtNum } from '../utils/format';
@@ -94,6 +94,20 @@ const KindOptions: React.FC<{ kinds: string[]; settings: AppSettings }> = ({ kin
   const minors = kinds.filter((kind) => momentMeta(settings, kind).minor);
   const options = (list: string[]) => list.map((kind) => <option key={kind} value={kind}>{momentMeta(settings, kind).label}</option>);
   return minors.length ? <><optgroup label={t('Moments majeurs')}>{options(majors)}</optgroup><optgroup label={t('Faits mineurs')}>{options(minors)}</optgroup></> : <>{options(majors)}</>;
+};
+
+// Source d'un moment : lien cliquable si c'est une adresse web (http/https seulement), sinon le nom.
+const MomentSource: React.FC<{ source: string }> = ({ source }) => {
+  let url: URL | null = null;
+  try { url = new URL(source); } catch { /* pas une adresse : nom de la source */ }
+  if (url && (url.protocol === 'https:' || url.protocol === 'http:')) {
+    return (
+      <a className="event-moment-source" href={url.href} target="_blank" rel="noopener noreferrer" title={t('Source : {source}', { source: url.href })} onClick={(event) => event.stopPropagation()}>
+        <ExternalLink size={11} /> {url.hostname.replace(/^www\./, '')}
+      </a>
+    );
+  }
+  return <span className="event-moment-source" title={t('Source : {source}', { source })}>{t('source : {source}', { source })}</span>;
 };
 
 // Description sans répétition : « But (23′) · France · Mbappé · 18 juil., 21:23 ».
@@ -323,7 +337,7 @@ export const EventTimeline: React.FC<{
     ...(layers.official ? sheet.moments.map((moment, index) => ({ ...moment, key: `o${index}`, ts: Date.parse(moment.time), official: true, index })) : []),
     ...contributions
       .filter((item) => (item.mine ? layers.mine : layers.shared))
-      .map((item) => ({ time: item.time, kind: item.kind, minute: item.minute, team: item.team, label: item.label, key: `u${item.id}`, ts: Date.parse(item.time), official: false, index: -1, contribution: item })),
+      .map((item) => ({ time: item.time, kind: item.kind, minute: item.minute, team: item.team, label: item.label, source: item.source, key: `u${item.id}`, ts: Date.parse(item.time), official: false, index: -1, contribution: item })),
   ].sort((left, right) => left.ts - right.ts), [sheet.moments, contributions, layers]);
   const presentKinds = Array.from(new Set(layered.map((moment) => moment.kind)));
   const shown = layered.filter((moment) => !hiddenKinds.has(moment.kind));
@@ -478,6 +492,7 @@ export const EventTimeline: React.FC<{
             </select>
           )}
           <input aria-label={t('Description')} className="label" value={adding.label} onChange={(event) => setAddingField({ label: event.target.value })} placeholder={t('Description')} />
+          <input aria-label={t('Source (facultatif)')} className="source" value={adding.source || ''} onChange={(event) => setAddingField({ source: event.target.value })} placeholder={t('Source (facultatif)')} title={t('Lien ou nom de la source (ex. ESPN, Le Monde)')} maxLength={500} />
           <button type="button" className="explorer-btn primary" onClick={addMoment} disabled={!adding.time || busy}>{busy ? t('Enregistrement…') : t('Ajouter')}</button>
           <button type="button" className="explorer-btn" onClick={() => setAdding(null)}>{t('Annuler')}</button>
           {!(onSaveMoments && addOfficial) && <span className="event-moment-form-note">{t('Visible par vous seul, sauf si vous le partagez.')}</span>}
@@ -527,6 +542,7 @@ export const EventTimeline: React.FC<{
               >
                 <span className="event-moment-time">{timeOnly.format(new Date(moment.time))}</span>
                 <span className="event-moment-kind" style={{ color: meta.color }}>{momentTitle(settings, moment).split(' · ').slice(0, -1).join(' · ')}</span>
+                {moment.source && <MomentSource source={moment.source} />}
                 {item && <span className="event-moment-author">{item.mine ? `${t('moi')} · ${shareSummary(item)}` : item.name}</span>}
                 {item?.mine && <button type="button" className="explorer-icon-btn event-moment-action" onClick={() => openShare(item.id)} disabled={busy} aria-label={t('Partager ce moment')} title={t('Partager ce moment')}><Share2 size={12} /></button>}
                 {item && isAdmin && <button type="button" className="event-moment-promote" onClick={() => promote(item)} disabled={busy} title={t('Ajouter aux moments officiels de la fiche')}>{t('Officialiser')}</button>}
@@ -565,7 +581,7 @@ export const EventDetails: React.FC<{ sheet: EventSheet; settings: AppSettings }
   );
 };
 
-const emptyMoment = (kind: string): EventMoment => ({ time: '', kind, minute: '', team: '', label: '' });
+const emptyMoment = (kind: string): EventMoment => ({ time: '', kind, minute: '', team: '', label: '', source: '' });
 
 // Heure approchée d'après la minute écoulée depuis le début (+ 15 min de pause après la 45e pour un match).
 function timeFromMinute(start: string | null, minute: string, withHalftime: boolean) {
@@ -650,6 +666,7 @@ export const EventSheetEditor: React.FC<{ sheet: EventSheet; settings: AppSettin
                   {participants.map((team) => <option key={team} value={team}>{team}</option>)}
                 </select>
                 <input aria-label={t('Description')} className="label" value={moment.label} onChange={(event) => setMoment(index, { label: event.target.value })} placeholder={t('Description')} />
+                <input aria-label={t('Source (facultatif)')} className="source" value={moment.source || ''} onChange={(event) => setMoment(index, { source: event.target.value })} placeholder={t('Source (facultatif)')} title={t('Lien ou nom de la source (ex. ESPN, Le Monde)')} maxLength={500} />
                 <button type="button" className="explorer-btn danger" onClick={() => set('moments', draft.moments.filter((_, position) => position !== index))} aria-label={t('Supprimer ce moment')}><Trash2 size={12} /></button>
               </div>
             ))}

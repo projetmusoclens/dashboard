@@ -58,7 +58,7 @@ function toMoment(play, { teams, extraTime }) {
   const [first, second] = names(play);
   const own = team(play.team?.displayName);
   const other = teams.find((item) => item !== own) || '';
-  const base = { time: play.wallclock, minute: minuteOf(play), team: '', label: '' };
+  const base = { time: play.wallclock, minute: minuteOf(play), team: '', label: '', source: 'ESPN (play-by-play)' };
   const moment = (kind, label, side = own) => ({ ...base, kind, team: side, label });
 
   if (type === 'kickoff') return moment('kickoff', 'Coup d’envoi', '');

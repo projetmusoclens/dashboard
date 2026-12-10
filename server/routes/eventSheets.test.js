@@ -22,7 +22,7 @@ test('sheets are cleaned: known fields only, valid moments sorted by time', () =
   const sheet = cleanSheet({
     title: '  France – Angleterre ', teams: ['France', 'Angleterre', 'Extra'], kickoff_at: '2026-07-18T21:00:00Z', hack: 'x',
     moments: [
-      { time: '2026-07-18T21:40:00Z', kind: 'goal', minute: '40', team: 'France', label: 'But' },
+      { time: '2026-07-18T21:40:00Z', kind: 'goal', minute: '40', team: 'France', label: 'But', source: '  https://www.lequipe.fr/match  ' },
       { time: 'pas une date', kind: 'goal' },
       { time: '2026-07-18T21:00:00Z', kind: 'Pas valide !', label: 'Coup d’envoi' },
       { time: '2026-07-18T21:50:00Z', kind: 'chant', label: 'Type ajouté dans les réglages' },
@@ -32,6 +32,8 @@ test('sheets are cleaned: known fields only, valid moments sorted by time', () =
   assert.deepEqual([sheet.teams, sheet.type], [['France', 'Angleterre', 'Extra'], 'other']);
   assert.equal(sheet.hack, undefined);
   assert.deepEqual(sheet.moments.map((moment) => [moment.time, moment.kind]), [['2026-07-18T21:00:00.000Z', 'other'], ['2026-07-18T21:40:00.000Z', 'goal'], ['2026-07-18T21:50:00.000Z', 'chant']]);
+  // Source facultative : gardée sans espaces autour, vide si absente.
+  assert.deepEqual(sheet.moments.map((moment) => moment.source), ['', 'https://www.lequipe.fr/match', '']);
 });
 
 test('everyone reads the prefilled sheets; only admins change or reset them', async () => {
@@ -100,7 +102,8 @@ test('contributions: private by default, shared per moment or globally, admins s
   const { server, call, users } = await startAppWithUsers();
   const list = async (user) => (await call('GET', '/api/user-moments?event=match_1', null, user)).body.moments.map((item) => item.label);
   try {
-    const priv = await call('POST', '/api/user-moments', { event: 'match_1', time: '2026-07-18T21:10:00Z', kind: 'offside', label: 'privé' }, 'alice');
+    const priv = await call('POST', '/api/user-moments', { event: 'match_1', time: '2026-07-18T21:10:00Z', kind: 'offside', label: 'privé', source: 'Le Monde' }, 'alice');
+    assert.equal(priv.body.moment.source, 'Le Monde');
     assert.deepEqual([priv.status, priv.body.moment.mine, priv.body.moment.shared, priv.body.moment.name], [201, true, false, 'ALICE']);
     assert.equal((await call('POST', '/api/user-moments', { event: 'match_1', time: 'nope' }, 'alice')).status, 400);
     assert.equal((await call('POST', '/api/user-moments', { event: 'mauvais id!', time: '2026-07-18T21:10:00Z' }, 'alice')).status, 400);

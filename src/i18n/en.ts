@@ -1027,4 +1027,8 @@ export const EN: Record<string, string> = {
   'Les événements et les collectes gardent leur nom technique dans la base (ex. manif_6_10, twitter_live). Donnez-leur ici le nom à montrer aux utilisateurs : il remplace le nom technique partout dans le dashboard (filtres, onglet Événements, Explorer, statistiques). Le nom d’un événement passe avant le titre de sa fiche. La période indiquée est celle des posts réellement collectés. Un nom vidé rend le nom habituel.': 'Events and collections keep their technical name in the database (e.g. manif_6_10, twitter_live). Give them here the name to show to users: it replaces the technical name everywhere in the dashboard (filters, Events tab, Explorer, statistics). An event’s name takes precedence over its sheet title. The period shown is that of the posts actually collected. Clearing a name restores the usual one.',
   'Nom affiché pour l’événement {name}': 'Display name for event {name}',
   'Noms enregistrés.': 'Names saved.',
+  'Source (facultatif)': 'Source (optional)',
+  'Lien ou nom de la source (ex. ESPN, Le Monde)': 'Link or name of the source (e.g. ESPN, Le Monde)',
+  'Source : {source}': 'Source: {source}',
+  'source : {source}': 'source: {source}',
 };

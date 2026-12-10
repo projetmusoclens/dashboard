@@ -203,6 +203,8 @@ export interface EventMoment {
   minute: string;
   team: string;
   label: string;
+  // Source facultative : lien (https://…) ou nom (« ESPN », « Le Monde »…). Absente des moments plus anciens.
+  source?: string;
 }
 
 // Moment ajouté par un utilisateur (contribution), distinct des moments officiels de la fiche.

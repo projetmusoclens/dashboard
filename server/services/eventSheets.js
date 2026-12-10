@@ -32,6 +32,8 @@ function cleanSheet(input = {}) {
       minute: text(moment?.minute, 12),
       team: text(moment?.team, 80),
       label: text(moment?.label, 300),
+      // Source du moment (facultative) : lien ou nom (« ESPN », « Le Monde »…).
+      source: text(moment?.source, 500),
     }))
     .filter((moment) => moment.time)
     .sort((left, right) => left.time.localeCompare(right.time))
