@@ -511,7 +511,8 @@ export const EventTimeline: React.FC<{
   );
 };
 
-// Informations et méthodologie d'une fiche (onglet Événements).
+// Informations d'une fiche (onglet Événements). La méthodologie de la collecte (collectes, mots-clés,
+// remarques) n'est pas affichée : elle reste dans la fiche, modifiable dans le formulaire.
 export const EventDetails: React.FC<{ sheet: EventSheet; settings: AppSettings }> = ({ sheet, settings }) => {
   const type = eventTypeOf(settings, sheet.type);
   return (
@@ -528,16 +529,6 @@ export const EventDetails: React.FC<{ sheet: EventSheet; settings: AppSettings }
         </dl>
         {sheet.summary && <p className="event-sheet-summary">{sheet.summary}</p>}
       </section>
-      {(sheet.collections || sheet.keywords || sheet.notes) && (
-        <section>
-          <h4>Méthodologie de la collecte</h4>
-          <dl className="event-sheet-facts">
-            {sheet.collections && <><dt>Collectes</dt><dd>{sheet.collections}</dd></>}
-            {sheet.keywords && <><dt>Mots-clés</dt><dd>{sheet.keywords}</dd></>}
-            {sheet.notes && <><dt>Remarques</dt><dd>{sheet.notes}</dd></>}
-          </dl>
-        </section>
-      )}
       <div className="event-sheet-source">
         {sheet.customized && sheet.updated_at ? `Modifiée le ${dateTime.format(new Date(sheet.updated_at))}${sheet.updated_by ? ` par ${sheet.updated_by}` : ''}` : sheet.source || 'Fiche pas encore renseignée.'}
       </div>

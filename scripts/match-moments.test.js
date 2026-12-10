@@ -44,6 +44,6 @@ test('merging replaces the match kinds of a sheet and keeps the others', () => {
   assert.deepEqual(merged.moments.filter((moment) => moment.kind === 'goal').map((moment) => moment.label), ['Fabián Ruiz']);
   assert.ok(merged.moments.some((moment) => moment.label === 'Tifo'));
   assert.equal(merged.moments.length, 8);
-  assert.match(merged.notes, /^Remarque\.\nFaits de jeu : fil commenté ESPN \(match 760511\)/);
-  assert.equal(mergeSheet(merged, data).notes, merged.notes);
+  assert.equal(merged.notes, 'Remarque.');
+  assert.deepEqual(mergeSheet(merged, data).moments, merged.moments);
 });

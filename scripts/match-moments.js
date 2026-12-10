@@ -148,16 +148,13 @@ function ask(question, hidden = false) {
   });
 }
 
-// Fiche avec les moments d'ESPN : types produits ici remplacés, autres gardés ; début renseigné s'il manque ;
-// source ajoutée aux remarques.
+// Fiche avec les moments d'ESPN : types produits ici remplacés, autres gardés ; début renseigné s'il manque.
 function mergeSheet(sheet, data) {
   const kept = sheet.moments.filter((moment) => !REPLACED_KINDS.has(moment.kind));
-  const note = `Faits de jeu : fil commenté ESPN (match ${data.espn_id}), heures réelles UTC.`;
   return {
     ...sheet,
     kickoff_at: sheet.kickoff_at || data.kickoff,
     moments: [...kept, ...data.moments].sort((left, right) => left.time.localeCompare(right.time)),
-    notes: sheet.notes.includes(note) ? sheet.notes : [sheet.notes, note].filter(Boolean).join('\n'),
   };
 }
 
