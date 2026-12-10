@@ -1,6 +1,7 @@
 import { GraphTime, SubgraphPost, TimeSeries } from '../types';
 import { toCsv } from './download';
 import { activeRuns, bucketStart } from './graphTime';
+import { t } from '../i18n';
 
 export interface SubgraphNode {
   id: string;
@@ -163,7 +164,7 @@ export function subgraphToGexf(nodes: SubgraphNode[], edges: SubgraphEdge[], met
     const parts = dynamicParts(dynamic.edgeSeries.get(edge.id), dynamic.time, 'weight', '        ');
     return [`${open}>`, '        <attvalues>', ...parts.values, '        </attvalues>', ...parts.spells, '      </edge>'].join('\n');
   });
-  const window = meta.time_window ? ` · fenêtre ${meta.time_window.start} → ${meta.time_window.end}` : '';
+  const window = meta.time_window ? t(' · fenêtre {start} → {end}', { start: meta.time_window.start, end: meta.time_window.end }) : '';
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<gexf xmlns="http://gexf.net/1.3" xmlns:viz="http://gexf.net/1.3/viz" version="1.3">',

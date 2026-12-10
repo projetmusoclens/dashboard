@@ -21,16 +21,21 @@ function groupCollections(posts) {
       : {};
     const name = normalizeCollectionName(context.collection_name);
     const key = collectionKey(name);
-    const group = groups.get(key) || { id: key, name, count: 0, event: '', first_at: null };
+    const group = groups.get(key) || { id: key, name, count: 0, event: '', first_at: null, last_at: null, days: new Set() };
     group.count += 1;
     group.event = group.event || eventName(context.event);
     // Début de la collecte : plus fiable que la date des posts (certains flux contiennent des dates aberrantes).
     const time = context.started_at || post.timestamp || post.createdAt || null;
     if (time && (!group.first_at || String(time) < group.first_at)) group.first_at = String(time);
+    const posted = post.timestamp || post.createdAt || null;
+    if (posted) {
+      if (!group.last_at || String(posted) > group.last_at) group.last_at = String(posted);
+      group.days.add(String(posted).slice(0, 10));
+    }
     groups.set(key, group);
   });
 
-  return Array.from(groups.values()).sort((left, right) => right.count - left.count || left.name.localeCompare(right.name));
+  return Array.from(groups.values()).map((group) => ({ ...group, days: group.days.size })).sort((left, right) => right.count - left.count || left.name.localeCompare(right.name));
 }
 
 module.exports = {

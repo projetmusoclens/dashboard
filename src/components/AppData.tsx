@@ -2,6 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import api from '../services/api';
 import { APP_TITLE } from '../config';
 import { AppSettings, EventSheet, VocabularyItem } from '../types';
+import { t } from '../i18n';
+import { broadcast, useBroadcast } from '../utils/sync';
 
 // Données communes aux onglets, chargées une fois après la connexion : réglages du dashboard
 // (titre, listes d'annotation, types d'événement) et fiches des événements de collecte.
@@ -16,6 +18,7 @@ const LOADING_SETTINGS: AppSettings = {
   custom_moment_kinds: [],
   moment_kinds: [],
   minor_moment_kinds: [],
+  collection_labels: {},
   updated_at: null,
   updated_by: null,
 };
@@ -36,10 +39,25 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     api.getSettings().then(setSettings).catch(() => {});
     api.getEventSheets().then((result) => setSheets(result.sheets)).catch(() => setSheets([]));
   }, []);
-  const replaceSheet = useCallback((event: string, sheet: EventSheet | null) => setSheets((current) => (sheet
+  const applySheet = useCallback((event: string, sheet: EventSheet | null) => setSheets((current) => (sheet
     ? [...current.filter((item) => item.event !== event), sheet]
     : current.filter((item) => item.event !== event))), []);
-  const value = useMemo(() => ({ settings, setSettings, sheets, replaceSheet }), [settings, sheets, replaceSheet]);
+  // Fiche enregistrée ici : aussi mise à jour dans les fenêtres reliées (copies des graphiques).
+  const replaceSheet = useCallback((event: string, sheet: EventSheet | null) => {
+    applySheet(event, sheet);
+    broadcast('sheet', { event, sheet });
+  }, [applySheet]);
+  useBroadcast('sheet', (value) => {
+    const { event, sheet } = value as { event: string; sheet: EventSheet | null };
+    if (typeof event === 'string') applySheet(event, sheet);
+  });
+  // Réglages enregistrés ici (noms des collectes, types d'événement…) : repris par les fenêtres reliées.
+  const saveSettings = useCallback((next: AppSettings) => {
+    setSettings(next);
+    broadcast('settings', next);
+  }, []);
+  useBroadcast('settings', (value) => { if (value && typeof value === 'object') setSettings(value as AppSettings); });
+  const value = useMemo(() => ({ settings, setSettings: saveSettings, sheets, replaceSheet }), [settings, saveSettings, sheets, replaceSheet]);
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
 };
 
@@ -49,6 +67,9 @@ export function useAppData(): AppDataValue {
 }
 
 export const useSettings = () => useAppData().settings;
+
+// Noms d'affichage des collectes (Réglages), par clé de collecte.
+export const useCollectionLabels = () => useAppData().settings.collection_labels || {};
 
 // Libellé de chaque événement d'après sa fiche : « titre · tour » (par ex. « France – Angleterre · match pour la 3e place »).
 export function useEventTitles(): Record<string, string> {
@@ -61,7 +82,7 @@ export function useEventTitles(): Record<string, string> {
 
 // Éléments d'une liste d'annotation, et libellé d'une valeur (la valeur elle-même si elle n'est plus dans la liste).
 export const vocabulary = (settings: AppSettings, key: string): VocabularyItem[] => settings.vocabularies[key] || [];
-export const labelOf = (settings: AppSettings, key: string, value: string) => vocabulary(settings, key).find((entry) => entry.value === value)?.label || value;
+export const labelOf = (settings: AppSettings, key: string, value: string) => t(vocabulary(settings, key).find((entry) => entry.value === value)?.label || value);
 
 // Type d'événement d'une fiche (libellés des participants, du résultat, moments proposés).
 export const eventTypeOf = (settings: AppSettings, type: string | undefined) => settings.event_types.find((item) => item.id === type)

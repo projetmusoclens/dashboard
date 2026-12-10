@@ -1,4 +1,5 @@
 import { LANG_LABELS } from '../data/dashboardData';
+import { getLang, t } from '../i18n';
 
 // Codes sans langue identifiable : valeurs absentes et codes spéciaux de X (qme = médias seuls, etc.).
 const SPECIAL_CODES: Record<string, string> = {
@@ -18,11 +19,18 @@ const SPECIAL_CODES: Record<string, string> = {
 // Anciens codes encore renvoyés par certaines API.
 const CODE_ALIASES: Record<string, string> = { in: 'id', iw: 'he', ji: 'yi', jp: 'ja' };
 
-let displayNames: { of: (code: string) => string | undefined } | null = null;
-try {
-  displayNames = new (Intl as any).DisplayNames(['fr'], { type: 'language' });
-} catch {
-  displayNames = null;
+// Noms de langue dans la langue de l'interface (Intl.DisplayNames), créés à la demande.
+const displayNamesByLang = new Map<string, { of: (code: string) => string | undefined } | null>();
+function displayNames() {
+  const lang = getLang();
+  if (!displayNamesByLang.has(lang)) {
+    try {
+      displayNamesByLang.set(lang, new (Intl as any).DisplayNames([lang], { type: 'language' }));
+    } catch {
+      displayNamesByLang.set(lang, null);
+    }
+  }
+  return displayNamesByLang.get(lang) || null;
 }
 
 export function baseLangCode(code: string | null | undefined): string {
@@ -32,10 +40,11 @@ export function baseLangCode(code: string | null | undefined): string {
 }
 
 function knownLanguageName(base: string): string | null {
-  if (LANG_LABELS[base]) return LANG_LABELS[base];
-  if (!displayNames || !/^[a-z]{2,3}$/.test(base)) return null;
+  if (getLang() === 'fr' && LANG_LABELS[base]) return LANG_LABELS[base];
+  const names = displayNames();
+  if (!names || !/^[a-z]{2,3}$/.test(base)) return null;
   try {
-    const name = displayNames.of(base);
+    const name = names.of(base);
     if (!name || name.toLowerCase() === base) return null;
     return name.charAt(0).toUpperCase() + name.slice(1);
   } catch {
@@ -51,9 +60,9 @@ export function isUnclearLang(code: string | null | undefined): boolean {
 export function langLabel(code: string | null | undefined): string {
   const raw = String(code ?? '').trim();
   const base = baseLangCode(raw);
-  if (base in SPECIAL_CODES) return raw && raw !== 'unknown' ? `${SPECIAL_CODES[base]} (${raw})` : SPECIAL_CODES[base];
+  if (base in SPECIAL_CODES) return raw && raw !== 'unknown' ? `${t(SPECIAL_CODES[base])} (${raw})` : t(SPECIAL_CODES[base]);
   const name = knownLanguageName(base);
-  if (!name) return raw ? `Code non identifié (${raw})` : 'Non renseignée';
+  if (!name) return raw ? t('Code non identifié ({code})', { code: raw }) : t('Non renseignée');
   return raw.toLowerCase() !== base ? `${name} (${raw})` : name;
 }
 
@@ -97,7 +106,7 @@ export function groupLanguages(byLang: Record<string, number>, { minShare = 0.01
   });
   if (others.length) {
     others.sort((left, right) => right.value - left.value);
-    slices.push({ key: '__others__', name: 'Autres', value: others.reduce((sum, item) => sum + item.value, 0), details: others });
+    slices.push({ key: '__others__', name: t('Autres'), value: others.reduce((sum, item) => sum + item.value, 0), details: others });
   }
   return slices;
 }

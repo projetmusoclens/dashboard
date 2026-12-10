@@ -3,6 +3,7 @@ import { Pause, Play, SkipBack } from 'lucide-react';
 import { GraphTime, TimeSeries } from '../types';
 import { fmtNum } from '../utils/format';
 import { formatDuration, formatWindow, TimeMode, TimeWindow } from '../utils/graphTime';
+import { t } from '../i18n';
 
 // Frise du graphe dynamique, posée en haut du graphe (elle reste visible en plein écran) :
 // volume de posts par tranche, fenêtre affichée, curseur et lecture.
@@ -47,29 +48,29 @@ const GraphTimeBar: React.FC<GraphTimeBarProps> = ({
   return (
     <div className="graph-timebar" onMouseDown={(event) => event.stopPropagation()}>
       <div className="graph-timebar-controls">
-        <button type="button" className="graph-timebar-btn" onClick={onRestart} title="Revenir au début" aria-label="Revenir au début"><SkipBack size={14} /></button>
-        <button type="button" className="graph-timebar-btn primary" onClick={onTogglePlay} aria-label={playing ? 'Pause' : 'Lecture'} title={playing ? 'Pause' : 'Lecture'}>
+        <button type="button" className="graph-timebar-btn" onClick={onRestart} title={t('Revenir au début')} aria-label={t('Revenir au début')}><SkipBack size={14} /></button>
+        <button type="button" className="graph-timebar-btn primary" onClick={onTogglePlay} aria-label={playing ? t('Pause') : t('Lecture')} title={playing ? t('Pause') : t('Lecture')}>
           {playing ? <Pause size={14} /> : <Play size={14} />}
         </button>
-        <select aria-label="Vitesse de lecture" value={speed} onChange={(event) => onSpeed(Number(event.target.value))}>
+        <select aria-label={t('Vitesse de lecture')} value={speed} onChange={(event) => onSpeed(Number(event.target.value))}>
           {SPEEDS.map((value) => <option key={value} value={value}>×{value}</option>)}
         </select>
-        <select aria-label="Mode" value={mode} onChange={(event) => onMode(event.target.value as TimeMode)}>
-          <option value="cumulative">Cumulé depuis le début</option>
-          <option value="sliding">Fenêtre glissante</option>
+        <select aria-label={t('Mode')} value={mode} onChange={(event) => onMode(event.target.value as TimeMode)}>
+          <option value="cumulative">{t('Cumulé depuis le début')}</option>
+          <option value="sliding">{t('Fenêtre glissante')}</option>
         </select>
         {mode === 'sliding' && (
-          <select aria-label="Largeur de la fenêtre" value={windowSize} onChange={(event) => onWindowSize(Number(event.target.value))}>
-            {windowSizes.map((size) => <option key={size} value={size}>Fenêtre : {formatDuration(size * time.bucket_minutes)}</option>)}
+          <select aria-label={t('Largeur de la fenêtre')} value={windowSize} onChange={(event) => onWindowSize(Number(event.target.value))}>
+            {windowSizes.map((size) => <option key={size} value={size}>{t('Fenêtre :')}{' '}{formatDuration(size * time.bucket_minutes)}</option>)}
           </select>
         )}
         <label className="graph-timebar-check">
-          <input type="checkbox" checked={hideInactive} onChange={(event) => onHideInactive(event.target.checked)} /> Masquer les inactifs
+          <input type="checkbox" checked={hideInactive} onChange={(event) => onHideInactive(event.target.checked)} />{' '}{t('Masquer les inactifs')}
         </label>
         <span className="graph-timebar-label">
           <strong>{formatWindow(time, window)}</strong>
-          {' · '}{fmtNum(stats.posts)} posts · {fmtNum(stats.nodes)} nœuds · {fmtNum(stats.edges)} liens actifs
-          {' · '}tranches de {formatDuration(time.bucket_minutes)}
+          {' · '}{fmtNum(stats.posts)}{' '}{t('posts ·')}{' '}{fmtNum(stats.nodes)}{' '}{t('nœuds ·')}{' '}{fmtNum(stats.edges)}{' '}{t('liens actifs')}
+          {' · '}{t('tranches de')}{' '}{formatDuration(time.bucket_minutes)}
         </span>
       </div>
       <svg
@@ -78,7 +79,7 @@ const GraphTimeBar: React.FC<GraphTimeBarProps> = ({
         viewBox={`0 0 ${width} 100`}
         preserveAspectRatio="none"
         role="slider"
-        aria-label="Position dans le temps"
+        aria-label={t('Position dans le temps')}
         aria-valuemin={0}
         aria-valuemax={time.buckets - 1}
         aria-valuenow={position}

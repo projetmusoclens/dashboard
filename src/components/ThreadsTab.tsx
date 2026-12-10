@@ -9,6 +9,7 @@ import { annotationKey } from '../utils/annotations';
 import AnnotationPanel, { useDirectory, useMyAnnotations } from './AnnotationPanel';
 import { platformLabel } from './OverviewTab';
 import { usePanelFlag, usePersistentFlag } from '../utils/layout';
+import { dateFormat, t, tn } from '../i18n';
 
 interface ThreadsTabProps {
   filters: QueryParams;
@@ -31,13 +32,13 @@ const formatDate = (raw: string | null | undefined, withDay = true) => {
   if (!raw) return '';
   const date = new Date(raw);
   if (Number.isNaN(date.getTime())) return raw;
-  return new Intl.DateTimeFormat('fr-FR', withDay ? { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' }).format(date);
+  return dateFormat(withDay ? { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' }).format(date);
 };
 
 function duration(first: string | null, last: string | null) {
   if (!first || !last) return '';
   const minutes = Math.round((Date.parse(last) - Date.parse(first)) / 60000);
-  if (minutes < 1) return 'moins d’une minute';
+  if (minutes < 1) return t('moins d’une minute');
   if (minutes < 60) return `${minutes} min`;
   if (minutes < 48 * 60) return `${Math.round(minutes / 60)} h`;
   return `${Math.round(minutes / 1440)} jours`;
@@ -103,18 +104,18 @@ const PostBody: React.FC<{ post: Post; large?: boolean; annotate: AnnotateContex
         <span className="threads-author" title={record.author.handle}>{record.author.name}</span>
         <span className="threads-handle">{record.author.handle}</span>
         <span className="threads-date">{formatDate(record.createdAt)}</span>
-        {record.url && <a className="threads-link" href={record.url} target="_blank" rel="noopener noreferrer" title="Voir l’original"><ExternalLink size={12} /></a>}
+        {record.url && <a className="threads-link" href={record.url} target="_blank" rel="noopener noreferrer" title={t('Voir l’original')}><ExternalLink size={12} /></a>}
         <button
           type="button"
           className={`threads-annotate ${annotate.targetId === post.post_id ? 'active' : ''}`}
-          title="Annoter ce post"
+          title={t('Annoter ce post')}
           aria-pressed={annotate.targetId === post.post_id}
           onClick={() => annotate.onSelect(post)}
         >
-          <PencilLine size={11} /> {annotate.counts[postKey(post)] || 'Annoter'}
+          <PencilLine size={11} /> {annotate.counts[postKey(post)] || t('Annoter')}
         </button>
       </div>
-      <div className={`threads-text ${large ? 'large' : ''}`}>{record.text || (record.isRetweet ? 'Republication sans texte' : 'Publication sans texte')}</div>
+      <div className={`threads-text ${large ? 'large' : ''}`}>{record.text || (record.isRetweet ? t('Republication sans texte') : t('Publication sans texte'))}</div>
       {images.length > 0 && (
         <div className="threads-images">
           {images.map((media) => <a key={media.url} href={safeUrl(media.url)} target="_blank" rel="noopener noreferrer"><img src={safeUrl(media.url)} alt={media.alt} loading="lazy" /></a>)}
@@ -134,7 +135,7 @@ const MoreReplies: React.FC<{ postId: string; branches: BranchContext }> = ({ po
   const loading = branches.loading.has(postId);
   return (
     <button type="button" className="threads-more-replies" disabled={loading} onClick={() => branches.onLoad(postId)}>
-      {loading ? 'Chargement…' : `Charger ${fmtNum(missing)} réponse${missing > 1 ? 's' : ''} de plus`}
+      {loading ? t('Chargement…') : tn(missing, 'Charger {n} réponse de plus', 'Charger {n} réponses de plus', { n: fmtNum(missing) })}
     </button>
   );
 };
@@ -147,7 +148,7 @@ const TreeItem: React.FC<{ node: TreeNode; highlight: string | null; ancestors: 
       <PostBody post={node.post} annotate={annotate} />
       {count > 0 && (
         <button type="button" className="threads-toggle" onClick={() => onToggle(node.post.post_id)}>
-          {isCollapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />} {count} réponse{count > 1 ? 's' : ''}
+          {isCollapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />} {count}{' '}{t('réponse')}{count > 1 ? 's' : ''}
         </button>
       )}
       {count > 0 && !isCollapsed && (
@@ -281,7 +282,7 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({ filters, highlightedPost, onCle
         delete pending[postId];
         return { ...current, posts: [...current.posts, ...branch.posts.filter((post) => !known.has(post.post_id))], pending };
       }))
-      .catch((error) => showToast(`Branche non chargée : ${error.message || error}`))
+      .catch((error) => showToast(t('Branche non chargée : {v}', { v: error.message || error })))
       .finally(() => setBranchLoading((current) => { const next = new Set(current); next.delete(postId); return next; }));
   };
   const branches: BranchContext = { pending: detail?.pending || {}, loading: branchLoading, onLoad: loadBranch };
@@ -340,24 +341,24 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({ filters, highlightedPost, onCle
       <div className="threads-toolbar">
         <div className="threads-search">
           <Search size={14} />
-          <input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Rechercher dans les réponses (texte, auteur, mot-clé)…" />
+          <input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder={t('Rechercher dans les réponses (texte, auteur, mot-clé)…')} />
         </div>
-        <select aria-label="Tri des conversations" value={sort} onChange={(event) => setSort(event.target.value as ConversationSort)}>
-          {SORTS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        <select aria-label={t('Tri des conversations')} value={sort} onChange={(event) => setSort(event.target.value as ConversationSort)}>
+          {SORTS.map((option) => <option key={option.value} value={option.value}>{t(option.label)}</option>)}
         </select>
-        <select aria-label="Nombre minimal de réponses" value={minReplies} onChange={(event) => setMinReplies(Number(event.target.value))}>
-          {[1, 2, 3, 5, 10, 20].map((value) => <option key={value} value={value}>{value === 1 ? 'Toutes les tailles' : `≥ ${value} réponses`}</option>)}
+        <select aria-label={t('Nombre minimal de réponses')} value={minReplies} onChange={(event) => setMinReplies(Number(event.target.value))}>
+          {[1, 2, 3, 5, 10, 20].map((value) => <option key={value} value={value}>{value === 1 ? t('Toutes les tailles') : t('≥ {value} réponses', { value })}</option>)}
         </select>
-        <select aria-label="Post d’origine" value={rootFilter} onChange={(event) => setRootFilter(event.target.value as '' | 'collected' | 'missing')}>
-          <option value="">Post d’origine : tous</option>
-          <option value="collected">Post d’origine collecté</option>
-          <option value="missing">Post d’origine non collecté</option>
+        <select aria-label={t('Post d’origine')} value={rootFilter} onChange={(event) => setRootFilter(event.target.value as '' | 'collected' | 'missing')}>
+          <option value="">{t('Post d’origine : tous')}</option>
+          <option value="collected">{t('Post d’origine collecté')}</option>
+          <option value="missing">{t('Post d’origine non collecté')}</option>
         </select>
       </div>
       <div className="threads-stats">
-        {list ? `${fmtNum(list.stats.conversations)} conversation(s) · ${fmtNum(list.stats.replies)} réponse(s) · ${fmtNum(list.stats.collected_roots)} avec le post d’origine collecté` : ''}
-        {listLoading && ' · chargement…'}
-        {listError && <span className="threads-error"> · Erreur : {listError}</span>}
+        {list ? t('{conversations} conversation(s) · {replies} réponse(s) · {collected_roots} avec le post d’origine collecté', { conversations: fmtNum(list.stats.conversations), replies: fmtNum(list.stats.replies), collected_roots: fmtNum(list.stats.collected_roots) }) : ''}
+        {listLoading && t(' · chargement…')}
+        {listError && <span className="threads-error">{' '}{t('· Erreur :')}{' '}{listError}</span>}
       </div>
 
       <div className={`threads-layout ${annotationOpen ? 'panel-open' : 'panel-closed'} ${listOpen ? 'list-open' : 'list-closed'}`}>
@@ -371,22 +372,22 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({ filters, highlightedPost, onCle
                   <span className={`threads-pill ${item.platform}`}>{platformLabel(item.platform)}</span>
                 </div>
                 <div className="threads-item-text">
-                  {isMissing(item.root) ? <em>Post d’origine non collecté</em> : (item.root.text || 'Publication sans texte')}
+                  {isMissing(item.root) ? <em>{t('Post d’origine non collecté')}</em> : (item.root.text || t('Publication sans texte'))}
                 </div>
                 <div className="threads-item-badges">
-                  <span title="Réponses"><MessageCircle size={11} /> {fmtNum(item.reply_count)}</span>
-                  <span title="Participants"><Users size={11} /> {fmtNum(item.participants)}</span>
-                  <span title="Profondeur maximale">prof. {item.depth}</span>
-                  {item.likes > 0 && <span title="Likes cumulés"><Heart size={11} /> {fmtNum(item.likes)}</span>}
-                  <span title="Durée">{duration(item.first_at, item.last_at)}</span>
+                  <span title={t('Réponses')}><MessageCircle size={11} /> {fmtNum(item.reply_count)}</span>
+                  <span title={t('Participants')}><Users size={11} /> {fmtNum(item.participants)}</span>
+                  <span title={t('Profondeur maximale')}>{t('prof.')}{' '}{item.depth}</span>
+                  {item.likes > 0 && <span title={t('Likes cumulés')}><Heart size={11} /> {fmtNum(item.likes)}</span>}
+                  <span title={t('Durée')}>{duration(item.first_at, item.last_at)}</span>
                 </div>
               </button>
             );
           })}
-          {list && !list.items.length && !listLoading && <div className="threads-empty">Aucune conversation ne correspond à ces critères. Essayez « Toutes les tailles ».</div>}
+          {list && !list.items.length && !listLoading && <div className="threads-empty">{t('Aucune conversation ne correspond à ces critères. Essayez « Toutes les tailles ».')}</div>}
           {list && list.items.length < list.total && (
             <button type="button" className="threads-more" disabled={listLoading} onClick={loadMore}>
-              {listLoading ? 'Chargement…' : `Charger plus (${fmtNum(list.total - list.items.length)} restantes)`}
+              {listLoading ? t('Chargement…') : t('Charger plus ({v} restantes)', { v: fmtNum(list.total - list.items.length) })}
             </button>
           )}
         </aside>
@@ -394,56 +395,56 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({ filters, highlightedPost, onCle
         <section className="threads-viewer" ref={viewerRef}>
           {highlightedPost && (
             <div className="threads-banner">
-              Conversation du post de @{highlightedPost.author_handle} sélectionné dans l’Explorer
-              <button type="button" onClick={() => onClearHighlight?.()} aria-label="Revenir à la liste"><X size={14} /></button>
+              {t('Conversation du post de @')}{highlightedPost.author_handle}{' '}{t('sélectionné dans l’Explorer')}
+              <button type="button" onClick={() => onClearHighlight?.()} aria-label={t('Revenir à la liste')}><X size={14} /></button>
             </div>
           )}
-          {detailLoading && <div className="threads-empty">Chargement de la conversation…</div>}
+          {detailLoading && <div className="threads-empty">{t('Chargement de la conversation…')}</div>}
           {detailError && !detailLoading && (
             <div className="threads-empty">
-              {highlightedPost ? `Aucune conversation trouvée pour ce post (${detailError}).` : detailError}
+              {highlightedPost ? t('Aucune conversation trouvée pour ce post ({detailError}).', { detailError }) : detailError}
             </div>
           )}
           {detail && tree && !detailLoading && summary && (
             <>
               <div className="threads-viewer-head">
                 <div className="threads-summary">
-                  <span><strong>{fmtNum(summary.replies)}</strong> réponse(s)</span>
-                  <span><strong>{fmtNum(summary.participants)}</strong> participant(s)</span>
-                  <span>profondeur <strong>{summary.depth}</strong></span>
-                  {summary.span && <span>sur {summary.span}</span>}
+                  <span><strong>{fmtNum(summary.replies)}</strong>{' '}{t('réponse(s)')}</span>
+                  <span><strong>{fmtNum(summary.participants)}</strong>{' '}{t('participant(s)')}</span>
+                  <span>{t('profondeur')}{' '}<strong>{summary.depth}</strong></span>
+                  {summary.span && <span>{t('sur')}{' '}{summary.span}</span>}
                   {Object.keys(detail.pending || {}).length > 0 && (
-                    <span className="threads-partial" title="Les réponses non affichées se chargent branche par branche ; les exports contiennent toute la conversation.">
-                      {fmtNum(detail.posts.length)} sur {fmtNum(detail.total_posts ?? summary.replies)} affichées
+                    <span className="threads-partial" title={t('Les réponses non affichées se chargent branche par branche ; les exports contiennent toute la conversation.')}>
+                      {fmtNum(detail.posts.length)}{' '}{t('sur')}{' '}{fmtNum(detail.total_posts ?? summary.replies)}{' '}{t('affichées')}
                     </span>
                   )}
                 </div>
                 <div className="threads-actions">
-                  <button type="button" aria-expanded={listOpen} onClick={toggleList} title={listOpen ? 'Replier la liste pour agrandir la conversation' : 'Afficher la liste des conversations'}>
-                    {listOpen ? <PanelLeftClose size={12} /> : <PanelLeftOpen size={12} />} Liste
+                  <button type="button" aria-expanded={listOpen} onClick={toggleList} title={listOpen ? t('Replier la liste pour agrandir la conversation') : t('Afficher la liste des conversations')}>
+                    {listOpen ? <PanelLeftClose size={12} /> : <PanelLeftOpen size={12} />}{' '}{t('Liste')}
                   </button>
-                  <button type="button" className={annotationOpen ? 'active' : ''} aria-expanded={annotationOpen} onClick={toggleAnnotation}><PencilLine size={12} /> {annotationOpen ? 'Masquer l’annotation' : 'Annotation'}</button>
-                  <select aria-label="Ordre des réponses" value={order} onChange={(event) => setOrder(event.target.value as 'chrono' | 'likes')}>
-                    <option value="chrono">Ordre chronologique</option>
-                    <option value="likes">Les plus aimées d’abord</option>
+                  <button type="button" className={annotationOpen ? 'active' : ''} aria-expanded={annotationOpen} onClick={toggleAnnotation}><PencilLine size={12} /> {annotationOpen ? t('Masquer l’annotation') : t('Annotation')}</button>
+                  <select aria-label={t('Ordre des réponses')} value={order} onChange={(event) => setOrder(event.target.value as 'chrono' | 'likes')}>
+                    <option value="chrono">{t('Ordre chronologique')}</option>
+                    <option value="likes">{t('Les plus aimées d’abord')}</option>
                   </select>
-                  <button type="button" onClick={() => setCollapsed(new Set())}>Tout déplier</button>
-                  <button type="button" onClick={() => setCollapsed(new Set(parentsWithReplies))}>Replier</button>
-                  <button type="button" disabled={Boolean(exporting)} onClick={() => exportFull('csv')} title="Toute la conversation, y compris les réponses non affichées"><Download size={12} /> {exporting === 'csv' ? 'Export…' : 'CSV'}</button>
-                  <button type="button" disabled={Boolean(exporting)} onClick={() => exportFull('json')} title="Toute la conversation, y compris les réponses non affichées"><Download size={12} /> {exporting === 'json' ? 'Export…' : 'JSON'}</button>
-                  <label className="threads-export-raw" title="Ajoute les données brutes de chaque post au JSON (fichier beaucoup plus lourd)">
-                    <input type="checkbox" checked={exportRaw} onChange={(event) => setExportRaw(event.target.checked)} /> raw_json
+                  <button type="button" onClick={() => setCollapsed(new Set())}>{t('Tout déplier')}</button>
+                  <button type="button" onClick={() => setCollapsed(new Set(parentsWithReplies))}>{t('Replier')}</button>
+                  <button type="button" disabled={Boolean(exporting)} onClick={() => exportFull('csv')} title={t('Toute la conversation, y compris les réponses non affichées')}><Download size={12} /> {exporting === 'csv' ? t('Export…') : 'CSV'}</button>
+                  <button type="button" disabled={Boolean(exporting)} onClick={() => exportFull('json')} title={t('Toute la conversation, y compris les réponses non affichées')}><Download size={12} /> {exporting === 'json' ? t('Export…') : 'JSON'}</button>
+                  <label className="threads-export-raw" title={t('Ajoute les données brutes de chaque post au JSON (fichier beaucoup plus lourd)')}>
+                    <input type="checkbox" checked={exportRaw} onChange={(event) => setExportRaw(event.target.checked)} />{' '}{t('raw_json')}
                   </label>
                 </div>
               </div>
-              {exportError && <div className="threads-error" style={{ fontSize: 12, marginBottom: 8 }}>Export impossible : {exportError}</div>}
+              {exportError && <div className="threads-error" style={{ fontSize: 12, marginBottom: 8 }}>{t('Export impossible :')}{' '}{exportError}</div>}
 
               <div className={`threads-root ${detail.highlight === detail.root_id ? 'highlight' : ''}`}>
                 {isMissing(detail.root) ? (
                   <div className="threads-missing">
-                    <div className="threads-missing-title">Post d’origine non collecté{detail.root.author_handle ? ` · @${detail.root.author_handle}` : ''}</div>
-                    <div className="threads-missing-text">Ce post ne fait pas partie de la collecte ; seules les réponses ci-dessous ont été collectées.</div>
-                    {detail.root.url && <a href={detail.root.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} /> Voir le post d’origine sur {platformLabel(detail.root.platform)}</a>}
+                    <div className="threads-missing-title">{t('Post d’origine non collecté')}{detail.root.author_handle ? ` · @${detail.root.author_handle}` : ''}</div>
+                    <div className="threads-missing-text">{t('Ce post ne fait pas partie de la collecte ; seules les réponses ci-dessous ont été collectées.')}</div>
+                    {detail.root.url && <a href={detail.root.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} />{' '}{t('Voir le post d’origine sur')}{' '}{platformLabel(detail.root.platform)}</a>}
                   </div>
                 ) : <PostBody post={detail.root} large annotate={annotate} />}
               </div>
@@ -452,22 +453,22 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({ filters, highlightedPost, onCle
                 <ul className="threads-children top">
                   {tree.roots.map((node) => <TreeItem key={node.post.post_id} node={node} highlight={detail.highlight} ancestors={tree.ancestors} collapsed={collapsed} onToggle={toggle} annotate={annotate} branches={branches} />)}
                 </ul>
-              ) : !branches.pending[detail.root_id] && <div className="threads-empty">Aucune réponse collectée pour ce post.</div>}
+              ) : !branches.pending[detail.root_id] && <div className="threads-empty">{t('Aucune réponse collectée pour ce post.')}</div>}
               <MoreReplies postId={detail.root_id} branches={branches} />
             </>
           )}
-          {!detail && !detailLoading && !detailError && <div className="threads-empty">Sélectionnez une conversation dans la liste.</div>}
+          {!detail && !detailLoading && !detailError && <div className="threads-empty">{t('Sélectionnez une conversation dans la liste.')}</div>}
         </section>
 
         <aside className={`explorer-pane explorer-annotation threads-annotation ${annotationOpen ? 'open' : ''}`}>
           {annotationTarget ? (
             <div className="threads-annotation-target">
-              <span className="threads-annotation-target-label">Post annoté</span>
+              <span className="threads-annotation-target-label">{t('Post annoté')}</span>
               <strong>{toRecord(annotationTarget).author.name}</strong> · {formatDate(annotationTarget.timestamp)}
-              <div className="threads-annotation-target-text">{annotationTarget.text || 'Publication sans texte'}</div>
+              <div className="threads-annotation-target-text">{annotationTarget.text || t('Publication sans texte')}</div>
             </div>
           ) : (
-            <div className="threads-annotation-target">Cliquez sur « Annoter » à côté d’un post de la conversation pour l’annoter.</div>
+            <div className="threads-annotation-target">{t('Cliquez sur « Annoter » à côté d’un post de la conversation pour l’annoter.')}</div>
           )}
           <AnnotationPanel
             target={annotationTarget ? { platform: platformOf(annotationTarget), id: annotationTarget.post_id } : null}
@@ -476,7 +477,7 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({ filters, highlightedPost, onCle
             onMineChange={updateMine}
             directory={directory}
             notify={showToast}
-            headerAction={<button type="button" className="explorer-icon-btn explorer-annotation-close" aria-label="Fermer l’annotation" onClick={() => setAnnotationOpen(false)}><X size={16} /></button>}
+            headerAction={<button type="button" className="explorer-icon-btn explorer-annotation-close" aria-label={t('Fermer l’annotation')} onClick={() => setAnnotationOpen(false)}><X size={16} /></button>}
           />
         </aside>
       </div>

@@ -673,11 +673,6 @@ body {
 .explorer-share-username { color: var(--text-muted); font-size: 12px; }
 
 /* GRAPHES — plein écran du graphe seul (API du navigateur, ou plein fenêtre en repli) */
-.graph-canvas-wrap:fullscreen,
-.graph-canvas-wrap--fullscreen { min-height: 0 !important; border: 0 !important; border-radius: 0 !important; background: var(--card-bg); }
-.graph-canvas-wrap--fullscreen { position: fixed !important; inset: 0; z-index: 900; }
-.graph-canvas-wrap:fullscreen .graph-canvas,
-.graph-canvas-wrap--fullscreen .graph-canvas { min-height: 0 !important; height: 100vh !important; }
 .graph-fullscreen-button { position: absolute; top: 12px; right: 12px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--card-bg); color: var(--text-primary); font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow); }
 .graph-fullscreen-button:hover { border-color: var(--accent); }
 .graph-fullscreen-status { position: absolute; top: 14px; left: 14px; z-index: 5; font-size: 12px; font-weight: 600; color: #2a78d6; background: var(--card-bg); padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); }
@@ -869,3 +864,72 @@ ul.explorer-annotation-card-details { list-style: none; padding: 0; display: gri
 .settings-moment-kind input { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--card-bg); color: var(--text-primary); }
 .settings-moment-kind code { font-size: 11px; color: var(--text-muted); }
 .settings-type .settings-list { width: 100%; }
+
+/* Cadre des graphiques : boutons plein écran / fenêtre séparée, en haut à droite. */
+.chart-frame { position: relative; }
+.chart-frame-tools { position: absolute; top: 8px; right: 8px; z-index: 4; display: flex; gap: 4px; }
+.chart-frame-tools + * { padding-right: 64px; }
+.chart-frame-tools button { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 7px; background: var(--card-bg); color: var(--text-muted); cursor: pointer; opacity: 0.75; }
+.chart-frame:hover .chart-frame-tools button, .chart-frame-tools button:focus-visible { opacity: 1; }
+.chart-frame-tools button:hover { color: var(--accent); border-color: var(--accent); }
+.chart-frame-expanded { background: var(--card-bg) !important; color: var(--text-primary); padding: 1.5rem !important; overflow: auto; }
+.chart-frame-pseudo { position: fixed !important; inset: 0; z-index: 1000; margin: 0 !important; border-radius: 0 !important; }
+.chart-box.expanded { height: max(320px, calc(100vh - 230px)); }
+/* Plein écran : filtres de l'en-tête repris en haut du cadre. */
+.chart-frame-filters { margin: 0 0 12px; padding: 0 70px 12px 0; border-bottom: 1px solid var(--border); }
+.chart-frame-filters .filters-panel, .chart-frame-filters > * { margin: 0; }
+
+/* Fenêtre séparée (vue seule) : titre, filtres, puis le graphique sur toute la largeur. */
+.solo-app { display: block; min-height: 100vh; background: var(--bg); }
+.solo-app .main { display: block; min-height: 100vh; }
+.solo-header { position: sticky; top: 0; z-index: 20; display: grid; gap: 8px; padding: 12px 18px; background: var(--card-bg); border-bottom: 1px solid var(--border); }
+.solo-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.solo-title .page-title { font-size: 16px; margin: 0; }
+.solo-badge { font-size: 11px; color: var(--text-muted); background: var(--accent-dim); border-radius: 999px; padding: 3px 9px; }
+.solo-title .language-switch { margin: 0 0 0 auto; }
+.solo-chart { padding: 14px 18px; }
+.solo-chart > .chart-frame-solo { background: var(--card-bg) !important; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem !important; margin: 0 !important; color: var(--text-primary); }
+.solo-hidden { display: none; }
+
+/* Graphes en plein écran : tout l'onglet (filtres, réglages, graphe, panneau latéral). */
+.graphs-root { display: grid; gap: 14px; }
+.graphs-root--fullscreen { background: var(--bg); color: var(--text-primary); padding: 14px; overflow: auto; height: 100vh; box-sizing: border-box; align-content: start; }
+.graphs-root--pseudo { position: fixed; inset: 0; z-index: 900; }
+.graphs-root--fullscreen .graph-canvas-wrap, .graphs-root--fullscreen .graph-canvas { min-height: max(480px, calc(100vh - 250px)) !important; }
+.graphs-root--fullscreen .graphs-side-panel { max-height: max(480px, calc(100vh - 250px)); }
+.solo-chart .graph-canvas-wrap, .solo-chart .graph-canvas { min-height: max(520px, calc(100vh - 330px)) !important; }
+
+/* Bouton de langue de l'interface (FR / EN). */
+.language-switch { display: inline-flex; align-self: flex-start; width: auto; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; overflow: hidden; margin-top: 6px; }
+.language-switch button { flex: 0 0 auto; width: auto; padding: 4px 10px; border: 0; background: transparent; color: #cbd5e1; font-size: 11px; font-weight: 700; cursor: pointer; }
+.language-switch button.active { background: var(--accent); color: #fff; }
+.app.sidebar-collapsed .sidebar-language { flex-direction: column; align-self: center; }
+.language-switch.on-light { border-color: var(--border); }
+.language-switch.on-light button { color: var(--text-secondary); }
+.language-switch.on-light button.active { color: #fff; }
+
+/* Réglages : noms des collectes. */
+.settings-collections { margin-top: 0.75rem; }
+.settings-collection { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 280px); gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); }
+.settings-collection-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.settings-collection-info code { font-size: 12px; overflow-wrap: anywhere; }
+.settings-collection-info span { font-size: 11px; color: var(--text-muted); }
+.settings-collection input { width: 100%; }
+@media (max-width: 640px) { .settings-collection { grid-template-columns: 1fr; } }
+
+/* Graphes en plein écran : sortie et copie toujours visibles (barre collée en haut). */
+.graphs-fullscreen-tools { position: sticky; top: -14px; z-index: 30; display: flex; justify-content: flex-end; gap: 8px; margin: -14px -14px 0; padding: 10px 14px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.graphs-fullscreen-tools button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--card-bg); color: var(--text-primary); font-size: 12px; font-weight: 700; cursor: pointer; }
+.graphs-fullscreen-tools button:hover { border-color: var(--accent); color: var(--accent); }
+.graph-copy-button { right: 58px !important; }
+
+/* Zoom des courbes de temps. */
+.zoom-controls { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin: 2px 0 6px; flex-wrap: wrap; }
+.zoom-hint { font-size: 11px; color: var(--text-muted); margin-right: 6px; }
+.zoom-controls button { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 7px; background: var(--card-bg); color: var(--text-secondary); cursor: pointer; }
+.zoom-controls button:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+.zoom-controls button:disabled { opacity: 0.4; cursor: default; }
+.zoomable .recharts-wrapper, .event-chart-editable { user-select: none; }
+.zoomable .recharts-wrapper { cursor: crosshair; }
+/* Pas de cadre noir autour d'une courbe cliquée à la souris (il reste pour la navigation au clavier). */
+.recharts-wrapper:focus:not(:focus-visible), .recharts-surface:focus:not(:focus-visible) { outline: none; }

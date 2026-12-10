@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import React from 'react';
 
 interface ErrorBoundaryProps {
@@ -26,10 +27,10 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, { error: Error |
     if (!this.state.error) return this.props.children;
     return (
       <div role="alert" style={{ padding: '1.5rem', border: '1px solid #e34948', borderRadius: 12, background: 'var(--card-bg)', color: 'var(--text-primary)' }}>
-        <strong>Cet onglet a rencontré une erreur.</strong>
+        <strong>{t('Cet onglet a rencontré une erreur.')}</strong>
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: '8px 0 12px' }}>{this.state.error.message}</p>
         <button type="button" onClick={() => this.setState({ error: null })} style={{ padding: '7px 12px', border: 0, borderRadius: 8, background: 'var(--accent)', color: '#fff', fontWeight: 600, cursor: 'pointer' }}>
-          Réessayer
+          {t('Réessayer')}
         </button>
       </div>
     );

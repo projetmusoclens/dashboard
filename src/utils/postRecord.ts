@@ -1,4 +1,5 @@
 import { Post } from '../types';
+import { t } from '../i18n';
 
 // Vue « lecteur » d'un post, reprise de l'ancien lecteur-annotateur HTML (normalizeTwitter / normalizeBluesky)
 // mais construite depuis le Post du dashboard et son raw_json.
@@ -66,9 +67,9 @@ function rawTweet(raw: any): any | null {
 function fallbackMedia(post: Post): MediaItem[] {
   const images = uniq([post.image_url || '', ...(post.image_urls || []), ...(post.media_urls || []), post.media_url || ''])
     .filter((url) => !/\.(?:mp4|webm|mov)(?:[?#]|$)/i.test(url))
-    .map((url) => ({ type: 'image' as const, url, alt: 'Média associé' }));
+    .map((url) => ({ type: 'image' as const, url, alt: t('Média associé') }));
   const videos = uniq([...(post.video_urls || []), ...[...(post.media_urls || [])].filter((url) => /\.(?:mp4|webm|mov)(?:[?#]|$)/i.test(url))])
-    .map((url) => ({ type: 'video' as const, url, alt: 'Vidéo associée' }));
+    .map((url) => ({ type: 'video' as const, url, alt: t('Vidéo associée') }));
   return [...images, ...videos];
 }
 
@@ -81,9 +82,9 @@ function twitterRecord(post: Post): PostRecord {
       const variants = ((media.video_info || {}).variants || [])
         .filter((variant: any) => variant.content_type === 'video/mp4' && variant.url)
         .sort((left: any, right: any) => (right.bitrate || 0) - (left.bitrate || 0));
-      return { type: 'video', url: variants[0]?.url || '', poster: media.media_url_https || '', alt: 'Vidéo associée au tweet' };
+      return { type: 'video', url: variants[0]?.url || '', poster: media.media_url_https || '', alt: t('Vidéo associée au tweet') };
     }
-    return { type: 'image', url: media.media_url_https || '', alt: 'Image associée au tweet' };
+    return { type: 'image', url: media.media_url_https || '', alt: t('Image associée au tweet') };
   });
   const quoted = tweet?.quoted_tweet;
   const handle = author.userName || post.author_handle;
@@ -156,7 +157,7 @@ function bskyMedia(embed: any, did: string | null): MediaItem[] {
     return (embed.images || []).map((image: any) => ({ type: 'image' as const, url: blobImageUrl(did, image.image), alt: image.alt || '' }));
   }
   if (type === 'app.bsky.embed.video') {
-    return [{ type: 'video', url: '', alt: 'Vidéo Bluesky présente dans le post, sans URL de lecture directe dans les données.' }];
+    return [{ type: 'video', url: '', alt: t('Vidéo Bluesky présente dans le post, sans URL de lecture directe dans les données.') }];
   }
   if (type === 'app.bsky.embed.recordWithMedia') return bskyMedia(embed.media, did);
   return [];
@@ -173,7 +174,7 @@ function bskyExternal(embed: any): PostRecord['external'] {
 
 function bskyQuote(embed: any): PostRecord['quote'] {
   if (!embed || typeof embed !== 'object') return null;
-  if (embed.$type === 'app.bsky.embed.record') return { text: 'Publication citée', author: '', uri: embed.record?.uri || '' };
+  if (embed.$type === 'app.bsky.embed.record') return { text: t('Publication citée'), author: '', uri: embed.record?.uri || '' };
   if (embed.$type === 'app.bsky.embed.recordWithMedia') return bskyQuote(embed.record);
   return null;
 }

@@ -14,7 +14,8 @@ function createSettingsRoutes({ getDb, safeHandler }) {
   function register(app) {
     app.get('/api/settings', safeHandler(async (req, res) => res.json(await current())));
 
-    // Enregistre les sections envoyées (app, vocabularies, event_types, custom_dimensions, custom_moment_kinds) ;
+    // Enregistre les sections envoyées (app, vocabularies, event_types, custom_dimensions, custom_moment_kinds,
+    // collection_labels) ;
     // les autres sont conservées.
     // Une liste envoyée vide revient à la liste par défaut.
     app.put('/api/settings', requireAdmin, safeHandler(async (req, res) => {

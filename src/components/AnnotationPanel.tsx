@@ -8,6 +8,7 @@ import {
 import { useAuth } from './AuthGate';
 import { useAppData } from './AppData';
 import { annotationDetails, AnnotationTabs } from './AnnotationFields';
+import { dateFormat, t } from '../i18n';
 
 // Panneau d'annotation d'un post, partagé par l'Explorer et Threads :
 // formulaire (nouvelle annotation ou modification), mes annotations du post et celles qui me sont partagées.
@@ -15,7 +16,7 @@ import { annotationDetails, AnnotationTabs } from './AnnotationFields';
 export const formatDate = (raw: string | null) => {
   if (!raw) return '—';
   const date = new Date(raw);
-  return Number.isNaN(date.getTime()) ? raw : new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  return Number.isNaN(date.getTime()) ? raw : dateFormat({ dateStyle: 'medium', timeStyle: 'short' }).format(date);
 };
 
 // Annotation enregistrée → formulaire ; les dimensions absentes (annotations plus anciennes) prennent leur valeur par défaut.
@@ -40,17 +41,17 @@ export const AnnotationSummary: React.FC<{ item: StoredAnnotation; title: React.
     <div className={`explorer-annotation-card ${highlighted ? 'editing' : ''}`}>
       <div className="explorer-annotation-card-head">
         <span className="explorer-annotation-card-title">{title}</span>
-        <span className="explorer-annotation-card-date" title={item.updated_at && item.updated_at !== item.created_at ? `Modifiée le ${formatDate(item.updated_at)}` : undefined}>
-          {formatDate(item.created_at || item.updated_at || null)}{item.updated_at && item.created_at && item.updated_at !== item.created_at ? ' · modifiée' : ''}
+        <span className="explorer-annotation-card-date" title={item.updated_at && item.updated_at !== item.created_at ? t('Modifiée le {date}', { date: formatDate(item.updated_at) }) : undefined}>
+          {formatDate(item.created_at || item.updated_at || null)}{item.updated_at && item.created_at && item.updated_at !== item.created_at ? t(' · modifiée') : ''}
         </span>
       </div>
       <div className="explorer-item-footer">
-        <span className={`explorer-pill ${item.status === 'analyse' ? 'saved' : item.status === 'a_discuter' ? 'discuss' : ''}`}>{STATUS_LABELS[item.status] || item.status}</span>
-        {item.relevance && <span className={`explorer-pill ${item.relevance === 'non' ? 'no' : item.relevance === 'incertain' ? 'discuss' : 'saved'}`}>{RELEVANCE_LABELS[item.relevance]}</span>}
+        <span className={`explorer-pill ${item.status === 'analyse' ? 'saved' : item.status === 'a_discuter' ? 'discuss' : ''}`}>{t(STATUS_LABELS[item.status] || item.status)}</span>
+        {item.relevance && <span className={`explorer-pill ${item.relevance === 'non' ? 'no' : item.relevance === 'incertain' ? 'discuss' : 'saved'}`}>{t(RELEVANCE_LABELS[item.relevance] || item.relevance)}</span>}
       </div>
       {details.length > 0 && <ul className="explorer-annotation-card-details">{details.map((line) => <li key={line}>{line}</li>)}</ul>}
       {item.note && <div className="explorer-annotation-card-note">{item.note}</div>}
-      {item.note_hidden && <div className="explorer-annotation-card-hidden">Commentaire libre non partagé</div>}
+      {item.note_hidden && <div className="explorer-annotation-card-hidden">{t('Commentaire libre non partagé')}</div>}
       {action}
     </div>
   );
@@ -167,21 +168,21 @@ const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineC
     if (!target || saving) return;
     const { platform, id } = target;
     const key = annotationKey(platform, id);
-    if (!editingId && isEmptyDraft(form)) { notify('Remplissez au moins un champ avant d’ajouter l’annotation'); return; }
+    if (!editingId && isEmptyDraft(form)) { notify(t('Remplissez au moins un champ avant d’ajouter l’annotation')); return; }
     setSaving(true);
     try {
       if (editingId) {
         const { annotation } = await api.updateAnnotation(editingId, fieldsOf(form));
         onMineChange(key, (list) => list.map((item) => (item.id === annotation.id ? annotation : item)));
-        notify('Annotation modifiée');
+        notify(t('Annotation modifiée'));
       } else {
         const { annotation } = await api.createAnnotation(platform, id, fieldsOf(form));
         onMineChange(key, (list) => [annotation, ...list]);
-        notify('Annotation ajoutée');
+        notify(t('Annotation ajoutée'));
       }
       resetForm();
     } catch (error: any) {
-      notify(`Annotation non enregistrée : ${error.message || error}`);
+      notify(t('Annotation non enregistrée : {v}', { v: error.message || error }));
     } finally {
       setSaving(false);
     }
@@ -194,13 +195,13 @@ const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineC
   };
 
   const removeAnnotation = (item: StoredAnnotation) => {
-    if (!window.confirm('Supprimer cette annotation ?')) return;
+    if (!window.confirm(t('Supprimer cette annotation ?'))) return;
     const key = annotationKey(item.platform, item.post_id);
     api.deleteAnnotation(item.id)
       .then(() => {
         onMineChange(key, (list) => list.filter((entry) => entry.id !== item.id));
         if (editingId === item.id) resetForm();
-        notify('Annotation supprimée');
+        notify(t('Annotation supprimée'));
       })
       .catch((error) => notify(`Suppression impossible : ${error.message || error}`));
   };
@@ -217,7 +218,7 @@ const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineC
       const { annotation } = await api.shareAnnotation(item.id, Array.from(postShareDraft), postShareNotesDraft);
       onMineChange(annotationKey(item.platform, item.post_id), (list) => list.map((entry) => (entry.id === annotation.id ? annotation : entry)));
       setPostShareOpen(null);
-      notify(postShareDraft.size ? `Annotation partagée avec ${postShareDraft.size} personne(s)${postShareNotesDraft ? '' : ', sans le commentaire libre'}` : 'Partage de cette annotation retiré');
+      notify(postShareDraft.size ? t('Annotation partagée avec {size} personne(s){v}', { size: postShareDraft.size, v: postShareNotesDraft ? '' : t(', sans le commentaire libre') }) : t('Partage de cette annotation retiré'));
     } catch (error: any) {
       notify(error.message || String(error));
     } finally {
@@ -229,8 +230,8 @@ const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineC
     <>
       <div className="explorer-annotation-head">
         <div>
-          <h2>{editingId ? 'Modifier mon annotation' : 'Nouvelle annotation'}</h2>
-          <div className="explorer-annotation-sub">Enregistrée sur le serveur sous votre compte ({user.username}). Un post peut recevoir plusieurs annotations.</div>
+          <h2>{editingId ? t('Modifier mon annotation') : t('Nouvelle annotation')}</h2>
+          <div className="explorer-annotation-sub">{t('Enregistrée sur le serveur sous votre compte (')}{user.username}{t('). Un post peut recevoir plusieurs annotations.')}</div>
         </div>
         {headerAction && <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{headerAction}</div>}
       </div>
@@ -240,9 +241,9 @@ const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineC
           <AnnotationTabs settings={settings} form={form} onChange={updateForm} activeTab={activeTab} onTab={chooseTab} moments={moments} />
           <div className="explorer-save-row">
             <button type="submit" className="explorer-btn primary" disabled={saving}>
-              {saving ? 'Enregistrement…' : editingId ? 'Enregistrer les modifications' : 'Ajouter l’annotation'}
+              {saving ? t('Enregistrement…') : editingId ? t('Enregistrer les modifications') : t('Ajouter l’annotation')}
             </button>
-            <button type="button" className="explorer-btn" onClick={resetForm}>{editingId ? 'Annuler' : 'Vider le formulaire'}</button>
+            <button type="button" className="explorer-btn" onClick={resetForm}>{editingId ? t('Annuler') : t('Vider le formulaire')}</button>
           </div>
         </fieldset>
       </form>
@@ -251,11 +252,11 @@ const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineC
           <section className="explorer-section">
             <button type="button" className="explorer-section-toggle" aria-expanded={mineOpen} onClick={() => setMineOpen((open) => !open)}>
               {mineOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-              <PencilLine size={13} /> Mes annotations sur ce {noun} ({mine.length})
+              <PencilLine size={13} />{' '}{t('Mes annotations sur ce')}{' '}{noun} ({mine.length})
             </button>
             {mineOpen && (
               <div className="explorer-section-body">
-                {!mine.length && <div className="explorer-section-empty">Aucune annotation pour l’instant. Remplissez le formulaire puis « Ajouter l’annotation ».</div>}
+                {!mine.length && <div className="explorer-section-empty">{t('Aucune annotation pour l’instant. Remplissez le formulaire puis « Ajouter l’annotation ».')}</div>}
                 {mine.map((item) => {
                   const recipients = item.shared_with || [];
                   return (
@@ -263,18 +264,18 @@ const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineC
                       key={item.id}
                       item={item}
                       highlighted={item.id === editingId}
-                      title={item.id === editingId ? 'En cours de modification' : 'Mon annotation'}
+                      title={item.id === editingId ? t('En cours de modification') : t('Mon annotation')}
                       action={(
                         <>
                           <div className="explorer-annotation-card-share">
-                            <Share2 size={12} /> {recipients.length ? `Partagée avec ${recipients.map(nameOf).join(', ')}${item.share_notes === false ? ' (sans le commentaire libre)' : ''}` : 'Non partagée individuellement'}
+                            <Share2 size={12} /> {recipients.length ? t('Partagée avec {v}{v2}', { v: recipients.map(nameOf).join(', '), v2: item.share_notes === false ? t(' (sans le commentaire libre)') : '' }) : t('Non partagée individuellement')}
                           </div>
                           <div className="explorer-annotation-card-actions">
-                            <button type="button" className="explorer-btn" onClick={() => startEdit(item)}>Modifier</button>
+                            <button type="button" className="explorer-btn" onClick={() => startEdit(item)}>{t('Modifier')}</button>
                             <button type="button" className="explorer-btn" onClick={() => (postShareOpen === item.id ? setPostShareOpen(null) : openPostShare(item))}>
-                              {postShareOpen === item.id ? 'Annuler le partage' : 'Partager'}
+                              {postShareOpen === item.id ? t('Annuler le partage') : t('Partager')}
                             </button>
-                            <button type="button" className="explorer-btn danger" onClick={() => removeAnnotation(item)}>Supprimer</button>
+                            <button type="button" className="explorer-btn danger" onClick={() => removeAnnotation(item)}>{t('Supprimer')}</button>
                           </div>
                           {postShareOpen === item.id && (
                             <div className="explorer-post-share-body">
@@ -296,9 +297,9 @@ const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineC
                               </div>
                               <label className="explorer-share-notes">
                                 <input type="checkbox" checked={postShareNotesDraft} onChange={(event) => setPostShareNotesDraft(event.target.checked)} />
-                                Inclure mon commentaire libre
+                                {t('Inclure mon commentaire libre')}
                               </label>
-                              <button type="button" className="explorer-btn primary" disabled={postShareSaving} onClick={() => savePostShare(item)}>{postShareSaving ? 'Enregistrement…' : 'Enregistrer le partage'}</button>
+                              <button type="button" className="explorer-btn primary" disabled={postShareSaving} onClick={() => savePostShare(item)}>{postShareSaving ? t('Enregistrement…') : t('Enregistrer le partage')}</button>
                             </div>
                           )}
                         </>
@@ -315,14 +316,14 @@ const AnnotationPanel: React.FC<AnnotationPanelProps> = ({ target, mine, onMineC
         <section className="explorer-section">
           <button type="button" className="explorer-section-toggle" aria-expanded={sharedOpen} onClick={() => setSharedOpen((open) => !open)}>
             {sharedOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-            <Users size={13} /> {user.role === 'admin' ? 'Annotations de l’équipe' : 'Partagées avec moi'} ({postAnnotations?.shared.length ?? '…'})
+            <Users size={13} /> {user.role === 'admin' ? t('Annotations de l’équipe') : t('Partagées avec moi')} ({postAnnotations?.shared.length ?? '…'})
           </button>
           {sharedOpen && (
             <div className="explorer-section-body">
-              {!postAnnotations && <div className="explorer-section-empty">Chargement…</div>}
+              {!postAnnotations && <div className="explorer-section-empty">{t('Chargement…')}</div>}
               {postAnnotations && !postAnnotations.shared.length && (
                 <div className="explorer-section-empty">
-                  {user.role === 'admin' ? 'Personne d’autre n’a annoté ce post.' : 'Aucune annotation de ce post n’est partagée avec vous.'}
+                  {user.role === 'admin' ? t('Personne d’autre n’a annoté ce post.') : t('Aucune annotation de ce post n’est partagée avec vous.')}
                 </div>
               )}
               {postAnnotations?.shared.map((item) => (

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2, Minimize2, PanelRightClose, PanelRightOpen, X } from 'lucide-react';
+import { ExternalLink, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, X } from 'lucide-react';
 // Rendu Sigma.js (WebGL) sur un graphe graphology ; dispositions dans utils/graphLayouts.
 // @ts-ignore
 import Graph from 'graphology';
@@ -17,6 +17,9 @@ import { formatDuration, formatWindow, TimeMode, windowBounds, windowFor, window
 import GraphTimeBar, { NodeSparkline } from './GraphTimeBar';
 import { downloadFile, fileSlug } from '../utils/download';
 import { usePanelFlag } from '../utils/layout';
+import { t } from '../i18n';
+import { SoloPortal, useChartEnvironment } from './ChartFrame';
+import { useSyncedState } from '../utils/sync';
 
 interface GraphsTabProps {
   filters?: QueryParams;
@@ -98,19 +101,23 @@ const PARAM_CONTROLS: Record<keyof LayoutParams, { label: string; help: string; 
 };
 
 const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
-  const [activeGraph, setActiveGraph] = useState<GraphType>('hashtags');
-  const [layout, setLayout] = useState<LayoutId>('forceatlas2');
-  const [params, setParams] = useState<LayoutParams>(DEFAULT_LAYOUT_PARAMS);
-  const [appliedParams, setAppliedParams] = useState<LayoutParams>(DEFAULT_LAYOUT_PARAMS);
+  // Fenêtre séparée : elle reprend les réglages du graphe de la page, puis les réglages restent les mêmes
+  // des deux côtés (useSyncedState).
+  const { solo, filtersBar, openWindow } = useChartEnvironment();
+  const initial: Record<string, any> = solo?.chart === 'graphs' ? solo.extra : {};
+  const [activeGraph, setActiveGraph] = useSyncedState<GraphType>('graphs.type', initial.activeGraph === 'mentions' ? 'mentions' : 'hashtags');
+  const [layout, setLayout] = useSyncedState<LayoutId>('graphs.layout', LAYOUTS.some((item) => item.id === initial.layout) ? initial.layout : 'forceatlas2');
+  const [params, setParams] = useSyncedState<LayoutParams>('graphs.params', { ...DEFAULT_LAYOUT_PARAMS, ...(initial.params || {}) });
+  const [appliedParams, setAppliedParams] = useState<LayoutParams>({ ...DEFAULT_LAYOUT_PARAMS, ...(initial.params || {}) });
   const [paramsOpen, setParamsOpen] = useState(false);
   const [layoutBusy, setLayoutBusy] = useState(false);
-  const [colorByCommunity, setColorByCommunity] = useState(false);
-  const [showEdges, setShowEdges] = useState(true);
-  const [nodeLimitInput, setNodeLimitInput] = useState<number>(GRAPH_DEFAULT_NODES);
-  const [nodeLimit, setNodeLimit] = useState<number>(GRAPH_DEFAULT_NODES);
-  const [minEdgeInput, setMinEdgeInput] = useState<number>(1);
-  const [minEdgeWeight, setMinEdgeWeight] = useState<number>(1);
-  const [minNodeValue, setMinNodeValue] = useState<number>(1);
+  const [colorByCommunity, setColorByCommunity] = useSyncedState('graphs.community', Boolean(initial.colorByCommunity));
+  const [showEdges, setShowEdges] = useSyncedState('graphs.edges', initial.showEdges !== false);
+  const [nodeLimitInput, setNodeLimitInput] = useSyncedState<number>('graphs.nodes', Number(initial.nodeLimit) || GRAPH_DEFAULT_NODES);
+  const [nodeLimit, setNodeLimit] = useState<number>(Math.min(GRAPH_MAX_NODES, Math.max(10, Number(initial.nodeLimit) || GRAPH_DEFAULT_NODES)));
+  const [minEdgeInput, setMinEdgeInput] = useSyncedState<number>('graphs.minEdge', Math.max(1, Number(initial.minEdge) || 1));
+  const [minEdgeWeight, setMinEdgeWeight] = useState<number>(Math.max(1, Number(initial.minEdge) || 1));
+  const [minNodeValue, setMinNodeValue] = useSyncedState<number>('graphs.minNode', Math.max(1, Number(initial.minNodeValue) || 1));
   const [graphData, setGraphData] = useState<GraphResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -126,9 +133,9 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
   const [exportState, setExportState] = useState<{ busy: boolean; message: string; error: boolean }>({ busy: false, message: '', error: false });
   // Graphe dynamique : séries par tranche de temps chargées une fois, puis parcourues dans le navigateur.
   // La disposition est calculée sur toute la période : les nœuds gardent leur place d'une fenêtre à l'autre.
-  const [temporal, setTemporal] = useState(false);
-  const [bucketChoice, setBucketChoice] = useState(0);
-  const [withPeaks, setWithPeaks] = useState(false);
+  const [temporal, setTemporal] = useSyncedState('graphs.temporal', Boolean(initial.temporal));
+  const [bucketChoice, setBucketChoice] = useSyncedState('graphs.bucket', Number(initial.bucketChoice) || 0);
+  const [withPeaks, setWithPeaks] = useSyncedState('graphs.peaks', Boolean(initial.withPeaks));
   const [timeMode, setTimeMode] = useState<TimeMode>('cumulative');
   const [windowSize, setWindowSize] = useState(1);
   const [timePosition, setTimePosition] = useState(0);
@@ -140,9 +147,9 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
   // Activité de la fenêtre courante, lue par les reducers Sigma (comme visualRef).
   const timeRef = useRef<{ nodes: Map<string, number>; edges: Map<string, number>; max: number; hide: boolean } | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  // Plein écran du graphe seul (sans réglages ni panneau latéral) : API du navigateur,
+  // Plein écran de l'onglet (filtres, réglages, graphe et panneau latéral) : API du navigateur,
   // ou plein fenêtre en CSS quand elle n'est pas disponible.
-  const canvasWrapRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [pseudoFullscreen, setPseudoFullscreen] = useState(false);
   const sigmaRef = useRef<any>(null);
@@ -495,7 +502,7 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
   useEffect(() => () => stopLayoutRef.current?.(), []);
 
   useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === canvasWrapRef.current);
+    const onChange = () => setFullscreen(document.fullscreenElement === rootRef.current);
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
@@ -522,7 +529,7 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
   const toggleFullscreen = () => {
     if (pseudoFullscreen) { setPseudoFullscreen(false); return; }
     if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
-    const target = canvasWrapRef.current;
+    const target = rootRef.current;
     if (target && document.fullscreenEnabled && target.requestFullscreen) target.requestFullscreen().catch(() => setPseudoFullscreen(true));
     else setPseudoFullscreen(true);
   };
@@ -595,7 +602,7 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
     edge_count: edgeCount,
     ...(time && timeWindow ? (() => {
       const bounds = windowBounds(time, timeWindow);
-      return { time_window: { start: bounds.startTime, end: bounds.endTime, mode: timeMode === 'sliding' ? `fenêtre glissante de ${formatDuration(windowSize * time.bucket_minutes)}` : 'cumulé' } };
+      return { time_window: { start: bounds.startTime, end: bounds.endTime, mode: timeMode === 'sliding' ? t('fenêtre glissante de {duration}', { duration: formatDuration(windowSize * time.bucket_minutes) }) : t('cumulé') } };
     })() : {}),
   });
 
@@ -628,10 +635,10 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
     if (format === 'gexf' || format === 'gexf-dynamic') {
       const data = format === 'gexf-dynamic' ? dynamicData(graph) : undefined;
       downloadFile(subgraphToGexf(nodes, edges, data ? { ...meta, time_window: undefined } : meta, data), `${base}${data ? '_dynamique' : ''}.gexf`, 'application/xml;charset=utf-8');
-      setExportState({ busy: false, message: `GEXF${data ? ' dynamique' : ''} exporté : ${nodes.length} nœuds, ${edges.length} arêtes.`, error: false });
+      setExportState({ busy: false, message: t('GEXF{v} exporté : {length} nœuds, {length2} arêtes.', { v: data ? ' dynamique' : '', length: nodes.length, length2: edges.length }), error: false });
       return;
     }
-    setExportState({ busy: true, message: 'Récupération des posts liés au sous-graphe…', error: false });
+    setExportState({ busy: true, message: t('Récupération des posts liés au sous-graphe…'), error: false });
     try {
       // Graphe dynamique : posts de la fenêtre affichée seulement, si la case est cochée.
       const windowFilter = time && timeWindow && limitPostsToWindow ? windowBounds(time, timeWindow) : {};
@@ -647,7 +654,7 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
       }
       setExportState({
         busy: false,
-        message: `${nodes.length} nœuds, ${edges.length} arêtes et ${fmtNum(response.posts.length)} posts exportés${response.truncated ? ` (limite atteinte : ${fmtNum(response.matched)} posts correspondants)` : ''}.`,
+        message: t('{length} nœuds, {length2} arêtes et {length3} posts exportés{v}.', { length: nodes.length, length2: edges.length, length3: fmtNum(response.posts.length), v: response.truncated ? ` (limite atteinte : ${fmtNum(response.matched)} posts correspondants)` : '' }),
         error: false,
       });
     } catch (err: any) {
@@ -657,10 +664,10 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
 
   // Valeur hors limites ramenée dans la plage, ou graphe très grand : l'utilisateur est prévenu.
   const nodeLimitNotice = (() => {
-    if (nodeLimitInput > GRAPH_MAX_NODES) return { level: 'info', text: `${fmtNum(nodeLimitInput)} nœuds demandés : le maximum est ${fmtNum(GRAPH_MAX_NODES)}, ce sont donc les ${fmtNum(GRAPH_MAX_NODES)} plus fréquents qui sont chargés.` };
-    if (nodeLimitInput && nodeLimitInput < 10) return { level: 'info', text: 'Le minimum est de 10 nœuds.' };
+    if (nodeLimitInput > GRAPH_MAX_NODES) return { level: 'info', text: t('{nodeLimitInput} nœuds demandés : le maximum est {GRAPH_MAX_NODES}, ce sont donc les {GRAPH_MAX_NODES2} plus fréquents qui sont chargés.', { nodeLimitInput: fmtNum(nodeLimitInput), GRAPH_MAX_NODES: fmtNum(GRAPH_MAX_NODES), GRAPH_MAX_NODES2: fmtNum(GRAPH_MAX_NODES) }) };
+    if (nodeLimitInput && nodeLimitInput < 10) return { level: 'info', text: t('Le minimum est de 10 nœuds.') };
     if (nodeLimit > GRAPH_WARN_NODES) {
-      return { level: 'warn', text: `Grand graphe (${fmtNum(nodeLimit)} nœuds) : le chargement, l’affichage et surtout le calcul des dispositions peuvent prendre du temps et figer la page quelques secondes. Pour alléger : « Fréq. min. », « Poids min. des arêtes », « Masquer les arêtes », ou la disposition « Communautés (Louvain) ». Pour analyser tout le réseau, l’export GEXF vers Gephi est souvent plus adapté.` };
+      return { level: 'warn', text: t('Grand graphe ({nodeLimit} nœuds) : le chargement, l’affichage et surtout le calcul des dispositions peuvent prendre du temps et figer la page quelques secondes. Pour alléger : « Fréq. min. », « Poids min. des arêtes », « Masquer les arêtes », ou la disposition « Communautés (Louvain) ». Pour analyser tout le réseau, l’export GEXF vers Gephi est souvent plus adapté.', { nodeLimit: fmtNum(nodeLimit) }) };
     }
     return null;
   })();
@@ -670,27 +677,49 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
   const paramKeys = LAYOUT_PARAM_KEYS[layout];
   const setParam = <K extends keyof LayoutParams>(key: K, value: LayoutParams[K]) => setParams((current) => ({ ...current, [key]: value }));
 
+  // Copie du graphe dans une fenêtre séparée, avec les réglages du moment.
+  const openCopy = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    setPseudoFullscreen(false);
+    openWindow('graphs', activeGraph === 'mentions' ? t('Graphe des mentions') : t('Graphe des hashtags'), {
+      activeGraph, layout, params, colorByCommunity, showEdges, nodeLimit: nodeLimitInput, minEdge: minEdgeInput, minNodeValue, temporal, bucketChoice, withPeaks,
+    });
+  };
+
   return (
-    <div style={{ display: 'grid', gap: 14 }}>
+    <SoloPortal id="graphs" title={activeGraph === 'mentions' ? t('Graphe des mentions') : t('Graphe des hashtags')}>
+    <div ref={rootRef} className={`graphs-root ${isFullscreen ? 'graphs-root--fullscreen' : ''} ${pseudoFullscreen ? 'graphs-root--pseudo' : ''}`}>
+      {isFullscreen && (
+        <div className="graphs-fullscreen-tools">
+          {!solo && <button type="button" onClick={openCopy} title={t('Ouvrir une copie dans une fenêtre séparée')}><ExternalLink size={14} /> {t('Fenêtre séparée')}</button>}
+          <button type="button" onClick={toggleFullscreen} title={t('Quitter le plein écran (Échap)')}><Minimize2 size={14} /> {t('Quitter le plein écran')}</button>
+        </div>
+      )}
+      {isFullscreen && filtersBar && <div className="chart-frame-filters">{filtersBar}</div>}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button type="button" onClick={() => setActiveGraph('hashtags')} style={pillButton(activeGraph === 'hashtags')}>Hashtags</button>
-        <button type="button" onClick={() => setActiveGraph('mentions')} style={pillButton(activeGraph === 'mentions', '#2a78d6')}>Mentions</button>
+        <button type="button" onClick={() => setActiveGraph('hashtags')} style={pillButton(activeGraph === 'hashtags')}>{t('Hashtags')}</button>
+        <button type="button" onClick={() => setActiveGraph('mentions')} style={pillButton(activeGraph === 'mentions', '#2a78d6')}>{t('Mentions')}</button>
         <button type="button" onClick={() => setShowEdges(!showEdges)} style={{ ...pillButton(showEdges), color: showEdges ? '#1d9e75' : 'var(--text-secondary)', background: showEdges ? 'rgba(29,158,117,0.12)' : 'rgba(99,99,99,0.08)', border: '1px solid var(--border)' }}>
-          {showEdges ? 'Masquer les arêtes' : 'Afficher les arêtes'}
+          {showEdges ? t('Masquer les arêtes') : t('Afficher les arêtes')}
         </button>
-        <button type="button" onClick={resetView} style={pillButton(false)}>Reset view</button>
-        <button type="button" onClick={togglePanel} aria-expanded={panelOpen} style={{ ...pillButton(panelOpen, '#2a78d6'), display: 'inline-flex', alignItems: 'center', gap: 6 }} title={panelOpen ? 'Masquer le panneau latéral (détails, voisinage, sous-graphe)' : 'Afficher le panneau latéral (détails, voisinage, sous-graphe)'}>
-          {panelOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />} Panneau
+        <button type="button" onClick={resetView} style={pillButton(false)}>{t('Reset view')}</button>
+        <button type="button" onClick={togglePanel} aria-expanded={panelOpen} style={{ ...pillButton(panelOpen, '#2a78d6'), display: 'inline-flex', alignItems: 'center', gap: 6 }} title={panelOpen ? t('Masquer le panneau latéral (détails, voisinage, sous-graphe)') : t('Afficher le panneau latéral (détails, voisinage, sous-graphe)')}>
+          {panelOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}{' '}{t('Panneau')}
         </button>
-        <button type="button" onClick={toggleFullscreen} style={{ ...pillButton(isFullscreen, '#2a78d6'), display: 'inline-flex', alignItems: 'center', gap: 6 }} title={isFullscreen ? 'Quitter le plein écran (Échap)' : 'Afficher le graphe en plein écran'}>
-          {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />} {isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}
+        <button type="button" onClick={toggleFullscreen} style={{ ...pillButton(isFullscreen, '#2a78d6'), display: 'inline-flex', alignItems: 'center', gap: 6 }} title={isFullscreen ? t('Quitter le plein écran (Échap)') : t('Afficher le graphe en plein écran')}>
+          {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />} {isFullscreen ? t('Quitter le plein écran') : t('Plein écran')}
         </button>
+        {!solo && (
+          <button type="button" onClick={openCopy} style={{ ...pillButton(false), display: 'inline-flex', alignItems: 'center', gap: 6 }} title={t('Ouvrir une copie dans une fenêtre séparée')}>
+            <ExternalLink size={15} /> {t('Fenêtre séparée')}
+          </button>
+        )}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginLeft: 6, flexWrap: 'wrap' }}>
-          <label htmlFor="graph-node-limit" style={{ fontSize: 12, color: 'var(--text-muted)' }} title="Les nœuds les plus fréquents sont gardés">Nœuds :</label>
+          <label htmlFor="graph-node-limit" style={{ fontSize: 12, color: 'var(--text-muted)' }} title={t('Les nœuds les plus fréquents sont gardés')}>{t('Nœuds :')}</label>
           <input id="graph-node-limit" type="number" min={10} max={GRAPH_MAX_NODES} step={1} value={nodeLimitInput} onChange={(e) => setNodeLimitInput(Number(e.target.value))} style={{ ...inputStyle, width: 90 }} />
-          <label htmlFor="graph-min-value" style={{ fontSize: 12, color: 'var(--text-muted)' }} title="Fréquence minimale d’un nœud">Fréq. min. :</label>
+          <label htmlFor="graph-min-value" style={{ fontSize: 12, color: 'var(--text-muted)' }} title={t('Fréquence minimale d’un nœud')}>{t('Fréq. min. :')}</label>
           <input id="graph-min-value" type="number" min={1} value={minNodeValue} onChange={(e) => setMinNodeValue(Math.max(1, Number(e.target.value) || 1))} style={{ ...inputStyle, width: 70 }} />
-          <label htmlFor="graph-min-edge" style={{ fontSize: 12, color: 'var(--text-muted)' }} title="Nombre minimal de posts pour garder une arête">Poids min. des arêtes :</label>
+          <label htmlFor="graph-min-edge" style={{ fontSize: 12, color: 'var(--text-muted)' }} title={t('Nombre minimal de posts pour garder une arête')}>{t('Poids min. des arêtes :')}</label>
           <input id="graph-min-edge" type="number" min={1} value={minEdgeInput} onChange={(e) => setMinEdgeInput(Number(e.target.value))} style={{ ...inputStyle, width: 70 }} />
         </div>
         {nodeLimitNotice && (
@@ -702,43 +731,43 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
 
       <div style={{ ...cardStyle, padding: '10px 14px', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
-          <input type="checkbox" checked={temporal} onChange={(event) => setTemporal(event.target.checked)} /> Évolution dans le temps
+          <input type="checkbox" checked={temporal} onChange={(event) => setTemporal(event.target.checked)} />{' '}{t('Évolution dans le temps')}
         </label>
         {temporal && (
           <>
             <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: 'var(--text-secondary)' }}>
-              Tranches :
+              {t('Tranches :')}
               <select value={bucketChoice} onChange={(event) => setBucketChoice(Number(event.target.value))} style={{ ...inputStyle, fontSize: 12 }}>
                 {BUCKET_CHOICES.map(([value, label]) => <option key={value} value={value}>{label}{value === 0 && time && !bucketChoice ? ` (${formatDuration(time.bucket_minutes)})` : ''}</option>)}
               </select>
             </label>
-            <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: 'var(--text-secondary)' }} title="Ajoute les 3 nœuds les plus fréquents de chaque tranche, même s’ils ne font pas partie des plus fréquents sur toute la période">
-              <input type="checkbox" checked={withPeaks} onChange={(event) => setWithPeaks(event.target.checked)} /> Inclure les pics de chaque tranche
+            <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: 'var(--text-secondary)' }} title={t('Ajoute les 3 nœuds les plus fréquents de chaque tranche, même s’ils ne font pas partie des plus fréquents sur toute la période')}>
+              <input type="checkbox" checked={withPeaks} onChange={(event) => setWithPeaks(event.target.checked)} />{' '}{t('Inclure les pics de chaque tranche')}
             </label>
           </>
         )}
         <span style={{ flexBasis: '100%', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>
           {temporal
-            ? <>La frise sous le graphe parcourt la période : « Cumulé » montre le réseau qui se construit, « Fenêtre glissante » seulement l’activité de la fenêtre. La disposition est calculée sur toute la période, les nœuds gardent donc leur place. Date retenue : publication du post.{time?.excluded ? ` ${fmtNum(time.excluded)} post(s) sans date ou aux dates aberrantes sont écartés.` : ''}</>
-            : <>Cochez « Évolution dans le temps » pour faire défiler le graphe dans le temps (lecture animée, fenêtre glissante, export GEXF dynamique pour Gephi).</>}
+            ? <>{t('La frise sous le graphe parcourt la période : « Cumulé » montre le réseau qui se construit, « Fenêtre glissante » seulement l’activité de la fenêtre. La disposition est calculée sur toute la période, les nœuds gardent donc leur place. Date retenue : publication du post.')}{time?.excluded ? t(' {excluded} post(s) sans date ou aux dates aberrantes sont écartés.', { excluded: fmtNum(time.excluded) }) : ''}</>
+            : <>{t('Cochez « Évolution dans le temps » pour faire défiler le graphe dans le temps (lecture animée, fenêtre glissante, export GEXF dynamique pour Gephi).')}</>}
         </span>
       </div>
 
       <div style={{ ...cardStyle, padding: '10px 14px', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        <label htmlFor="graph-layout" style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Spatialisation du graphe :</label>
+        <label htmlFor="graph-layout" style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('Spatialisation du graphe :')}</label>
         <select id="graph-layout" value={layout} onChange={(event) => setLayout(event.target.value as LayoutId)} style={{ ...inputStyle, minWidth: 260 }}>
-          {LAYOUTS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          {LAYOUTS.map((item) => <option key={item.id} value={item.id}>{t(item.label)}</option>)}
         </select>
-        <button type="button" style={smallButton} aria-expanded={paramsOpen} onClick={() => setParamsOpen((open) => !open)}>{paramsOpen ? '▾' : '▸'} Paramètres avancés</button>
+        <button type="button" style={smallButton} aria-expanded={paramsOpen} onClick={() => setParamsOpen((open) => !open)}>{paramsOpen ? '▾' : '▸'}{' '}{t('Paramètres avancés')}</button>
         <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: 'var(--text-secondary)' }}>
-          <input type="checkbox" checked={colorByCommunity} onChange={(event) => setColorByCommunity(event.target.checked)} /> Couleurs par communauté (Louvain)
+          <input type="checkbox" checked={colorByCommunity} onChange={(event) => setColorByCommunity(event.target.checked)} />{' '}{t('Couleurs par communauté (Louvain)')}
         </label>
-        {layoutBusy && <span style={{ fontSize: 12, color: '#2a78d6', fontWeight: 600 }}>Calcul de la disposition…</span>}
-        {loading && <span style={{ fontSize: 12, color: '#2a78d6', fontWeight: 600 }}>Chargement du graphe…</span>}
+        {layoutBusy && <span style={{ fontSize: 12, color: '#2a78d6', fontWeight: 600 }}>{t('Calcul de la disposition…')}</span>}
+        {loading && <span style={{ fontSize: 12, color: '#2a78d6', fontWeight: 600 }}>{t('Chargement du graphe…')}</span>}
         <div style={{ flexBasis: '100%', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-          {layoutInfo?.description}
+          {layoutInfo ? t(layoutInfo.description) : ''}
           {isLarge && ['forceatlas2', 'force', 'circular'].includes(layout) && (
-            <span style={{ color: '#b57800' }}> · Graphe dense ({fmtNum(filteredGraph.nodes.length)} nœuds) : essayez « Communautés (Louvain) » ou « ForceAtlas2 + anti-chevauchement ».</span>
+            <span style={{ color: '#b57800' }}>{' '}{t('· Graphe dense (')}{fmtNum(filteredGraph.nodes.length)}{' '}{t('nœuds) : essayez « Communautés (Louvain) » ou « ForceAtlas2 + anti-chevauchement ».')}</span>
           )}
         </div>
         {paramsOpen && (
@@ -747,9 +776,9 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
               const control = PARAM_CONTROLS[key];
               const value = params[key];
               return (
-                <label key={key} style={paramLabelStyle} title={control.help}>
+                <label key={key} style={paramLabelStyle} title={t(control.help)}>
                   <span style={{ fontWeight: 700 }}>
-                    {control.label}{control.kind === 'range' ? ` : ${value}` : ''}
+                    {t(control.label)}{control.kind === 'range' ? ` : ${value}` : ''}
                   </span>
                   {control.kind === 'range' && (
                     <input type="range" min={control.min} max={control.max} step={control.step} value={Number(value)} onChange={(event) => setParam(key, Number(event.target.value) as never)} />
@@ -759,33 +788,38 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
                   )}
                   {control.kind === 'select' && (
                     <select value={String(value)} onChange={(event) => setParam(key, event.target.value as never)} style={{ ...inputStyle, fontSize: 12 }}>
-                      {control.options?.map(([optionValue, optionLabel]) => <option key={optionValue} value={optionValue}>{optionLabel}</option>)}
+                      {control.options?.map(([optionValue, optionLabel]) => <option key={optionValue} value={optionValue}>{t(optionLabel)}</option>)}
                     </select>
                   )}
-                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{control.help}</span>
+                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t(control.help)}</span>
                 </label>
               );
             })}
-            {paramKeys.length === 0 && <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Cette disposition n’a pas de paramètre.</span>}
+            {paramKeys.length === 0 && <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('Cette disposition n’a pas de paramètre.')}</span>}
             <div style={{ display: 'flex', alignItems: 'end' }}>
-              <button type="button" style={smallButton} onClick={() => setParams(DEFAULT_LAYOUT_PARAMS)}>Valeurs par défaut</button>
+              <button type="button" style={smallButton} onClick={() => setParams(DEFAULT_LAYOUT_PARAMS)}>{t('Valeurs par défaut')}</button>
             </div>
           </div>
         )}
       </div>
 
-      {loadError && <div style={{ ...cardStyle, color: '#e34948', fontSize: 13 }}>Graphe indisponible : {loadError}</div>}
+      {loadError && <div style={{ ...cardStyle, color: '#e34948', fontSize: 13 }}>{t('Graphe indisponible :')}{' '}{loadError}</div>}
 
       <div className={`graphs-layout ${panelOpen ? 'panel-open' : 'panel-closed'}`}>
-        <div ref={canvasWrapRef} className={`graph-canvas-wrap ${pseudoFullscreen ? 'graph-canvas-wrap--fullscreen' : ''}`} style={{ minHeight: 720, border: '1px solid var(--border)', borderRadius: 16, overflow: 'hidden', background: 'var(--card-bg)', position: 'relative' }}>
+        <div className="graph-canvas-wrap" style={{ minHeight: 720, border: '1px solid var(--border)', borderRadius: 16, overflow: 'hidden', background: 'var(--card-bg)', position: 'relative' }}>
           <div ref={containerRef} className="graph-canvas" style={{ width: '100%', height: '100%', minHeight: 720 }} />
-          <button type="button" className="graph-fullscreen-button" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Quitter le plein écran' : 'Afficher le graphe en plein écran'} title={isFullscreen ? 'Quitter le plein écran (Échap)' : 'Plein écran'}>
+          {!solo && !isFullscreen && (
+            <button type="button" className="graph-fullscreen-button graph-copy-button" onClick={openCopy} aria-label={t('Ouvrir une copie dans une fenêtre séparée')} title={t('Ouvrir une copie dans une fenêtre séparée')}>
+              <ExternalLink size={16} />
+            </button>
+          )}
+          <button type="button" className="graph-fullscreen-button" onClick={toggleFullscreen} aria-label={isFullscreen ? t('Quitter le plein écran') : t('Afficher le graphe en plein écran')} title={isFullscreen ? t('Quitter le plein écran (Échap)') : t('Plein écran')}>
             {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-            {isFullscreen && <span>Quitter le plein écran</span>}
+            {isFullscreen && <span>{t('Quitter le plein écran')}</span>}
           </button>
-          {isFullscreen && layoutBusy && <div className="graph-fullscreen-status">Calcul de la disposition…</div>}
+          {isFullscreen && layoutBusy && <div className="graph-fullscreen-status">{t('Calcul de la disposition…')}</div>}
           {!loading && graphData && filteredGraph.nodes.length === 0 && (
-            <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--text-muted)', fontSize: 13 }}>Aucun nœud pour ces filtres.</div>
+            <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--text-muted)', fontSize: 13 }}>{t('Aucun nœud pour ces filtres.')}</div>
           )}
           {time && timeWindow && (
             <GraphTimeBar
@@ -811,40 +845,40 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
           {selected.size > 0 && (
             <div style={{ position: 'absolute', left: 12, bottom: 12, fontSize: 12, padding: '6px 10px', borderRadius: 999, background: 'var(--card-bg)', border: '1px solid var(--border)', boxShadow: 'var(--shadow)', color: 'var(--text-secondary)' }}>
               <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 999, background: SELECTED_COLOR, marginRight: 6 }} />
-              {selected.size} nœud(s) sélectionné(s){isolate ? ' · sélection isolée' : ''}
+              {selected.size}{' '}{t('nœud(s) sélectionné(s)')}{isolate ? t(' · sélection isolée') : ''}
             </div>
           )}
         </div>
 
-        <div className={`graphs-side-panel ${panelOpen ? 'open' : ''}`} aria-label="Panneau latéral du graphe">
+        <div className={`graphs-side-panel ${panelOpen ? 'open' : ''}`} aria-label={t('Panneau latéral du graphe')}>
           <div className="graphs-side-head">
-            <span>Détails et sélection</span>
-            <button type="button" className="explorer-icon-btn" onClick={() => setPanelOpen(false)} aria-label="Fermer le panneau"><X size={15} /></button>
+            <span>{t('Détails et sélection')}</span>
+            <button type="button" className="explorer-icon-btn" onClick={() => setPanelOpen(false)} aria-label={t('Fermer le panneau')}><X size={15} /></button>
           </div>
           <div style={{ ...cardStyle, minHeight: 140 }}>
-            <div style={cardTitleStyle}>Détails du nœud</div>
+            <div style={cardTitleStyle}>{t('Détails du nœud')}</div>
             {focusNode && focusInfo ? (
               <div style={{ fontSize: 13, color: 'var(--text-primary)', lineHeight: 1.7 }}>
                 <div><strong>{focusInfo.label}</strong></div>
                 {focusInfo.label !== focusNode && <div style={{ color: 'var(--text-muted)', fontSize: 11, overflowWrap: 'anywhere' }}>{focusNode}</div>}
-                <div style={{ color: 'var(--text-muted)' }}>Type : {activeGraph === 'mentions' ? 'compte' : 'hashtag'}</div>
-                <div>Fréquence : {fmtNum(focusInfo.value)}</div>
+                <div style={{ color: 'var(--text-muted)' }}>{t('Type :')}{' '}{activeGraph === 'mentions' ? 'compte' : 'hashtag'}</div>
+                <div>{t('Fréquence :')}{' '}{fmtNum(focusInfo.value)}</div>
                 {time && timeWindow && (
                   <div>
-                    Dans la fenêtre : {fmtNum(windowSum(graphRef.current?.getNodeAttribute(focusNode, 'series'), timeWindow.from, timeWindow.to))} post(s)
+                    {t('Dans la fenêtre :')}{' '}{fmtNum(windowSum(graphRef.current?.getNodeAttribute(focusNode, 'series'), timeWindow.from, timeWindow.to))}{' '}{t('post(s)')}
                     <NodeSparkline series={graphRef.current?.getNodeAttribute(focusNode, 'series')} buckets={time.buckets} window={timeWindow} />
                   </div>
                 )}
-                <div>Degré : {focusInfo.degree}</div>
-                <div>Voisins directs : {directCount}</div>
+                <div>{t('Degré :')}{' '}{focusInfo.degree}</div>
+                <div>{t('Voisins directs :')}{' '}{directCount}</div>
                 <div style={{ marginTop: 6, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <button type="button" style={smallButton} onClick={() => centerOn(focusNode)}>Centrer la vue</button>
-                  <button type="button" style={smallButton} onClick={() => setFocusNode(null)}>Fermer</button>
+                  <button type="button" style={smallButton} onClick={() => centerOn(focusNode)}>{t('Centrer la vue')}</button>
+                  <button type="button" style={smallButton} onClick={() => setFocusNode(null)}>{t('Fermer')}</button>
                 </div>
               </div>
             ) : (
               <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-                Cliquez sur un nœud pour afficher ses informations et son voisinage. Maj + clic ajoute ou retire un nœud de la sélection sans changer de nœud principal.
+                {t('Cliquez sur un nœud pour afficher ses informations et son voisinage. Maj + clic ajoute ou retire un nœud de la sélection sans changer de nœud principal.')}
               </div>
             )}
           </div>
@@ -852,54 +886,54 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
           {focusNode && focusInfo && (
             <div style={cardStyle}>
               <div style={{ ...cardTitleStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <span>Voisinage</span>
+                <span>{t('Voisinage')}</span>
                 <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center', textTransform: 'none', letterSpacing: 0 }}>
-                  Niveau
+                  {t('Niveau')}
                   {[1, 2, 3].map((level) => (
                     <button key={level} type="button" aria-pressed={depth === level} onClick={() => setDepth(level)} style={{ ...smallButton, padding: '2px 8px', background: depth === level ? 'var(--accent)' : 'var(--card-bg)', color: depth === level ? '#fff' : 'var(--text-primary)' }}>{level}</button>
                   ))}
                 </span>
               </div>
-              <input type="search" value={neighborQuery} onChange={(event) => setNeighborQuery(event.target.value)} placeholder="Rechercher un nœud dans la liste…" aria-label="Rechercher un voisin" style={{ ...inputStyle, width: '100%', fontSize: 12, marginBottom: 8 }} />
+              <input type="search" value={neighborQuery} onChange={(event) => setNeighborQuery(event.target.value)} placeholder={t('Rechercher un nœud dans la liste…')} aria-label={t('Rechercher un voisin')} style={{ ...inputStyle, width: '100%', fontSize: 12, marginBottom: 8 }} />
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-                <button type="button" style={smallButton} onClick={selectAll}>Tout sélectionner</button>
-                <button type="button" style={smallButton} onClick={deselectAll}>Tout désélectionner</button>
-                <button type="button" style={smallButton} onClick={directOnly}>Voisins directs uniquement</button>
+                <button type="button" style={smallButton} onClick={selectAll}>{t('Tout sélectionner')}</button>
+                <button type="button" style={smallButton} onClick={deselectAll}>{t('Tout désélectionner')}</button>
+                <button type="button" style={smallButton} onClick={directOnly}>{t('Voisins directs uniquement')}</button>
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6 }}>
-                {fmtNum(neighborhood.length - 1)} voisin(s) jusqu’au niveau {depth}{query ? ` · ${visibleNeighbors.length} affiché(s)` : ''} · {neighborhood.filter((item) => selected.has(item.id)).length} sélectionné(s)
+                {fmtNum(neighborhood.length - 1)}{' '}{t('voisin(s) jusqu’au niveau')}{' '}{depth}{query ? t(' · {length} affiché(s)', { length: visibleNeighbors.length }) : ''} · {neighborhood.filter((item) => selected.has(item.id)).length}{' '}{t('sélectionné(s)')}
               </div>
               <div style={{ maxHeight: 300, overflow: 'auto', border: '1px solid var(--border)', borderRadius: 10 }}>
                 {visibleNeighbors.slice(0, MAX_NEIGHBOR_ROWS).map((item) => (
                   <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderBottom: '1px solid var(--border)', fontSize: 12, background: item.id === focusNode ? 'var(--accent-dim)' : undefined }}>
-                    <input type="checkbox" checked={selected.has(item.id)} onChange={() => toggleNode(item.id)} aria-label={`Sélectionner ${item.label}`} />
+                    <input type="checkbox" checked={selected.has(item.id)} onChange={() => toggleNode(item.id)} aria-label={t('Sélectionner {label}', { label: item.label })} />
                     <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: item.id === focusNode ? 700 : 500 }} title={item.label}>
-                      {item.label}{item.id === focusNode ? ' (principal)' : ''}
+                      {item.label}{item.id === focusNode ? t(' (principal)') : ''}
                     </span>
-                    {item.distance > 0 && <span title="Distance au nœud principal" style={{ fontSize: 10, padding: '1px 6px', borderRadius: 999, background: 'rgba(128,128,128,0.14)', color: 'var(--text-secondary)' }}>N{item.distance}</span>}
-                    <span title={item.weight !== null ? 'Co-occurrences avec le nœud principal' : 'Fréquence du nœud'} style={{ color: 'var(--text-muted)', fontSize: 11, minWidth: 34, textAlign: 'right' }}>{item.weight !== null ? `×${fmtNum(item.weight)}` : fmtNum(item.value)}</span>
-                    {item.id !== focusNode && <button type="button" title="Explorer le voisinage de ce nœud (la sélection est conservée)" onClick={() => focusFromList(item.id)} style={{ ...smallButton, padding: '1px 7px' }}>↗</button>}
+                    {item.distance > 0 && <span title={t('Distance au nœud principal')} style={{ fontSize: 10, padding: '1px 6px', borderRadius: 999, background: 'rgba(128,128,128,0.14)', color: 'var(--text-secondary)' }}>N{item.distance}</span>}
+                    <span title={item.weight !== null ? t('Co-occurrences avec le nœud principal') : t('Fréquence du nœud')} style={{ color: 'var(--text-muted)', fontSize: 11, minWidth: 34, textAlign: 'right' }}>{item.weight !== null ? `×${fmtNum(item.weight)}` : fmtNum(item.value)}</span>
+                    {item.id !== focusNode && <button type="button" title={t('Explorer le voisinage de ce nœud (la sélection est conservée)')} onClick={() => focusFromList(item.id)} style={{ ...smallButton, padding: '1px 7px' }}>↗</button>}
                   </div>
                 ))}
                 {visibleNeighbors.length > MAX_NEIGHBOR_ROWS && (
-                  <div style={{ padding: 8, fontSize: 11, color: 'var(--text-muted)' }}>{visibleNeighbors.length - MAX_NEIGHBOR_ROWS} autres nœuds : affinez la recherche.</div>
+                  <div style={{ padding: 8, fontSize: 11, color: 'var(--text-muted)' }}>{visibleNeighbors.length - MAX_NEIGHBOR_ROWS}{' '}{t('autres nœuds : affinez la recherche.')}</div>
                 )}
               </div>
             </div>
           )}
 
           <div style={cardStyle}>
-            <div style={cardTitleStyle}>Sous-graphe sélectionné</div>
+            <div style={cardTitleStyle}>{t('Sous-graphe sélectionné')}</div>
             {selected.size === 0 ? (
               <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                Aucun nœud sélectionné. Cliquez sur un nœud puis cochez les voisins à conserver.
+                {t('Aucun nœud sélectionné. Cliquez sur un nœud puis cochez les voisins à conserver.')}
               </div>
             ) : (
               <div style={{ display: 'grid', gap: 10, fontSize: 13 }}>
-                <div>{selected.size} nœud(s) · {selectedEdgeCount} arête(s) entre eux</div>
+                <div>{selected.size}{' '}{t('nœud(s) ·')}{' '}{selectedEdgeCount}{' '}{t('arête(s) entre eux')}</div>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', maxHeight: 110, overflow: 'auto' }}>
                   {selectedList.slice(0, 60).map((id) => (
-                    <button key={id} type="button" onClick={() => toggleNode(id)} title="Retirer de la sélection" style={{ border: 0, cursor: 'pointer', fontSize: 11, padding: '3px 8px', borderRadius: 999, background: 'rgba(227,73,72,0.12)', color: SELECTED_COLOR }}>
+                    <button key={id} type="button" onClick={() => toggleNode(id)} title={t('Retirer de la sélection')} style={{ border: 0, cursor: 'pointer', fontSize: 11, padding: '3px 8px', borderRadius: 999, background: 'rgba(227,73,72,0.12)', color: SELECTED_COLOR }}>
                       {labelOf(id)} ×
                     </button>
                   ))}
@@ -907,28 +941,28 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                   <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12 }}>
-                    <input type="checkbox" checked={isolate} onChange={(event) => setIsolate(event.target.checked)} /> Isoler la sélection
+                    <input type="checkbox" checked={isolate} onChange={(event) => setIsolate(event.target.checked)} />{' '}{t('Isoler la sélection')}
                   </label>
-                  <button type="button" style={smallButton} onClick={() => setSelected(new Set())}>Vider la sélection</button>
+                  <button type="button" style={smallButton} onClick={() => setSelected(new Set())}>{t('Vider la sélection')}</button>
                 </div>
                 <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, display: 'grid', gap: 8 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>Exporter le sous-graphe</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('Exporter le sous-graphe')}</div>
                   <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: 'var(--text-secondary)' }}>
-                    <input type="checkbox" checked={includeRaw} onChange={(event) => setIncludeRaw(event.target.checked)} /> Inclure les données brutes des posts (raw_json)
+                    <input type="checkbox" checked={includeRaw} onChange={(event) => setIncludeRaw(event.target.checked)} />{' '}{t('Inclure les données brutes des posts (raw_json)')}
                   </label>
                   {time && timeWindow && (
                     <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12, color: 'var(--text-secondary)' }}>
-                      <input type="checkbox" checked={limitPostsToWindow} onChange={(event) => setLimitPostsToWindow(event.target.checked)} /> Posts de la fenêtre seulement ({formatWindow(time, timeWindow)})
+                      <input type="checkbox" checked={limitPostsToWindow} onChange={(event) => setLimitPostsToWindow(event.target.checked)} />{' '}{t('Posts de la fenêtre seulement (')}{formatWindow(time, timeWindow)})
                     </label>
                   )}
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <button type="button" disabled={exportState.busy} style={{ ...smallButton, background: 'var(--accent)', borderColor: 'var(--accent)', color: '#fff' }} onClick={() => exportSubgraph('json')}>JSON complet</button>
-                    <button type="button" disabled={exportState.busy} style={smallButton} onClick={() => exportSubgraph('csv')}>CSV (nœuds, arêtes, posts)</button>
-                    <button type="button" disabled={exportState.busy} style={smallButton} onClick={() => exportSubgraph('gexf')}>GEXF (Gephi)</button>
-                    {time && <button type="button" disabled={exportState.busy} style={smallButton} onClick={() => exportSubgraph('gexf-dynamic')} title="Toute la période, avec la frise de Gephi">GEXF dynamique</button>}
+                    <button type="button" disabled={exportState.busy} style={{ ...smallButton, background: 'var(--accent)', borderColor: 'var(--accent)', color: '#fff' }} onClick={() => exportSubgraph('json')}>{t('JSON complet')}</button>
+                    <button type="button" disabled={exportState.busy} style={smallButton} onClick={() => exportSubgraph('csv')}>{t('CSV (nœuds, arêtes, posts)')}</button>
+                    <button type="button" disabled={exportState.busy} style={smallButton} onClick={() => exportSubgraph('gexf')}>{t('GEXF (Gephi)')}</button>
+                    {time && <button type="button" disabled={exportState.busy} style={smallButton} onClick={() => exportSubgraph('gexf-dynamic')} title={t('Toute la période, avec la frise de Gephi')}>{t('GEXF dynamique')}</button>}
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                    JSON et CSV incluent les posts contenant au moins un nœud sélectionné (champs <code>subgraph_nodes</code> / <code>subgraph_edges</code>), avec les filtres actifs. GEXF : graphe seul.
+                    {t('JSON et CSV incluent les posts contenant au moins un nœud sélectionné (champs')}{' '}<code>{t('subgraph_nodes')}</code> / <code>{t('subgraph_edges')}</code>{t('), avec les filtres actifs. GEXF : graphe seul.')}
                   </div>
                   {exportState.message && <div style={{ fontSize: 12, color: exportState.error ? '#e34948' : '#1d9e75' }}>{exportState.message}</div>}
                 </div>
@@ -940,32 +974,33 @@ const GraphsTab: React.FC<GraphsTabProps> = ({ filters = {} }) => {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14, marginTop: 12 }}>
         <div style={cardStyle}>
-          <div style={cardTitleStyle}>Lire le graphe</div>
+          <div style={cardTitleStyle}>{t('Lire le graphe')}</div>
           <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
             {activeGraph === 'hashtags'
-              ? <>Un nœud est un hashtag ; sa taille dépend du nombre de posts qui le contiennent. Une arête relie deux hashtags présents dans un même post ; son épaisseur dépend du nombre de ces posts.</>
-              : <>Un nœud est un compte, auteur ou mentionné. Une arête relie un auteur à un compte qu’il a mentionné ; son épaisseur dépend du nombre de ces posts (le sens de la mention n’est pas conservé). Les comptes Bluesky sont identifiés par leur DID et affichés avec leur pseudo.</>}
-            <br />Seuls les <strong>nœuds les plus fréquents</strong> sont chargés (champ « Nœuds »), puis filtrés par fréquence minimale ; les arêtes de poids inférieur au minimum sont écartées.
-            <br />Molette : zoom · clic-glisser : déplacement · clic sur un nœud : voisinage · Maj + clic : sélection.
+              ? <>{t('Un nœud est un hashtag ; sa taille dépend du nombre de posts qui le contiennent. Une arête relie deux hashtags présents dans un même post ; son épaisseur dépend du nombre de ces posts.')}</>
+              : <>{t('Un nœud est un compte, auteur ou mentionné. Une arête relie un auteur à un compte qu’il a mentionné ; son épaisseur dépend du nombre de ces posts (le sens de la mention n’est pas conservé). Les comptes Bluesky sont identifiés par leur DID et affichés avec leur pseudo.')}</>}
+            <br />{t('Seuls les')}{' '}<strong>{t('nœuds les plus fréquents')}</strong>{' '}{t('sont chargés (champ « Nœuds »), puis filtrés par fréquence minimale ; les arêtes de poids inférieur au minimum sont écartées.')}
+            <br />{t('Molette : zoom · clic-glisser : déplacement · clic sur un nœud : voisinage · Maj + clic : sélection.')}
           </div>
         </div>
 
         <div style={cardStyle}>
-          <div style={cardTitleStyle}>Résumé</div>
+          <div style={cardTitleStyle}>{t('Résumé')}</div>
           <div style={{ display: 'grid', gap: 10, fontSize: 13, color: 'var(--text-secondary)' }}>
-            <div>{fmtNum(filteredGraph.nodes.length)} nœuds affichés sur {fmtNum(graphData?.total_nodes ?? filteredGraph.nodes.length)} au total pour ces filtres</div>
-            <div>{fmtNum(filteredGraph.links.length)} relations affichées{typeof graphData?.total_links === 'number' ? ` sur ${fmtNum(graphData.total_links)} au total` : ' entre ces nœuds'}</div>
-            <div>{activeGraph === 'mentions' ? 'Vue mentions / comptes' : 'Vue hashtags'} · {layoutInfo?.label}</div>
-            {focusNode && <div style={{ color: '#2a78d6' }}>Exploration de voisinage active</div>}
+            <div>{fmtNum(filteredGraph.nodes.length)}{' '}{t('nœuds affichés sur')}{' '}{fmtNum(graphData?.total_nodes ?? filteredGraph.nodes.length)}{' '}{t('au total pour ces filtres')}</div>
+            <div>{fmtNum(filteredGraph.links.length)}{' '}{t('relations affichées')}{typeof graphData?.total_links === 'number' ? t(' sur {total_links} au total', { total_links: fmtNum(graphData.total_links) }) : t(' entre ces nœuds')}</div>
+            <div>{activeGraph === 'mentions' ? t('Vue mentions / comptes') : t('Vue hashtags')} · {layoutInfo ? t(layoutInfo.label) : ''}</div>
+            {focusNode && <div style={{ color: '#2a78d6' }}>{t('Exploration de voisinage active')}</div>}
             <div>
-              <button type="button" style={smallButton} disabled={!filteredGraph.nodes.length} onClick={() => exportDisplayedGraph()}>Exporter le graphe affiché (GEXF)</button>
-              {time && <button type="button" style={{ ...smallButton, marginLeft: 6 }} disabled={!filteredGraph.nodes.length} onClick={() => exportDisplayedGraph(true)} title="Toute la période : chaque nœud et lien n’existe que sur ses tranches actives (frise de Gephi)">GEXF dynamique</button>}
+              <button type="button" style={smallButton} disabled={!filteredGraph.nodes.length} onClick={() => exportDisplayedGraph()}>{t('Exporter le graphe affiché (GEXF)')}</button>
+              {time && <button type="button" style={{ ...smallButton, marginLeft: 6 }} disabled={!filteredGraph.nodes.length} onClick={() => exportDisplayedGraph(true)} title={t('Toute la période : chaque nœud et lien n’existe que sur ses tranches actives (frise de Gephi)')}>{t('GEXF dynamique')}</button>}
             </div>
-            {time && <div>Graphe dynamique : {fmtNum(time.buckets)} tranches de {formatDuration(time.bucket_minutes)}</div>}
+            {time && <div>{t('Graphe dynamique :')}{' '}{fmtNum(time.buckets)}{' '}{t('tranches de')}{' '}{formatDuration(time.bucket_minutes)}</div>}
           </div>
         </div>
       </div>
     </div>
+    </SoloPortal>
   );
 };
 

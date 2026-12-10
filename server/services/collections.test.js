@@ -28,8 +28,8 @@ test('groups posts by normalized collection_context name, not keywords or batche
   ]);
 
   assert.deepEqual(collections, [
-    { id: 'twitter_fra_live', name: 'twitter_fra_live', count: 3, event: 'fra_par', first_at: '2026-07-04T19:00:00Z' },
-    { id: 'bluesky_fra_live', name: 'bluesky_fra_live', count: 1, event: 'firehose', first_at: null },
+    { id: 'twitter_fra_live', name: 'twitter_fra_live', count: 3, event: 'fra_par', first_at: '2026-07-04T19:00:00Z', last_at: '2026-07-04T20:00:00Z', days: 1 },
+    { id: 'bluesky_fra_live', name: 'bluesky_fra_live', count: 1, event: 'firehose', first_at: null, last_at: null, days: 0 },
   ]);
 });
 
@@ -40,7 +40,7 @@ test('places missing or blank context names in one explicit unknown group', () =
   ]);
 
   assert.deepEqual(collections, [
-    { id: 'collecte inconnue', name: 'Collecte inconnue', count: 2, event: '', first_at: null },
+    { id: 'collecte inconnue', name: 'Collecte inconnue', count: 2, event: '', first_at: null, last_at: null, days: 0 },
   ]);
 });
 

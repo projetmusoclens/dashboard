@@ -1,4 +1,5 @@
-import { describeSelection, eventLabel, groupByEvent } from './events';
+import { applyLang } from '../i18n';
+import { collectionLabel, collectionPeriod, describeSelection, eventDays, eventLabel, groupByEvent } from './events';
 
 const collections = [
   { id: 'twitter_fraeng_pf', name: 'twitter_fraeng_pf', count: 5217, event: 'fra_eng_pf', first_at: '2026-07-18T16:59:00Z' },
@@ -31,4 +32,28 @@ test('names fully selected events and counts loose collections', () => {
   expect(describeSelection(collections, ['twitter_fraeng_pf', 'twitter_fraeng_bf_w1'])).toBe('France – Angleterre · petite finale');
   expect(describeSelection(collections, ['twitter_fraeng_bf_w1'])).toBe('twitter_fraeng_bf_w1');
   expect(describeSelection(collections, ['twitter_fraeng_pf', 'twitter_fraeng_bf_w1', 'twitter_frapar_live'])).toBe('France – Paraguay + France – Angleterre · petite finale');
+});
+
+test('shows the real period of a collection and its display name', () => {
+  const period = collectionPeriod({ first_at: '2026-07-04T19:02:00Z', last_at: '2026-07-06T01:10:00Z', days: 3 });
+  expect(period).toContain('→');
+  expect(period).toMatch(/3 jours$/);
+  expect(collectionPeriod({ first_at: null })).toBe('');
+  expect(collectionLabel({ id: 'twitter_live', name: 'twitter_live' }, { twitter_live: 'Live X, tous les matchs' })).toBe('Live X, tous les matchs');
+  expect(collectionLabel({ id: 'twitter_live', name: 'twitter_live' }, {})).toBe('twitter_live');
+  expect(describeSelection(collections, ['twitter_fraeng_bf_w1'], {}, { twitter_fraeng_bf_w1: 'Rattrapage 1' })).toBe('Rattrapage 1');
+  expect(eventDays('2026-07-04T12:00:00Z', '2026-07-04T13:00:00Z')).not.toContain('→');
+  expect(eventDays('2026-07-04T12:00:00Z', '2026-07-06T12:00:00Z')).toContain('→');
+});
+
+test('labels in English when the interface is in English', () => {
+  applyLang('en');
+  try {
+    expect(eventLabel('fra_eng_pf')).toBe('France – England · third-place play-off');
+    expect(eventLabel('')).toBe('No event');
+    expect(describeSelection(collections, [])).toBe('all events');
+    expect(collectionPeriod({ first_at: '2026-07-04T19:02:00Z', last_at: '2026-07-06T01:10:00Z', days: 3 })).toMatch(/3 days$/);
+  } finally {
+    applyLang('fr');
+  }
 });

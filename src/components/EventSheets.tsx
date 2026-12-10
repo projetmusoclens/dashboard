@@ -1,11 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, Line, LineChart, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { Plus, Share2, Trash2, X } from 'lucide-react';
 import api from '../services/api';
 import { AppSettings, Collection, EventMoment, EventMomentKind, EventSheet, EventTypeDefinition, QueryParams, TimelineResponse, UserMoment, UserProfile } from '../types';
 import { fmtNum } from '../utils/format';
 import { eventTypeOf, useAppData } from './AppData';
 import { useAuth } from './AuthGate';
+import { ChartBox } from './ChartFrame';
+import { dateFormat, t } from '../i18n';
+import { broadcast, useBroadcast, useSyncedSet, useSyncedState } from '../utils/sync';
+import { useTimeZoom, ZoomControls, zoomArea } from './TimeZoom';
 
 // Fiches des événements de collecte (match, manifestation, élection…) : courbe resserrée sur l'événement
 // avec son déroulé, détails de la fiche, formulaire de modification (administrateurs). Les libellés
@@ -55,9 +59,9 @@ export const MOMENT_KINDS: Record<EventMomentKind, MomentMeta> = {
   added_time: minor('Temps additionnel annoncé', '#8c8a83'),
 };
 
-const dateTime = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const timeOnly = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
-const dayTime = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const dateTime = { format: (date: Date) => dateFormat({ day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date) };
+const timeOnly = { format: (date: Date) => dateFormat({ hour: '2-digit', minute: '2-digit' }).format(date) };
+const dayTime = { format: (date: Date) => dateFormat({ day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date) };
 
 // Champ datetime-local (heure locale) ⇄ ISO (UTC).
 const toLocalInput = (iso: string | null) => {
@@ -69,14 +73,15 @@ const toLocalInput = (iso: string | null) => {
 };
 const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : '');
 
-// Libellé, couleur et niveau d'un type de moment : connu, ajouté dans les réglages, ou inconnu (retiré depuis).
+// Libellé (dans la langue de l'interface), couleur et niveau d'un type de moment : connu, ajouté dans les
+// réglages, ou inconnu (retiré depuis).
 const CUSTOM_COLOR = '#0f7b8a';
 export function momentMeta(settings: AppSettings, kind: string): MomentMeta {
   const known = (MOMENT_KINDS as Record<string, MomentMeta>)[kind];
-  if (known) return known;
+  if (known) return { ...known, label: t(known.label), short: known.short ? t(known.short) : '' };
   const custom = settings.custom_moment_kinds.find((item) => item.id === kind);
   if (custom) return custom.minor ? minor(custom.label, CUSTOM_COLOR) : major(custom.label, custom.label.slice(0, 12), CUSTOM_COLOR);
-  return major(kind === 'other' ? 'Autre' : kind, '', MOMENT_KINDS.other.color);
+  return major(kind === 'other' ? t('Autre') : kind, '', MOMENT_KINDS.other.color);
 }
 
 // Types proposés pour le déroulé d'une fiche : ceux de son type d'événement, plus ceux déjà présents.
@@ -88,16 +93,18 @@ const KindOptions: React.FC<{ kinds: string[]; settings: AppSettings }> = ({ kin
   const majors = kinds.filter((kind) => !momentMeta(settings, kind).minor);
   const minors = kinds.filter((kind) => momentMeta(settings, kind).minor);
   const options = (list: string[]) => list.map((kind) => <option key={kind} value={kind}>{momentMeta(settings, kind).label}</option>);
-  return minors.length ? <><optgroup label="Moments majeurs">{options(majors)}</optgroup><optgroup label="Faits mineurs">{options(minors)}</optgroup></> : <>{options(majors)}</>;
+  return minors.length ? <><optgroup label={t('Moments majeurs')}>{options(majors)}</optgroup><optgroup label={t('Faits mineurs')}>{options(minors)}</optgroup></> : <>{options(majors)}</>;
 };
 
 // Description sans répétition : « But (23′) · France · Mbappé · 18 juil., 21:23 ».
 export const momentTitle = (settings: AppSettings, moment: EventMoment) => {
   const kind = momentMeta(settings, moment.kind).label;
+  // Description identique au type (dans l'une ou l'autre langue) : non répétée.
+  const frenchKind = (MOMENT_KINDS as Record<string, MomentMeta>)[moment.kind]?.label;
   return [
     `${kind}${moment.minute ? ` (${moment.minute}′)` : ''}`,
     moment.team,
-    moment.label !== kind ? moment.label : '',
+    moment.label !== kind && moment.label !== frenchKind ? moment.label : '',
     dayTime.format(new Date(moment.time)),
   ].filter(Boolean).join(' · ');
 };
@@ -122,6 +129,7 @@ export function eventWindow(sheet: EventSheet): { start: number; end: number } |
 // Moment affiché : officiel (index dans la fiche) ou contribution.
 interface ShownMoment extends EventMoment { key: string; ts: number; official: boolean; index: number; contribution?: UserMoment }
 type Layer = 'official' | 'mine' | 'shared';
+// Libellés traduits à l'affichage.
 const LAYERS: { id: Layer; label: string }[] = [{ id: 'official', label: 'Officiels' }, { id: 'mine', label: 'Mes moments' }, { id: 'shared', label: 'Partagés avec moi' }];
 
 // Courbe des posts de l'événement, resserrée sur sa fenêtre, avec ses moments et leur liste.
@@ -147,8 +155,9 @@ export const EventTimeline: React.FC<{
   const [loading, setLoading] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [contributions, setContributions] = useState<UserMoment[]>([]);
-  const [layers, setLayers] = useState<Record<Layer, boolean>>({ official: true, mine: true, shared: true });
-  const [hiddenKinds, setHiddenKinds] = useState<Set<string>>(() => new Set());
+  // Calques et types affichés : les mêmes dans la page et ses copies en fenêtre séparée.
+  const [layers, setLayers] = useSyncedState<Record<Layer, boolean>>('timeline.layers', { official: true, mine: true, shared: true });
+  const [hiddenKinds, setHiddenKinds] = useSyncedSet('timeline.hiddenKinds');
   // Partage : d'une contribution (son identifiant) ou de tous mes moments ('all').
   const [shareOpen, setShareOpen] = useState<string | null>(null);
   const [shareDraft, setShareDraft] = useState<Set<string>>(() => new Set());
@@ -161,9 +170,14 @@ export const EventTimeline: React.FC<{
   useEffect(() => {
     const box = boxRef.current;
     if (!box || typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(() => setBoxWidth(box.clientWidth || 900));
+    // Mesure à l'image suivante : pas de boucle de redimensionnement.
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => setBoxWidth(box.clientWidth || 900));
+    });
     observer.observe(box);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); window.cancelAnimationFrame(frame); };
   }, []);
 
   // Collectes de l'événement (parmi celles cochées dans le filtre, s'il y en a) et fenêtre de l'événement.
@@ -197,8 +211,13 @@ export const EventTimeline: React.FC<{
       .catch(() => { if (!cancelled) setContributions([]); });
     return () => { cancelled = true; };
   }, [sheet.event]);
+  // Moments ajoutés, retirés ou partagés dans une fenêtre reliée : liste rechargée ici.
+  useBroadcast('moments', (event) => {
+    if (event !== sheet.event) return;
+    api.getUserMoments(sheet.event).then((result) => setContributions(result.moments)).catch(() => {});
+  });
 
-  const nameOf = (id: string) => directory?.find((person) => person.id === id)?.name || 'une personne';
+  const nameOf = (id: string) => directory?.find((person) => person.id === id)?.name || t('une personne');
   const loadDirectory = () => { if (!directory) api.getDirectory().then((result) => setDirectory(result.users.filter((person) => person.id !== String(user.id)))).catch(() => setDirectory([])); };
 
   const startAdding = (time = '') => { setSaveError(null); setAdding({ ...emptyMoment(defaultKind(kinds)), time }); };
@@ -216,9 +235,10 @@ export const EventTimeline: React.FC<{
     setSaveError(null);
     try {
       await action();
+      broadcast('moments', sheet.event);
       return true;
     } catch (error: any) {
-      setSaveError(`${failure} : ${error?.message || error}`);
+      setSaveError(`${failure} : ${t(error?.message || String(error))}`);
       return false;
     } finally {
       setBusy(false);
@@ -233,25 +253,25 @@ export const EventTimeline: React.FC<{
     const ok = await run(async () => {
       const { moment } = await api.addUserMoment(sheet.event, adding);
       setContributions((current) => [...current, moment].sort((left, right) => left.time.localeCompare(right.time)));
-    }, 'Moment non enregistré');
+    }, t('Moment non enregistré'));
     if (ok) setAdding(null);
   };
   const removeMoment = async (moment: ShownMoment) => {
-    if (!window.confirm(`Supprimer le moment « ${momentTitle(settings, moment)} » ?`)) return;
+    if (!window.confirm(t('Supprimer le moment « {title} » ?', { title: momentTitle(settings, moment) }))) return;
     if (moment.official) { await persist(sheet.moments.filter((_, position) => position !== moment.index)); return; }
     const id = moment.contribution!.id;
     await run(async () => {
       await api.deleteUserMoment(id);
       setContributions((current) => current.filter((item) => item.id !== id));
-    }, 'Moment non supprimé');
+    }, t('Moment non supprimé'));
   };
   const promote = async (item: UserMoment) => {
-    if (!window.confirm(`Ajouter « ${momentTitle(settings, item)} » aux moments officiels ? La contribution de ${item.name} sera retirée de la liste des contributions.`)) return;
+    if (!window.confirm(t('Ajouter « {title} » aux moments officiels ? La contribution de {name} sera retirée de la liste des contributions.', { title: momentTitle(settings, item), name: item.name }))) return;
     await run(async () => {
       const { sheet: next } = await api.promoteUserMoment(item.id);
       setContributions((current) => current.filter((entry) => entry.id !== item.id));
       onSheetChange?.(next);
-    }, 'Moment non ajouté à la fiche');
+    }, t('Moment non ajouté à la fiche'));
   };
   const openShare = async (target: string) => {
     if (shareOpen === target) { setShareOpen(null); return; }
@@ -260,7 +280,7 @@ export const EventTimeline: React.FC<{
       const ok = await run(async () => {
         const shares = await api.getMomentShares();
         setShareDraft(new Set(shares.shared_with.map((person) => person.id)));
-      }, 'Partage illisible');
+      }, t('Partage illisible'));
       if (!ok) return;
     } else {
       setShareDraft(new Set(contributions.find((item) => item.id === target)?.shared_with || []));
@@ -279,7 +299,7 @@ export const EventTimeline: React.FC<{
         const { moment } = await api.shareUserMoment(target, ids);
         setContributions((current) => current.map((item) => (item.id === moment.id ? moment : item)));
       }
-    }, 'Partage non enregistré');
+    }, t('Partage non enregistré'));
     if (ok) setShareOpen(null);
   };
   // Minute saisie : l'heure est déduite du début tant qu'elle n'a pas été choisie à la main.
@@ -293,7 +313,9 @@ export const EventTimeline: React.FC<{
   const addingTs = adding?.time ? Date.parse(adding.time) : NaN;
 
   const points = timeline?.points || [];
-  const domain: [number, number] | ['dataMin', 'dataMax'] = span ? [span.start, span.end] : ['dataMin', 'dataMax'];
+  // Zoom (glisser sur la courbe) dans la fenêtre de l'événement.
+  const zoom = useTimeZoom(`event.${sheet.event}`, points, span ? [span.start, span.end] : null);
+  const domain = zoom.domain;
   const peak = Math.max(1, ...points.map((point) => Number(point.total) || 0));
 
   // Moments des calques cochés ; le filtre par type s'applique ensuite.
@@ -320,7 +342,7 @@ export const EventTimeline: React.FC<{
   const groupShown = (minorGroup: boolean) => presentKinds.filter((kind) => isMinor(kind) === minorGroup).every((kind) => !hiddenKinds.has(kind));
   // Libellés des moments majeurs : un libellé trop proche du précédent (moins de ~58 px) passe sur la ligne
   // du dessus, jusqu'à 4 lignes ; au-delà, le moment n'a pas de libellé.
-  const range = span ? span.end - span.start : Math.max(1, Number(points[points.length - 1]?.ts ?? 0) - Number(points[0]?.ts ?? 0));
+  const range = zoom.range ? zoom.range[1] - zoom.range[0] : span ? span.end - span.start : Math.max(1, Number(points[points.length - 1]?.ts ?? 0) - Number(points[0]?.ts ?? 0));
   const gap = range * (58 / Math.max(200, boxWidth - 60));
   const labelRow = new Map<string, number>();
   const rowEnds: number[] = [];
@@ -334,28 +356,28 @@ export const EventTimeline: React.FC<{
   });
   const labelRows = Math.max(1, rowEnds.length);
   const shareSummary = (item: UserMoment) => {
-    if (item.shared_with?.length) return `partagé avec ${item.shared_with.map(nameOf).join(', ')}`;
-    return item.shared ? 'partagé (tous mes moments)' : 'privé';
+    if (item.shared_with?.length) return t('partagé avec {names}', { names: item.shared_with.map(nameOf).join(', ') });
+    return item.shared ? t('partagé (tous mes moments)') : t('privé');
   };
 
   return (
     <div className="event-timeline" ref={boxRef}>
-      {!params && <div className="event-empty">Aucun post importé pour cet événement.</div>}
-      {params && !span && <div className="event-hint">Pas encore de début ni de déroulé : la courbe couvre toute la collecte de cet événement.</div>}
-      <div className="event-filters" aria-label="Moments affichés sur la courbe">
-        <div className="event-filter-group" role="group" aria-label="Origine des moments">
+      {!params && <div className="event-empty">{t('Aucun post importé pour cet événement.')}</div>}
+      {params && !span && <div className="event-hint">{t('Pas encore de début ni de déroulé : la courbe couvre toute la collecte de cet événement.')}</div>}
+      <div className="event-filters" aria-label={t('Moments affichés sur la courbe')}>
+        <div className="event-filter-group" role="group" aria-label={t('Origine des moments')}>
           {LAYERS.map((layer) => (
             <label key={layer.id} className="event-layer">
               <input type="checkbox" checked={layers[layer.id]} onChange={(event) => setLayers((current) => ({ ...current, [layer.id]: event.target.checked }))} />
               <span className={`event-layer-sample ${layer.id === 'official' ? 'solid' : 'dashed'}`} aria-hidden="true" />
-              {layer.label}
+              {t(layer.label)}
             </label>
           ))}
         </div>
         {presentKinds.length > 0 && (
-          <div className="event-filter-group" role="group" aria-label="Types de moments">
-            {hasMajor && <button type="button" className={`event-kind-chip group ${groupShown(false) ? 'on' : ''}`} aria-pressed={groupShown(false)} onClick={() => toggleGroup(false)}>Majeurs</button>}
-            {hasMinor && <button type="button" className={`event-kind-chip group ${groupShown(true) ? 'on' : ''}`} aria-pressed={groupShown(true)} onClick={() => toggleGroup(true)}>Mineurs</button>}
+          <div className="event-filter-group" role="group" aria-label={t('Types de moments')}>
+            {hasMajor && <button type="button" className={`event-kind-chip group ${groupShown(false) ? 'on' : ''}`} aria-pressed={groupShown(false)} onClick={() => toggleGroup(false)}>{t('Majeurs')}</button>}
+            {hasMinor && <button type="button" className={`event-kind-chip group ${groupShown(true) ? 'on' : ''}`} aria-pressed={groupShown(true)} onClick={() => toggleGroup(true)}>{t('Mineurs')}</button>}
             {presentKinds.sort((left, right) => Number(isMinor(left)) - Number(isMinor(right))).map((kind) => {
               const meta = momentMeta(settings, kind);
               const on = !hiddenKinds.has(kind);
@@ -369,16 +391,21 @@ export const EventTimeline: React.FC<{
         )}
       </div>
       {params && (loading && !points.length ? (
-        <div className="event-empty">Chargement de la courbe…</div>
+        <div className="event-empty">{t('Chargement de la courbe…')}</div>
       ) : points.length === 0 ? (
-        <div className="event-empty">Aucun post daté pour cet événement avec ces filtres.</div>
+        <div className="event-empty">{t('Aucun post daté pour cet événement avec ces filtres.')}</div>
       ) : (
-        <ResponsiveContainer width="100%" height={260}>
+        <>
+        <ZoomControls zoom={zoom} hint={t('Glissez sur la courbe pour zoomer · cliquez pour ajouter un moment')} />
+        <ChartBox height={260}>
           <LineChart
-            data={points}
+            data={zoom.visible(points)}
             margin={{ top: 9 + labelRows * 13, right: 12, left: 0, bottom: 0 }}
             className="event-chart-editable"
+            {...zoom.chartProps}
             onClick={(state: any) => {
+              // Fin d'un glissement (zoom) : pas d'ajout de moment.
+              if (zoom.consumeDrag()) return;
               // Heure du point survolé (tranche de la courbe) : libellé actif, sinon index du point.
               const ts = Number(state?.activeLabel ?? points[Number(state?.activeTooltipIndex ?? state?.activeIndex)]?.ts);
               if (Number.isFinite(ts)) startAdding(new Date(ts).toISOString());
@@ -389,7 +416,7 @@ export const EventTimeline: React.FC<{
             <YAxis tick={{ fontSize: 11, fill: 'var(--text-muted)' }} tickFormatter={fmtNum} width={44} allowDecimals={false} />
             <Tooltip
               labelFormatter={(value) => dayTime.format(new Date(Number(value)))}
-              formatter={(value) => [`${fmtNum(Number(value))} posts`, `par tranche de ${timeline?.bucket_minutes || 1} min`]}
+              formatter={(value) => [t('{n} posts', { n: fmtNum(Number(value)) }), t('par tranche de {n} min', { n: timeline?.bucket_minutes || 1 })]}
               contentStyle={{ background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 12 }}
             />
             {shown.map((moment) => {
@@ -424,51 +451,53 @@ export const EventTimeline: React.FC<{
                 />
               );
             })}
-            {Number.isFinite(addingTs) && <ReferenceLine x={addingTs} stroke="var(--accent)" strokeWidth={2} ifOverflow="hidden" label={{ value: 'nouveau', position: 'top', fontSize: 11, fill: 'var(--accent)' }} />}
-            <Line type="monotone" dataKey="total" name="Posts" stroke="#1d9e75" strokeWidth={2} dot={false} isAnimationActive={false} />
+            {Number.isFinite(addingTs) && <ReferenceLine x={addingTs} stroke="var(--accent)" strokeWidth={2} ifOverflow="hidden" label={{ value: t('nouveau'), position: 'top', fontSize: 11, fill: 'var(--accent)' }} />}
+            <Line type="monotone" dataKey="total" name={t('Posts')} stroke="#1d9e75" strokeWidth={2} dot={false} isAnimationActive={false} />
+            {zoomArea(zoom)}
           </LineChart>
-        </ResponsiveContainer>
+        </ChartBox>
+        </>
       ))}
       {adding ? (
-        <div className="event-moment-form" role="group" aria-label="Nouveau moment">
+        <div className="event-moment-form" role="group" aria-label={t('Nouveau moment')}>
           {onSaveMoments && (
-            <select aria-label="Ajouter comme" value={addOfficial ? 'official' : 'mine'} onChange={(event) => setAddOfficial(event.target.value === 'official')}>
-              <option value="official">Moment officiel</option>
-              <option value="mine">Ma contribution</option>
+            <select aria-label={t('Ajouter comme')} value={addOfficial ? 'official' : 'mine'} onChange={(event) => setAddOfficial(event.target.value === 'official')}>
+              <option value="official">{t('Moment officiel')}</option>
+              <option value="mine">{t('Ma contribution')}</option>
             </select>
           )}
-          <select aria-label="Type de moment" value={adding.kind} onChange={(event) => setAddingField({ kind: event.target.value })}>
+          <select aria-label={t('Type de moment')} value={adding.kind} onChange={(event) => setAddingField({ kind: event.target.value })}>
             <KindOptions kinds={kinds} settings={settings} />
           </select>
-          {sheet.kickoff_at && <input aria-label="Minute" className="minute" value={adding.minute} onChange={(event) => setAddingField({ minute: event.target.value })} placeholder="min." title={`Minutes écoulées depuis le ${type.start_label.toLowerCase()} : l’heure est calculée`} />}
-          <input aria-label="Heure" type="datetime-local" value={toLocalInput(adding.time)} onChange={(event) => setAddingField({ time: fromLocalInput(event.target.value) })} />
+          {sheet.kickoff_at && <input aria-label={t('Minute')} className="minute" value={adding.minute} onChange={(event) => setAddingField({ minute: event.target.value })} placeholder={t('min.')} title={t('Minutes écoulées depuis le {start} : l’heure est calculée', { start: t(type.start_label).toLowerCase() })} />}
+          <input aria-label={t('Heure')} type="datetime-local" value={toLocalInput(adding.time)} onChange={(event) => setAddingField({ time: fromLocalInput(event.target.value) })} />
           {sheet.teams.length > 0 && (
-            <select aria-label={type.participants_label} value={adding.team} onChange={(event) => setAddingField({ team: event.target.value })}>
-              <option value="">{type.participants_label} —</option>
+            <select aria-label={t(type.participants_label)} value={adding.team} onChange={(event) => setAddingField({ team: event.target.value })}>
+              <option value="">{t(type.participants_label)} —</option>
               {sheet.teams.map((team) => <option key={team} value={team}>{team}</option>)}
             </select>
           )}
-          <input aria-label="Description" className="label" value={adding.label} onChange={(event) => setAddingField({ label: event.target.value })} placeholder="Description" />
-          <button type="button" className="explorer-btn primary" onClick={addMoment} disabled={!adding.time || busy}>{busy ? 'Enregistrement…' : 'Ajouter'}</button>
-          <button type="button" className="explorer-btn" onClick={() => setAdding(null)}>Annuler</button>
-          {!(onSaveMoments && addOfficial) && <span className="event-moment-form-note">Visible par vous seul, sauf si vous le partagez.</span>}
+          <input aria-label={t('Description')} className="label" value={adding.label} onChange={(event) => setAddingField({ label: event.target.value })} placeholder={t('Description')} />
+          <button type="button" className="explorer-btn primary" onClick={addMoment} disabled={!adding.time || busy}>{busy ? t('Enregistrement…') : t('Ajouter')}</button>
+          <button type="button" className="explorer-btn" onClick={() => setAdding(null)}>{t('Annuler')}</button>
+          {!(onSaveMoments && addOfficial) && <span className="event-moment-form-note">{t('Visible par vous seul, sauf si vous le partagez.')}</span>}
         </div>
       ) : (
         <div className="event-moment-add">
-          <button type="button" className="explorer-btn" onClick={() => startAdding()}><Plus size={12} /> Ajouter un moment</button>
-          {points.length > 0 && <span className="event-hint">ou cliquez sur la courbe à l’heure du moment</span>}
-          <button type="button" className={`explorer-btn ${shareOpen === 'all' ? 'primary' : ''}`} onClick={() => openShare('all')} title="Choisir qui voit tous vos moments, sur tous les événements"><Share2 size={12} /> Partager tous mes moments</button>
+          <button type="button" className="explorer-btn" onClick={() => startAdding()}><Plus size={12} /> {t('Ajouter un moment')}</button>
+          {points.length > 0 && <span className="event-hint">{t('ou cliquez sur la courbe à l’heure du moment')}</span>}
+          <button type="button" className={`explorer-btn ${shareOpen === 'all' ? 'primary' : ''}`} onClick={() => openShare('all')} title={t('Choisir qui voit tous vos moments, sur tous les événements')}><Share2 size={12} /> {t('Partager tous mes moments')}</button>
         </div>
       )}
       {shareOpen && (
-        <div className="event-share" role="group" aria-label="Partage">
+        <div className="event-share" role="group" aria-label={t('Partage')}>
           <div className="event-share-title">
-            {shareOpen === 'all' ? 'Personnes qui voient tous vos moments (tous les événements)' : 'Personnes qui voient ce moment'}
-            {isAdmin ? '' : ' — les administrateurs voient aussi les moments partagés'}
+            {shareOpen === 'all' ? t('Personnes qui voient tous vos moments (tous les événements)') : t('Personnes qui voient ce moment')}
+            {isAdmin ? '' : ` — ${t('les administrateurs voient aussi les moments partagés')}`}
           </div>
           <div className="explorer-share-list compact">
-            {directory === null && <div className="event-hint">Chargement…</div>}
-            {directory?.length === 0 && <div className="event-hint">Aucun autre compte.</div>}
+            {directory === null && <div className="event-hint">{t('Chargement…')}</div>}
+            {directory?.length === 0 && <div className="event-hint">{t('Aucun autre compte.')}</div>}
             {directory?.map((person) => (
               <label key={person.id} className="explorer-share-row">
                 <input type="checkbox" checked={shareDraft.has(person.id)} onChange={() => setShareDraft((draft) => { const next = new Set(draft); if (next.has(person.id)) next.delete(person.id); else next.add(person.id); return next; })} />
@@ -477,14 +506,14 @@ export const EventTimeline: React.FC<{
             ))}
           </div>
           <div className="event-share-actions">
-            <button type="button" className="explorer-btn" onClick={() => setShareOpen(null)}>Annuler</button>
-            <button type="button" className="explorer-btn primary" disabled={busy} onClick={saveShare}>{busy ? 'Enregistrement…' : 'Enregistrer le partage'}</button>
+            <button type="button" className="explorer-btn" onClick={() => setShareOpen(null)}>{t('Annuler')}</button>
+            <button type="button" className="explorer-btn primary" disabled={busy} onClick={saveShare}>{busy ? t('Enregistrement…') : t('Enregistrer le partage')}</button>
           </div>
         </div>
       )}
       {saveError && <div className="explorer-error">{saveError}</div>}
       {shown.length > 0 && (
-        <ol className="event-moments" aria-label="Déroulé de l’événement">
+        <ol className="event-moments" aria-label={t('Déroulé de l’événement')}>
           {shown.map((moment) => {
             const meta = momentMeta(settings, moment.kind);
             const item = moment.contribution;
@@ -498,10 +527,10 @@ export const EventTimeline: React.FC<{
               >
                 <span className="event-moment-time">{timeOnly.format(new Date(moment.time))}</span>
                 <span className="event-moment-kind" style={{ color: meta.color }}>{momentTitle(settings, moment).split(' · ').slice(0, -1).join(' · ')}</span>
-                {item && <span className="event-moment-author">{item.mine ? `moi · ${shareSummary(item)}` : item.name}</span>}
-                {item?.mine && <button type="button" className="explorer-icon-btn event-moment-action" onClick={() => openShare(item.id)} disabled={busy} aria-label="Partager ce moment" title="Partager ce moment"><Share2 size={12} /></button>}
-                {item && isAdmin && <button type="button" className="event-moment-promote" onClick={() => promote(item)} disabled={busy} title="Ajouter aux moments officiels de la fiche">Officialiser</button>}
-                {canRemove && <button type="button" className="explorer-icon-btn event-moment-remove" onClick={() => removeMoment(moment)} disabled={busy} aria-label="Supprimer ce moment" title="Supprimer ce moment"><Trash2 size={12} /></button>}
+                {item && <span className="event-moment-author">{item.mine ? `${t('moi')} · ${shareSummary(item)}` : item.name}</span>}
+                {item?.mine && <button type="button" className="explorer-icon-btn event-moment-action" onClick={() => openShare(item.id)} disabled={busy} aria-label={t('Partager ce moment')} title={t('Partager ce moment')}><Share2 size={12} /></button>}
+                {item && isAdmin && <button type="button" className="event-moment-promote" onClick={() => promote(item)} disabled={busy} title={t('Ajouter aux moments officiels de la fiche')}>{t('Officialiser')}</button>}
+                {canRemove && <button type="button" className="explorer-icon-btn event-moment-remove" onClick={() => removeMoment(moment)} disabled={busy} aria-label={t('Supprimer ce moment')} title={t('Supprimer ce moment')}><Trash2 size={12} /></button>}
               </li>
             );
           })}
@@ -518,19 +547,19 @@ export const EventDetails: React.FC<{ sheet: EventSheet; settings: AppSettings }
   return (
     <div className="event-details">
       <section>
-        <h4>Informations</h4>
+        <h4>{t('Informations')}</h4>
         <dl className="event-sheet-facts">
-          <dt>Type</dt><dd>{type.label}</dd>
-          {sheet.stage && <><dt>Étape</dt><dd>{sheet.stage}</dd></>}
-          {sheet.teams.length > 0 && <><dt>{type.participants_label}</dt><dd>{sheet.teams.join(' – ')}</dd></>}
-          {sheet.venue && <><dt>Lieu</dt><dd>{sheet.venue}</dd></>}
-          {sheet.kickoff_at && <><dt>{type.start_label}</dt><dd>{dateTime.format(new Date(sheet.kickoff_at))} (heure locale)</dd></>}
-          {sheet.score && <><dt>{type.result_label}</dt><dd>{sheet.score}</dd></>}
+          <dt>{t('Type')}</dt><dd>{t(type.label)}</dd>
+          {sheet.stage && <><dt>{t('Étape')}</dt><dd>{sheet.stage}</dd></>}
+          {sheet.teams.length > 0 && <><dt>{t(type.participants_label)}</dt><dd>{sheet.teams.join(' – ')}</dd></>}
+          {sheet.venue && <><dt>{t('Lieu')}</dt><dd>{sheet.venue}</dd></>}
+          {sheet.kickoff_at && <><dt>{t(type.start_label)}</dt><dd>{dateTime.format(new Date(sheet.kickoff_at))} {t('(heure locale)')}</dd></>}
+          {sheet.score && <><dt>{t(type.result_label)}</dt><dd>{sheet.score}</dd></>}
         </dl>
         {sheet.summary && <p className="event-sheet-summary">{sheet.summary}</p>}
       </section>
       <div className="event-sheet-source">
-        {sheet.customized && sheet.updated_at ? `Modifiée le ${dateTime.format(new Date(sheet.updated_at))}${sheet.updated_by ? ` par ${sheet.updated_by}` : ''}` : sheet.source || 'Fiche pas encore renseignée.'}
+        {sheet.customized && sheet.updated_at ? (sheet.updated_by ? t('Modifiée le {date} par {user}', { date: dateTime.format(new Date(sheet.updated_at)), user: sheet.updated_by }) : t('Modifiée le {date}', { date: dateTime.format(new Date(sheet.updated_at)) })) : sheet.source ? t(sheet.source) : t('Fiche pas encore renseignée.')}
       </div>
     </div>
   );
@@ -573,71 +602,71 @@ export const EventSheetEditor: React.FC<{ sheet: EventSheet; settings: AppSettin
     <div className="explorer-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="explorer-modal event-editor" role="dialog" aria-modal="true" aria-labelledby="event-editor-title">
         <div className="explorer-modal-head">
-          <h2 id="event-editor-title">Fiche : {sheet.title || sheet.event}</h2>
-          <button type="button" className="explorer-btn" onClick={onClose} aria-label="Fermer"><X size={14} /></button>
+          <h2 id="event-editor-title">{t('Fiche : {title}', { title: sheet.title || sheet.event })}</h2>
+          <button type="button" className="explorer-btn" onClick={onClose} aria-label={t('Fermer')}><X size={14} /></button>
         </div>
         <form className="explorer-modal-body event-editor-form" onSubmit={(event) => { event.preventDefault(); onSave({ ...draft, teams: draft.teams.filter(Boolean), moments: draft.moments.filter((moment) => moment.time) }); }}>
           <div className="event-editor-grid">
-            <label>Type d’événement
+            <label>{t('Type d’événement')}
               <select value={draft.type} onChange={(event) => set('type', event.target.value)}>
                 {!settings.event_types.some((item) => item.id === draft.type) && <option value={draft.type}>{draft.type}</option>}
-                {settings.event_types.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                {settings.event_types.map((item) => <option key={item.id} value={item.id}>{t(item.label)}</option>)}
               </select>
             </label>
-            <label>Titre<input value={draft.title} onChange={(event) => set('title', event.target.value)} placeholder="Ex. France – Angleterre, Grève du 5 décembre" /></label>
-            <label>Étape<input value={draft.stage} onChange={(event) => set('stage', event.target.value)} placeholder="Ex. demi-finale, premier tour, journée 2" /></label>
-            <label>Lieu<input value={draft.venue} onChange={(event) => set('venue', event.target.value)} /></label>
-            <label>{type.start_label} (heure locale)<input type="datetime-local" value={toLocalInput(draft.kickoff_at)} onChange={(event) => set('kickoff_at', fromLocalInput(event.target.value) || null)} /></label>
-            <label>{type.result_label}<input value={draft.score} onChange={(event) => set('score', event.target.value)} /></label>
+            <label>{t('Titre')}<input value={draft.title} onChange={(event) => set('title', event.target.value)} placeholder={t('Ex. France – Angleterre, Grève du 5 décembre')} /></label>
+            <label>{t('Étape')}<input value={draft.stage} onChange={(event) => set('stage', event.target.value)} placeholder={t('Ex. demi-finale, premier tour, journée 2')} /></label>
+            <label>{t('Lieu')}<input value={draft.venue} onChange={(event) => set('venue', event.target.value)} /></label>
+            <label>{t(type.start_label)} {t('(heure locale)')}<input type="datetime-local" value={toLocalInput(draft.kickoff_at)} onChange={(event) => set('kickoff_at', fromLocalInput(event.target.value) || null)} /></label>
+            <label>{t(type.result_label)}<input value={draft.score} onChange={(event) => set('score', event.target.value)} /></label>
             <div className="wide event-editor-participants">
-              <span>{type.participants_label}</span>
+              <span>{t(type.participants_label)}</span>
               {draft.teams.map((team, index) => (
                 <span key={index} className="event-editor-participant">
-                  <input value={team} onChange={(event) => setParticipant(index, event.target.value)} aria-label={`${type.participants_label} ${index + 1}`} />
-                  <button type="button" className="explorer-icon-btn" onClick={() => set('teams', draft.teams.filter((_, position) => position !== index))} aria-label="Retirer"><Trash2 size={12} /></button>
+                  <input value={team} onChange={(event) => setParticipant(index, event.target.value)} aria-label={`${t(type.participants_label)} ${index + 1}`} />
+                  <button type="button" className="explorer-icon-btn" onClick={() => set('teams', draft.teams.filter((_, position) => position !== index))} aria-label={t('Retirer')}><Trash2 size={12} /></button>
                 </span>
               ))}
-              <button type="button" className="explorer-btn" onClick={() => set('teams', [...draft.teams, ''])}><Plus size={12} /> Ajouter</button>
+              <button type="button" className="explorer-btn" onClick={() => set('teams', [...draft.teams, ''])}><Plus size={12} /> {t('Ajouter')}</button>
             </div>
-            <label className="wide">Résumé<textarea rows={3} value={draft.summary} onChange={(event) => set('summary', event.target.value)} /></label>
+            <label className="wide">{t('Résumé')}<textarea rows={3} value={draft.summary} onChange={(event) => set('summary', event.target.value)} /></label>
           </div>
 
-          <h3>Déroulé</h3>
+          <h3>{t('Déroulé')}</h3>
           <p className="event-editor-help">
-            Une ligne par moment. En saisissant la minute écoulée depuis le {type.start_label.toLowerCase()} sur une ligne sans heure, l’heure est calculée
-            {sport ? ' (avec 15 min de pause après la 45e)' : ''} : ajustez-la si besoin.
+            {t('Une ligne par moment. En saisissant la minute écoulée depuis le {start} sur une ligne sans heure, l’heure est calculée', { start: t(type.start_label).toLowerCase() })}
+            {sport ? ` ${t('(avec 15 min de pause après la 45e)')}` : ''} {t(': ajustez-la si besoin.')}
           </p>
           <div className="event-editor-moments">
             {draft.moments.map((moment, index) => (
               <div key={index} className="event-editor-moment">
-                <select aria-label="Type de moment" value={moment.kind} onChange={(event) => setMoment(index, { kind: event.target.value })}>
+                <select aria-label={t('Type de moment')} value={moment.kind} onChange={(event) => setMoment(index, { kind: event.target.value })}>
                   <KindOptions kinds={kinds} settings={settings} />
                 </select>
-                <input aria-label="Minute" className="minute" value={moment.minute} onChange={(event) => setMoment(index, { minute: event.target.value })} placeholder="min." />
-                <input aria-label="Heure" type="datetime-local" value={toLocalInput(moment.time)} onChange={(event) => setMoment(index, { time: fromLocalInput(event.target.value) })} />
-                <select aria-label={type.participants_label} value={moment.team} onChange={(event) => setMoment(index, { team: event.target.value })}>
+                <input aria-label={t('Minute')} className="minute" value={moment.minute} onChange={(event) => setMoment(index, { minute: event.target.value })} placeholder={t('min.')} />
+                <input aria-label={t('Heure')} type="datetime-local" value={toLocalInput(moment.time)} onChange={(event) => setMoment(index, { time: fromLocalInput(event.target.value) })} />
+                <select aria-label={t(type.participants_label)} value={moment.team} onChange={(event) => setMoment(index, { team: event.target.value })}>
                   <option value="">—</option>
                   {moment.team && !participants.includes(moment.team) && <option value={moment.team}>{moment.team}</option>}
                   {participants.map((team) => <option key={team} value={team}>{team}</option>)}
                 </select>
-                <input aria-label="Description" className="label" value={moment.label} onChange={(event) => setMoment(index, { label: event.target.value })} placeholder="Description" />
-                <button type="button" className="explorer-btn danger" onClick={() => set('moments', draft.moments.filter((_, position) => position !== index))} aria-label="Supprimer ce moment"><Trash2 size={12} /></button>
+                <input aria-label={t('Description')} className="label" value={moment.label} onChange={(event) => setMoment(index, { label: event.target.value })} placeholder={t('Description')} />
+                <button type="button" className="explorer-btn danger" onClick={() => set('moments', draft.moments.filter((_, position) => position !== index))} aria-label={t('Supprimer ce moment')}><Trash2 size={12} /></button>
               </div>
             ))}
-            <button type="button" className="explorer-btn" onClick={() => set('moments', [...draft.moments, emptyMoment(defaultKind(kinds))])}><Plus size={12} /> Ajouter un moment</button>
+            <button type="button" className="explorer-btn" onClick={() => set('moments', [...draft.moments, emptyMoment(defaultKind(kinds))])}><Plus size={12} /> {t('Ajouter un moment')}</button>
           </div>
 
-          <h3>Méthodologie de la collecte</h3>
+          <h3>{t('Méthodologie de la collecte')}</h3>
           <div className="event-editor-grid">
-            <label className="wide">Collectes<textarea rows={2} value={draft.collections} onChange={(event) => set('collections', event.target.value)} /></label>
-            <label className="wide">Mots-clés<textarea rows={3} value={draft.keywords} onChange={(event) => set('keywords', event.target.value)} /></label>
-            <label className="wide">Remarques<textarea rows={3} value={draft.notes} onChange={(event) => set('notes', event.target.value)} /></label>
+            <label className="wide">{t('Collectes')}<textarea rows={2} value={draft.collections} onChange={(event) => set('collections', event.target.value)} /></label>
+            <label className="wide">{t('Mots-clés')}<textarea rows={3} value={draft.keywords} onChange={(event) => set('keywords', event.target.value)} /></label>
+            <label className="wide">{t('Remarques')}<textarea rows={3} value={draft.notes} onChange={(event) => set('notes', event.target.value)} /></label>
           </div>
 
           {error && <div className="explorer-error">{error}</div>}
           <div className="event-editor-footer">
-            <button type="button" className="explorer-btn" onClick={onClose}>Annuler</button>
-            <button type="submit" className="explorer-btn primary" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer la fiche'}</button>
+            <button type="button" className="explorer-btn" onClick={onClose}>{t('Annuler')}</button>
+            <button type="submit" className="explorer-btn primary" disabled={saving}>{saving ? t('Enregistrement…') : t('Enregistrer la fiche')}</button>
           </div>
         </form>
       </div>

@@ -12,6 +12,7 @@ import { useAuth } from './AuthGate';
 import { platformLabel } from './OverviewTab';
 import { usePanelFlag, usePersistentFlag } from '../utils/layout';
 import { useAppData } from './AppData';
+import { dateFormat, t } from '../i18n';
 
 interface ExplorerTabProps {
   filters: QueryParams;
@@ -45,7 +46,7 @@ const defaultSortFor = (platform: Platform): PostSort => (platform === 'bluesky'
 const shortDate = (raw: string | null) => {
   if (!raw) return '';
   const date = new Date(raw);
-  return Number.isNaN(date.getTime()) ? raw : new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date);
+  return Number.isNaN(date.getTime()) ? raw : dateFormat({ day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date);
 };
 
 function copyText(text: string) {
@@ -74,7 +75,7 @@ const DetailSection: React.FC<{ title: string; rows: [string, React.ReactNode][]
 );
 
 // « a, b et c »
-const frenchList = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}`);
+const frenchList = (items: string[]) => (items.length < 2 ? items.join('') : t('{v} et {v2}', { v: items.slice(0, -1).join(', '), v2: items[items.length - 1] }));
 
 // Colonnes des exports CSV d'annotations : une par champ ; les listes sont jointes par « | », les acteurs
 // écrits « catégorie : nom (position) ».
@@ -87,7 +88,7 @@ const joinList = (values?: string[]) => (values || []).join(' | ');
 const annotationCells = (item: StoredAnnotation) => [
   item.id, item.status, item.relevance, item.theme, item.tone, item.emotion, item.intensity || '', item.irony, item.content_type, item.interaction,
   (item.actors || []).map((actor) => `${actor.category}${actor.name ? ` : ${actor.name}` : ''}${actor.stance ? ` (${actor.stance})` : ''}`).join(' | '),
-  joinList(item.issues), joinList(item.toxicity), item.toxicity_level, joinList(item.media_types), item.media_role, item.lang_actual, item.mixed_languages ? 'oui' : '',
+  joinList(item.issues), joinList(item.toxicity), item.toxicity_level, joinList(item.media_types), item.media_role, item.lang_actual, item.mixed_languages ? t('oui') : '',
   item.phase, item.moment_time, item.dialogue, item.keywords, item.note, item.created_at, item.updated_at,
 ];
 // Dimensions ajoutées dans les réglages : une colonne « perso_<identifiant> » chacune, plus celles retirées des
@@ -173,7 +174,7 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
       try { localStorage.setItem(legacyFlag, new Date().toISOString()); } catch { /* sans stockage, la proposition reviendra */ }
       setLegacyCount(0);
       await reloadAnnotations();
-      showToast(`${result.imported} annotation(s) importée(s)${result.skipped ? ` · ${result.skipped} ignorée(s) (déjà présentes ou invalides)` : ''}`);
+      showToast(t('{imported} annotation(s) importée(s){v}', { imported: result.imported, v: result.skipped ? t(' · {skipped} ignorée(s) (déjà présentes ou invalides)', { skipped: result.skipped }) : '' }));
     } catch (error: any) {
       showToast(`Import impossible : ${error.message || error}`);
     }
@@ -296,7 +297,7 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
       await api.setShares(Array.from(shareDraft), shareNotesDraft);
       setShares(await api.getShares());
       setShareDialogOpen(false);
-      showToast(shareDraft.size ? `Annotations partagées avec ${shareDraft.size} personne(s)${shareNotesDraft ? '' : ', sans les commentaires libres'}` : 'Partage désactivé');
+      showToast(shareDraft.size ? t('Annotations partagées avec {size} personne(s){v}', { size: shareDraft.size, v: shareNotesDraft ? '' : t(', sans les commentaires libres') }) : t('Partage désactivé'));
     } catch (error: any) {
       showToast(`Partage impossible : ${error.message || error}`);
     } finally {
@@ -344,10 +345,10 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
       const columns = customColumns(settings, withAnnotations.flatMap(({ items }) => items));
       const headers = ['annotateur', 'plateforme', 'publication_id', 'url', 'collecte', 'date_publication', 'date_collecte', 'auteur', 'compte', 'texte', ...ANNOTATION_HEADERS, ...columns.map((id) => `perso_${id}`)];
       const rows = withAnnotations.flatMap(({ record, items }) => items.map((item) => [user.username, record.platform, record.id, record.url, record.collection, record.createdAt, record.collectedAt, record.author.name, record.author.handle, record.text, ...annotationCells(item), ...customCells(columns, item)]));
-      if (!rows.length) { showToast('Aucune annotation dans cette liste'); return; }
+      if (!rows.length) { showToast(t('Aucune annotation dans cette liste')); return; }
       downloadFile(toCsv(headers, rows), `annotations_${activePlatform}_${stamp}.csv`, 'text/csv;charset=utf-8');
     }
-    showToast('Export créé');
+    showToast(t('Export créé'));
   };
 
   // Export de toutes les annotations enregistrées (les siennes, ou celles de l'équipe pour l'admin), avec le texte des posts.
@@ -355,12 +356,12 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
     setExportOpen(false);
     try {
       const { annotations: items } = await api.exportAnnotations(scope);
-      if (!items.length) { showToast('Aucune annotation enregistrée'); return; }
+      if (!items.length) { showToast(t('Aucune annotation enregistrée')); return; }
       const columns = customColumns(settings, items);
       const headers = ['annotateur', 'plateforme', 'publication_id', 'auteur', 'collecte', 'date_publication', 'langue', 'texte', ...ANNOTATION_HEADERS, ...columns.map((id) => `perso_${id}`)];
       const rows = items.map((item) => [item.username, item.platform, item.post_id, item.post?.author_handle, item.post?.collection_name, item.post?.timestamp, item.post?.lang, item.post?.text, ...annotationCells(item), ...customCells(columns, item)]);
       downloadFile(toCsv(headers, rows), `annotations_${scope === 'all' ? 'equipe' : user.username}_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8');
-      showToast(`${rows.length} annotation(s) exportée(s)`);
+      showToast(t('{length} annotation(s) exportée(s)', { length: rows.length }));
     } catch (error: any) {
       showToast(`Export impossible : ${error.message || error}`);
     }
@@ -373,11 +374,11 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
 
   const renderReader = () => {
     if (!current) {
-      return <div className="explorer-empty">{loading ? 'Chargement des publications…' : 'Aucune publication à afficher.'}</div>;
+      return <div className="explorer-empty">{loading ? t('Chargement des publications…') : t('Aucune publication à afficher.')}</div>;
     }
-    const metrics: [string, number | null][] = [['Réponses', current.metrics.reply], ['Republications', current.metrics.retweet], ['Citations', current.metrics.quote], ['J’aime', current.metrics.like], ['Vues', current.metrics.view]];
+    const metrics: [string, number | null][] = [[t('Réponses'), current.metrics.reply], ['Republications', current.metrics.retweet], ['Citations', current.metrics.quote], [t('J’aime'), current.metrics.like], ['Vues', current.metrics.view]];
     const hasMetrics = metrics.some(([, value]) => value !== null);
-    const chips = [...current.entities.hashtags, ...current.entities.mentions, ...current.matchedKeywords.map((keyword) => `mot-clé : ${keyword}`)];
+    const chips = [...current.entities.hashtags, ...current.entities.mentions, ...current.matchedKeywords.map((keyword) => t('mot-clé : {keyword}', { keyword }))];
     const avatar = safeUrl(current.author.avatar);
     return (
       <article className="explorer-card">
@@ -387,34 +388,34 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
               ? <img className="explorer-avatar" src={avatar} alt="" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} />
               : <div className={`explorer-avatar placeholder ${current.platform}`}>{current.platform === 'bluesky' ? 'B' : (current.author.name[0] || '?').toUpperCase()}</div>}
             <div style={{ minWidth: 0 }}>
-              <div className="explorer-author-name">{current.author.name}{current.author.verified && <span className="explorer-verified"> ● vérifié</span>}</div>
+              <div className="explorer-author-name">{current.author.name}{current.author.verified && <span className="explorer-verified">{' '}{t('● vérifié')}</span>}</div>
               <div className="explorer-author-handle">{current.author.handle || '—'}</div>
             </div>
           </div>
           <div className="explorer-card-actions">
-            <button type="button" className="explorer-btn" onClick={() => copyText(current.text).then(() => showToast('Texte copié'))}><Copy size={13} /> Copier le texte</button>
-            <button type="button" className="explorer-btn" onClick={() => setDetailsOpen(true)}><Info size={13} /> Voir les détails</button>
+            <button type="button" className="explorer-btn" onClick={() => copyText(current.text).then(() => showToast(t('Texte copié')))}><Copy size={13} />{' '}{t('Copier le texte')}</button>
+            <button type="button" className="explorer-btn" onClick={() => setDetailsOpen(true)}><Info size={13} />{' '}{t('Voir les détails')}</button>
             {(current.isReply || current.post.reply_to_id || (current.metrics.reply || 0) > 0) && (
-              <button type="button" className="explorer-btn" onClick={() => onOpenThread(current.post)}><GitBranch size={13} /> Voir le thread</button>
+              <button type="button" className="explorer-btn" onClick={() => onOpenThread(current.post)}><GitBranch size={13} />{' '}{t('Voir le thread')}</button>
             )}
-            {current.url && <a className="explorer-btn primary" href={current.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> {current.platform === 'bluesky' ? 'Voir sur Bluesky' : 'Voir sur X'}</a>}
+            {current.url && <a className="explorer-btn primary" href={current.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> {current.platform === 'bluesky' ? t('Voir sur Bluesky') : t('Voir sur X')}</a>}
           </div>
         </div>
         <div className="explorer-card-body">
           <div className="explorer-type-row">
             <span className={`explorer-pill ${current.platform === 'bluesky' ? 'bsky' : ''}`}>{platformLabel(current.platform)}</span>
-            {current.isReply && <span className="explorer-pill">réponse</span>}
-            {current.isRetweet && <span className="explorer-pill">retweet / repost</span>}
-            {current.isQuote && <span className="explorer-pill">citation</span>}
+            {current.isReply && <span className="explorer-pill">{t('réponse')}</span>}
+            {current.isRetweet && <span className="explorer-pill">{t('retweet / repost')}</span>}
+            {current.isQuote && <span className="explorer-pill">{t('citation')}</span>}
             <span className="explorer-pill">{current.collection}</span>
           </div>
           {current.isRetweet && !current.text
             ? (
               <div className="explorer-repost">
-                Republication sans texte propre.
+                {t('Republication sans texte propre.')}
                 {current.repostOf && (
                   <>
-                    {' '}Publication republiée :{' '}
+                    {' '}{t('Publication republiée :')}{' '}
                     {safeUrl(current.repostOf) || bskyPostUrl(current.repostOf)
                       ? <a href={safeUrl(current.repostOf) || bskyPostUrl(current.repostOf)} target="_blank" rel="noopener noreferrer">{current.repostOf}</a>
                       : current.repostOf}
@@ -422,7 +423,7 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
                 )}
               </div>
             )
-            : <div className="explorer-text">{current.text || 'Publication sans texte'}</div>}
+            : <div className="explorer-text">{current.text || t('Publication sans texte')}</div>}
           {current.media.length > 0 && (
             <div className={`explorer-media ${current.media.length === 1 ? 'single' : ''}`}>
               {current.media.map((media, index) => {
@@ -432,26 +433,26 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
                 }
                 if (media.type === 'image' && url) {
                   return (
-                    <button key={`${url}-${index}`} type="button" className="explorer-media-zoom" onClick={() => setZoomUrl(url)} aria-label={`Agrandir le média ${index + 1}`}>
-                      <img loading="lazy" src={url} alt={media.alt || 'Image associée'} onError={(event) => { (event.currentTarget.parentElement as HTMLElement).classList.add('broken'); }} />
-                      <span className="explorer-zoom-hint"><ZoomIn size={13} /> Agrandir</span>
+                    <button key={`${url}-${index}`} type="button" className="explorer-media-zoom" onClick={() => setZoomUrl(url)} aria-label={t('Agrandir le média {v}', { v: index + 1 })}>
+                      <img loading="lazy" src={url} alt={media.alt || t('Image associée')} onError={(event) => { (event.currentTarget.parentElement as HTMLElement).classList.add('broken'); }} />
+                      <span className="explorer-zoom-hint"><ZoomIn size={13} />{' '}{t('Agrandir')}</span>
                     </button>
                   );
                 }
-                return <div key={index} className="explorer-media-placeholder">{media.alt || 'Média présent mais non accessible directement'}</div>;
+                return <div key={index} className="explorer-media-placeholder">{media.alt || t('Média présent mais non accessible directement')}</div>;
               })}
             </div>
           )}
           {current.external && (
             <a className="explorer-external" href={safeUrl(current.external.url) || '#'} target="_blank" rel="noopener noreferrer">
-              <div className="explorer-external-title">{current.external.title || 'Lien externe'}</div>
+              <div className="explorer-external-title">{current.external.title || t('Lien externe')}</div>
               {current.external.description && <div className="explorer-external-description">{current.external.description}</div>}
               <div className="explorer-external-url">{current.external.url}</div>
             </a>
           )}
           <div className="explorer-meta">
-            {formatDate(current.createdAt)} · {current.source} · {current.lang ? langLabel(current.lang) : 'langue inconnue'}
-            {current.collectedAt ? ` · collecté le ${formatDate(current.collectedAt)}` : ''}
+            {formatDate(current.createdAt)} · {current.source} · {current.lang ? langLabel(current.lang) : t('langue inconnue')}
+            {current.collectedAt ? t(' · collecté le {date}', { date: formatDate(current.collectedAt) }) : ''}
           </div>
           {hasMetrics ? (
             <div className="explorer-metrics">
@@ -459,11 +460,11 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
                 <div key={label} className="explorer-metric"><strong>{fmtNum(value)}</strong><span>{label}</span></div>
               ))}
             </div>
-          ) : <div className="explorer-note">Les données d’engagement ne sont pas présentes pour cette publication.</div>}
+          ) : <div className="explorer-note">{t('Les données d’engagement ne sont pas présentes pour cette publication.')}</div>}
           {chips.length > 0 && <div className="explorer-entities">{chips.map((chip) => <span key={chip} className="explorer-entity">{chip}</span>)}</div>}
           {current.quote && (
             <div className="explorer-quoted">
-              <div className="explorer-quoted-label">Publication citée</div>
+              <div className="explorer-quoted-label">{t('Publication citée')}</div>
               <div className="explorer-author-handle">{current.quote.author || current.quote.uri}</div>
               {current.quote.text && <div className="explorer-quoted-text">{current.quote.text}</div>}
             </div>
@@ -479,22 +480,22 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
         <div className="explorer-tabs" role="tablist">
           {availablePlatforms.map((platform) => (
             <button key={platform} type="button" role="tab" aria-selected={platform === activePlatform} className={`explorer-tab ${platform === activePlatform ? 'active' : ''} ${platform}`} onClick={() => selectPlatform(platform)}>
-              {platform === 'bluesky' ? 'Posts Bluesky' : 'Tweets X'} <span className="explorer-tab-count">{fmtNum(tabCount(platform))}</span>
+              {platform === 'bluesky' ? t('Posts Bluesky') : t('Tweets X')} <span className="explorer-tab-count">{fmtNum(tabCount(platform))}</span>
             </button>
           ))}
         </div>
         <div className="explorer-actions">
-          <button type="button" className="explorer-btn" onClick={openShareDialog} title="Partager toutes vos annotations avec une ou plusieurs personnes">
-            <Share2 size={13} /> Tout partager{shares?.shared_with.length ? ` (${shares.shared_with.length})` : ''}
+          <button type="button" className="explorer-btn" onClick={openShareDialog} title={t('Partager toutes vos annotations avec une ou plusieurs personnes')}>
+            <Share2 size={13} />{' '}{t('Tout partager')}{shares?.shared_with.length ? ` (${shares.shared_with.length})` : ''}
           </button>
           <div className="explorer-export">
-            <button type="button" className="explorer-btn primary" aria-expanded={exportOpen} onClick={() => setExportOpen((open) => !open)}><Download size={13} /> Exporter ▾</button>
+            <button type="button" className="explorer-btn primary" aria-expanded={exportOpen} onClick={() => setExportOpen((open) => !open)}><Download size={13} />{' '}{t('Exporter ▾')}</button>
             {exportOpen && (
               <div className="explorer-menu">
-                <button type="button" onClick={() => exportRecords('csv')}>Annotations de la liste en CSV</button>
-                <button type="button" onClick={() => exportRecords('json')}>Corpus enrichi de la liste en JSON</button>
-                <button type="button" onClick={() => exportAllAnnotations('mine')}>Toutes mes annotations (CSV)</button>
-                {user.role === 'admin' && <button type="button" onClick={() => exportAllAnnotations('all')}>Annotations de toute l’équipe (CSV)</button>}
+                <button type="button" onClick={() => exportRecords('csv')}>{t('Annotations de la liste en CSV')}</button>
+                <button type="button" onClick={() => exportRecords('json')}>{t('Corpus enrichi de la liste en JSON')}</button>
+                <button type="button" onClick={() => exportAllAnnotations('mine')}>{t('Toutes mes annotations (CSV)')}</button>
+                {user.role === 'admin' && <button type="button" onClick={() => exportAllAnnotations('all')}>{t('Annotations de toute l’équipe (CSV)')}</button>}
               </div>
             )}
           </div>
@@ -504,61 +505,61 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
       <div className={`explorer-workspace ${annotationOpen ? 'panel-open' : 'panel-closed'} ${listOpen ? 'list-open' : 'list-closed'}`}>
         <aside className="explorer-pane explorer-left">
           <div className="explorer-filters">
-            <div className="explorer-view-toggle" role="tablist" aria-label="Posts affichés">
-              <button type="button" role="tab" aria-selected={viewMode === 'all'} className={viewMode === 'all' ? 'active' : ''} onClick={() => setViewMode('all')}>Tous les posts</button>
+            <div className="explorer-view-toggle" role="tablist" aria-label={t('Posts affichés')}>
+              <button type="button" role="tab" aria-selected={viewMode === 'all'} className={viewMode === 'all' ? 'active' : ''} onClick={() => setViewMode('all')}>{t('Tous les posts')}</button>
               <button type="button" role="tab" aria-selected={viewMode === 'shared'} className={viewMode === 'shared' ? 'active' : ''} onClick={() => setViewMode('shared')}>
-                Partagés avec moi{sharedRefs ? ` (${sharedRefs.length})` : ''}
+                {t('Partagés avec moi')}{sharedRefs ? ` (${sharedRefs.length})` : ''}
               </button>
             </div>
             {viewMode === 'shared' ? (
-              <div className="explorer-section-empty">Posts dont une annotation vous est partagée (tweet par tweet ou par un partage complet), du plus récent au plus ancien. Les filtres de collecte et la recherche ne s’appliquent pas à cette vue.</div>
+              <div className="explorer-section-empty">{t('Posts dont une annotation vous est partagée (tweet par tweet ou par un partage complet), du plus récent au plus ancien. Les filtres de collecte et la recherche ne s’appliquent pas à cette vue.')}</div>
             ) : (
               <div className="explorer-search">
                 <Search size={14} />
-                <input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Rechercher dans la base (texte, auteur, mot-clé)…" />
+                <input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder={t('Rechercher dans la base (texte, auteur, mot-clé)…')} />
               </div>
             )}
             {viewMode === 'all' && (
             <div className="explorer-filter-row">
-                <select aria-label="Tri" value={sort} onChange={(event) => setSort(event.target.value as PostSort)}>
-                  {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>Tri : {option.label}</option>)}
+                <select aria-label={t('Tri')} value={sort} onChange={(event) => setSort(event.target.value as PostSort)}>
+                  {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{t('Tri :')}{' '}{t(option.label)}</option>)}
                 </select>
-                <select aria-label="Type de publication" value={kind} onChange={(event) => setKind(event.target.value as '' | PostKind)}>
-                  {KIND_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                <select aria-label={t('Type de publication')} value={kind} onChange={(event) => setKind(event.target.value as '' | PostKind)}>
+                  {KIND_OPTIONS.map((option) => <option key={option.value} value={option.value}>{t(option.label)}</option>)}
                 </select>
               </div>
             )}
             <div className="explorer-filter-row">
-              <select aria-label="Statut d’annotation" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-                <option value="">Tous les statuts</option>
-                {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              <select aria-label={t('Statut d’annotation')} value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+                <option value="">{t('Tous les statuts')}</option>
+                {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
               </select>
-              <select aria-label="Pertinence" value={relevanceFilter} onChange={(event) => setRelevanceFilter(event.target.value)}>
-                <option value="">Toute pertinence</option>
-                {Object.entries(RELEVANCE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              <select aria-label={t('Pertinence')} value={relevanceFilter} onChange={(event) => setRelevanceFilter(event.target.value)}>
+                <option value="">{t('Toute pertinence')}</option>
+                {Object.entries(RELEVANCE_LABELS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
               </select>
             </div>
             <div className="explorer-filter-row">
-              <select aria-label="Langue" value={langFilter} onChange={(event) => setLangFilter(event.target.value)}>
-                <option value="">Toutes les langues</option>
+              <select aria-label={t('Langue')} value={langFilter} onChange={(event) => setLangFilter(event.target.value)}>
+                <option value="">{t('Toutes les langues')}</option>
                 {languages.map(([code, count]) => <option key={code} value={code}>{langLabel(code)} ({count})</option>)}
               </select>
-              <select aria-label="Médias" value={mediaFilter} onChange={(event) => setMediaFilter(event.target.value)}>
-                <option value="">Toutes les publications</option>
-                <option value="media">Avec média</option>
-                <option value="image">Avec image</option>
-                <option value="video">Avec vidéo</option>
-                <option value="none">Sans média</option>
+              <select aria-label={t('Médias')} value={mediaFilter} onChange={(event) => setMediaFilter(event.target.value)}>
+                <option value="">{t('Toutes les publications')}</option>
+                <option value="media">{t('Avec média')}</option>
+                <option value="image">{t('Avec image')}</option>
+                <option value="video">{t('Avec vidéo')}</option>
+                <option value="none">{t('Sans média')}</option>
               </select>
             </div>
           </div>
           <div className="explorer-status">
-            {filtered.length} affichée(s) sur {records.length} chargée(s) · {done} analysée(s) · {toDiscuss} à discuter
+            {filtered.length}{' '}{t('affichée(s) sur')}{' '}{records.length}{' '}{t('chargée(s) ·')}{' '}{done}{' '}{t('analysée(s) ·')}{' '}{toDiscuss}{' '}{t('à discuter')}
             <div className="explorer-progress"><div style={{ width: `${records.length ? Math.round((done / records.length) * 100) : 0}%` }} /></div>
-            {loadError && <div className="explorer-error">Erreur : {loadError}</div>}
+            {loadError && <div className="explorer-error">{t('Erreur :')}{' '}{loadError}</div>}
           </div>
           <div className="explorer-list" ref={listRef}>
-            {!filtered.length && !loading && <div className="explorer-empty">Aucune publication ne correspond aux filtres.</div>}
+            {!filtered.length && !loading && <div className="explorer-empty">{t('Aucune publication ne correspond aux filtres.')}</div>}
             {filtered.map((record) => {
               const annotation = annotationFor(record);
               const media = mediaKind(record);
@@ -569,21 +570,21 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
                     <span className="explorer-item-author">{record.author.name}</span>
                     <span className="explorer-item-date">{shortDate(record.createdAt)}</span>
                   </div>
-                  <div className="explorer-item-text">{record.text || (record.isRetweet ? 'Republication sans texte' : 'Publication sans texte')}</div>
+                  <div className="explorer-item-text">{record.text || (record.isRetweet ? t('Republication sans texte') : t('Publication sans texte'))}</div>
                   <div className="explorer-item-footer">
-                    {media !== 'none' && <span className="explorer-pill">{media === 'video' ? 'vidéo' : 'image'}</span>}
-                    {record.external && <span className="explorer-pill">lien</span>}
-                    {record.isQuote && <span className="explorer-pill">cité</span>}
-                    {record.isReply && <span className="explorer-pill">réponse</span>}
-                    {record.isRetweet && <span className="explorer-pill">repost</span>}
-                    {(annotations[annotationKey(record.platform, record.id)] || []).length > 1 && <span className="explorer-pill">{annotations[annotationKey(record.platform, record.id)].length} annotations</span>}
-                    {(annotations[annotationKey(record.platform, record.id)] || []).some((item) => item.shared_with?.length) && <span className="explorer-pill bsky">partagée</span>}
+                    {media !== 'none' && <span className="explorer-pill">{media === 'video' ? t('vidéo') : 'image'}</span>}
+                    {record.external && <span className="explorer-pill">{t('lien')}</span>}
+                    {record.isQuote && <span className="explorer-pill">{t('cité')}</span>}
+                    {record.isReply && <span className="explorer-pill">{t('réponse')}</span>}
+                    {record.isRetweet && <span className="explorer-pill">{t('repost')}</span>}
+                    {(annotations[annotationKey(record.platform, record.id)] || []).length > 1 && <span className="explorer-pill">{annotations[annotationKey(record.platform, record.id)].length}{' '}{t('annotations')}</span>}
+                    {(annotations[annotationKey(record.platform, record.id)] || []).some((item) => item.shared_with?.length) && <span className="explorer-pill bsky">{t('partagée')}</span>}
                     {viewMode === 'shared' && sharedOwners.get(annotationKey(record.platform, record.id)) && (
-                      <span className="explorer-pill saved">de : {sharedOwners.get(annotationKey(record.platform, record.id))}</span>
+                      <span className="explorer-pill saved">{t('de :')}{' '}{sharedOwners.get(annotationKey(record.platform, record.id))}</span>
                     )}
                     {record.metrics.like !== null && <span className="explorer-pill">♥ {fmtNum(record.metrics.like)}</span>}
-                    <span className={`explorer-pill ${statusClass}`}>{STATUS_LABELS[annotation.status]}</span>
-                    {annotation.relevance && <span className={`explorer-pill ${annotation.relevance === 'non' ? 'no' : annotation.relevance === 'incertain' ? 'discuss' : 'saved'}`}>{RELEVANCE_LABELS[annotation.relevance]}</span>}
+                    <span className={`explorer-pill ${statusClass}`}>{t(STATUS_LABELS[annotation.status])}</span>
+                    {annotation.relevance && <span className={`explorer-pill ${annotation.relevance === 'non' ? 'no' : annotation.relevance === 'incertain' ? 'discuss' : 'saved'}`}>{t(RELEVANCE_LABELS[annotation.relevance] || annotation.relevance)}</span>}
                     {annotation.theme && <span className="explorer-pill">{annotation.theme}</span>}
                   </div>
                 </button>
@@ -591,26 +592,26 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
             })}
             {hasMore && (
               <button type="button" className="explorer-btn explorer-load-more" disabled={loading} onClick={loadMore}>
-                {loading ? 'Chargement…' : `Charger ${PAGE_SIZE} publications de plus`}
+                {loading ? t('Chargement…') : t('Charger {PAGE_SIZE} publications de plus', { PAGE_SIZE })}
               </button>
             )}
-            {loading && !dbPosts.length && <div className="explorer-empty">Chargement…</div>}
+            {loading && !dbPosts.length && <div className="explorer-empty">{t('Chargement…')}</div>}
           </div>
         </aside>
 
         <section className="explorer-pane explorer-center">
           <div className="explorer-reader-top">
-            <div className="explorer-position">{current ? `${current.platform === 'bluesky' ? 'Post' : 'Tweet'} ${position + 1} / ${filtered.length}` : ''}</div>
+            <div className="explorer-position">{current ? `${current.platform === 'bluesky' ? t('Post') : t('Tweet')} ${position + 1} / ${filtered.length}` : ''}</div>
             <div className="explorer-nav">
-              <button type="button" className="explorer-btn explorer-list-toggle" aria-expanded={listOpen} onClick={toggleList} title={listOpen ? 'Replier la liste pour agrandir le post' : 'Afficher la liste des publications'}>
-                {listOpen ? <PanelLeftClose size={13} /> : <PanelLeftOpen size={13} />} Liste
+              <button type="button" className="explorer-btn explorer-list-toggle" aria-expanded={listOpen} onClick={toggleList} title={listOpen ? t('Replier la liste pour agrandir le post') : t('Afficher la liste des publications')}>
+                {listOpen ? <PanelLeftClose size={13} /> : <PanelLeftOpen size={13} />}{' '}{t('Liste')}
               </button>
               <button type="button" className={`explorer-btn explorer-panel-toggle ${annotationOpen ? 'active' : ''}`} aria-expanded={annotationOpen} onClick={toggleAnnotation} disabled={!current}>
-                <PencilLine size={13} /> {annotationOpen ? 'Masquer l’annotation' : 'Annoter'}
+                <PencilLine size={13} /> {annotationOpen ? t('Masquer l’annotation') : t('Annoter')}
                 {current && (annotations[annotationKey(current.platform, current.id)] || []).length > 0 && <span className="explorer-panel-count">{(annotations[annotationKey(current.platform, current.id)] || []).length}</span>}
               </button>
-              <button type="button" className="explorer-icon-btn" aria-label="Publication précédente" onClick={() => move(-1)}><ChevronLeft size={16} /></button>
-              <button type="button" className="explorer-icon-btn" aria-label="Publication suivante" onClick={() => move(1)}><ChevronRight size={16} /></button>
+              <button type="button" className="explorer-icon-btn" aria-label={t('Publication précédente')} onClick={() => move(-1)}><ChevronLeft size={16} /></button>
+              <button type="button" className="explorer-icon-btn" aria-label={t('Publication suivante')} onClick={() => move(1)}><ChevronRight size={16} /></button>
             </div>
           </div>
           {renderReader()}
@@ -624,18 +625,18 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
             onMineChange={updateMine}
             directory={directory}
             notify={showToast}
-            headerAction={<button type="button" className="explorer-icon-btn explorer-annotation-close" aria-label="Fermer l’annotation" onClick={() => setAnnotationOpen(false)}><X size={16} /></button>}
+            headerAction={<button type="button" className="explorer-icon-btn explorer-annotation-close" aria-label={t('Fermer l’annotation')} onClick={() => setAnnotationOpen(false)}><X size={16} /></button>}
           />
 
           {legacyCount > 0 ? (
             <div className="explorer-hint">
-              {legacyCount} annotation(s) faites avant les comptes sont encore dans ce navigateur.
-              <button type="button" className="explorer-btn primary" style={{ marginTop: 8 }} onClick={importLegacy}>Les importer dans mon compte</button>
+              {legacyCount}{' '}{t('annotation(s) faites avant les comptes sont encore dans ce navigateur.')}
+              <button type="button" className="explorer-btn primary" style={{ marginTop: 8 }} onClick={importLegacy}>{t('Les importer dans mon compte')}</button>
             </div>
           ) : (
             <div className="explorer-hint">
-              Vos annotations sont visibles par {frenchList(['vous', 'les administrateurs', ...(shares?.shared_with || []).map((item) => item.name)])}.{shares?.shared_with.length && shares.include_notes === false ? ' Vos commentaires libres ne sont pas inclus dans le partage complet.' : ''}
-              {shares?.shared_with_me.length ? ` Partagées avec vous par : ${shares.shared_with_me.map((item) => item.name).join(', ')}.` : ''}
+              {t('Vos annotations sont visibles par')}{' '}{frenchList(['vous', t('les administrateurs'), ...(shares?.shared_with || []).map((item) => item.name)])}.{shares?.shared_with.length && shares.include_notes === false ? t(' Vos commentaires libres ne sont pas inclus dans le partage complet.') : ''}
+              {shares?.shared_with_me.length ? t(' Partagées avec vous par : {v}.', { v: shares.shared_with_me.map((item) => item.name).join(', ') }) : ''}
             </div>
           )}
         </aside>
@@ -645,15 +646,15 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
         <div className="explorer-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShareDialogOpen(false); }}>
           <div className="explorer-modal explorer-share-modal" role="dialog" aria-modal="true" aria-labelledby="explorer-share-title">
             <div className="explorer-modal-head">
-              <h2 id="explorer-share-title">Partager toutes mes annotations</h2>
-              <button type="button" className="explorer-btn" onClick={() => setShareDialogOpen(false)}>Fermer</button>
+              <h2 id="explorer-share-title">{t('Partager toutes mes annotations')}</h2>
+              <button type="button" className="explorer-btn" onClick={() => setShareDialogOpen(false)}>{t('Fermer')}</button>
             </div>
             <div className="explorer-modal-body">
               <p className="explorer-share-help">
-                Les personnes cochées pourront lire toutes vos annotations, présentes et futures, sans pouvoir les modifier. Pour ne partager qu’une annotation, utilisez « Partager » sur cette annotation dans le panneau d’annotation. Les administrateurs voient déjà les annotations de toute l’équipe.
+                {t('Les personnes cochées pourront lire toutes vos annotations, présentes et futures, sans pouvoir les modifier. Pour ne partager qu’une annotation, utilisez « Partager » sur cette annotation dans le panneau d’annotation. Les administrateurs voient déjà les annotations de toute l’équipe.')}
               </p>
               <div className="explorer-share-list">
-                {!directory.length && <div className="explorer-section-empty">Chargement des comptes…</div>}
+                {!directory.length && <div className="explorer-section-empty">{t('Chargement des comptes…')}</div>}
                 {directory.filter((item) => item.id !== user.id).map((item) => (
                   <label key={item.id} className="explorer-share-row">
                     <input
@@ -671,13 +672,13 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
               </div>
               <label className="explorer-share-notes">
                 <input type="checkbox" checked={shareNotesDraft} onChange={(event) => setShareNotesDraft(event.target.checked)} />
-                Inclure mes commentaires libres (sinon, seuls le statut, la pertinence, le thème, la tonalité, l’interaction et les mots-clés sont partagés)
+                {t('Inclure mes commentaires libres (sinon, seuls le statut, la pertinence, le thème, la tonalité, l’interaction et les mots-clés sont partagés)')}
               </label>
               {shares?.shared_with_me.length ? (
-                <p className="explorer-share-help">Partagent leurs annotations avec vous : {shares.shared_with_me.map((item) => item.name).join(', ')}.</p>
+                <p className="explorer-share-help">{t('Partagent leurs annotations avec vous :')}{' '}{shares.shared_with_me.map((item) => item.name).join(', ')}.</p>
               ) : null}
               <div className="explorer-save-row">
-                <button type="button" className="explorer-btn primary" disabled={shareSaving} onClick={saveShares}>{shareSaving ? 'Enregistrement…' : 'Enregistrer le partage'}</button>
+                <button type="button" className="explorer-btn primary" disabled={shareSaving} onClick={saveShares}>{shareSaving ? t('Enregistrement…') : t('Enregistrer le partage')}</button>
               </div>
             </div>
           </div>
@@ -688,14 +689,14 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
         <div className="explorer-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDetailsOpen(false); }}>
           <div className="explorer-modal" role="dialog" aria-modal="true" aria-labelledby="explorer-details-title">
             <div className="explorer-modal-head">
-              <h2 id="explorer-details-title">Détails techniques de la publication</h2>
-              <button type="button" className="explorer-btn" onClick={() => setDetailsOpen(false)}>Fermer</button>
+              <h2 id="explorer-details-title">{t('Détails techniques de la publication')}</h2>
+              <button type="button" className="explorer-btn" onClick={() => setDetailsOpen(false)}>{t('Fermer')}</button>
             </div>
             <div className="explorer-modal-body">
-              <DetailSection title="Identification" rows={[['Plateforme', platformLabel(current.platform)], ['Identifiant', current.id], ['Collecte', current.collection], ['Conversation', current.conversationId], ['Réponse', current.isReply ? 'Oui' : 'Non'], ['Publication parent', current.parentId], ['Retweet / repost', current.isRetweet ? `Oui${current.repostOf ? ` (${current.repostOf})` : ''}` : 'Non'], ['Citation', current.isQuote ? 'Oui' : 'Non']]} />
-              <DetailSection title="Publication" rows={[['Date de publication', formatDate(current.createdAt)], ['Date de collecte', formatDate(current.collectedAt)], ['Langue', current.lang ? `${langLabel(current.lang)} (${current.lang})` : null], ['Source', current.source], ['URL', current.url], ['Supprimée', current.isDeleted ? 'Oui' : 'Non']]} />
-              <DetailSection title="Auteur" rows={[['Nom', current.author.name], ['Compte / DID', current.author.handle], ['Identifiant auteur', current.author.id], ['Vérifié', current.author.verified ? 'Oui' : 'Non']]} />
-              <DetailSection title="Contenu" rows={[['Hashtags', current.entities.hashtags.join(', ')], ['Mentions', current.entities.mentions.join(', ')], ['Liens', current.entities.urls.join('\n') || current.external?.url], ['Médias', current.media.length], ['Mots-clés collectés', current.matchedKeywords.join(', ')], ['Version des mots-clés', current.keywordsVersion]]} />
+              <DetailSection title={t('Identification')} rows={[['Plateforme', platformLabel(current.platform)], ['Identifiant', current.id], ['Collecte', current.collection], ['Conversation', current.conversationId], [t('Réponse'), current.isReply ? t('Oui') : t('Non')], ['Publication parent', current.parentId], ['Retweet / repost', current.isRetweet ? t('Oui{v}', { v: current.repostOf ? ` (${current.repostOf})` : '' }) : t('Non')], ['Citation', current.isQuote ? t('Oui') : t('Non')]]} />
+              <DetailSection title={t('Publication')} rows={[[t('Date de publication'), formatDate(current.createdAt)], [t('Date de collecte'), formatDate(current.collectedAt)], ['Langue', current.lang ? `${langLabel(current.lang)} (${current.lang})` : null], ['Source', current.source], ['URL', current.url], [t('Supprimée'), current.isDeleted ? t('Oui') : t('Non')]]} />
+              <DetailSection title={t('Auteur')} rows={[['Nom', current.author.name], ['Compte / DID', current.author.handle], ['Identifiant auteur', current.author.id], [t('Vérifié'), current.author.verified ? t('Oui') : t('Non')]]} />
+              <DetailSection title={t('Contenu')} rows={[['Hashtags', current.entities.hashtags.join(', ')], ['Mentions', current.entities.mentions.join(', ')], ['Liens', current.entities.urls.join('\n') || current.external?.url], [t('Médias'), current.media.length], [t('Mots-clés collectés'), current.matchedKeywords.join(', ')], [t('Version des mots-clés'), current.keywordsVersion]]} />
               <textarea className="explorer-raw-json" readOnly value={JSON.stringify(current.raw, null, 2)} />
             </div>
           </div>
@@ -704,8 +705,8 @@ const ExplorerTab: React.FC<ExplorerTabProps> = ({ filters, platformCounts, onOp
 
       {zoomUrl && (
         <div className="explorer-modal-backdrop zoom" role="dialog" aria-modal="true" onClick={() => setZoomUrl(null)}>
-          <button type="button" className="explorer-zoom-close" aria-label="Fermer" onClick={() => setZoomUrl(null)}><X size={18} /></button>
-          <img src={zoomUrl} alt="Média agrandi" onClick={(event) => event.stopPropagation()} />
+          <button type="button" className="explorer-zoom-close" aria-label={t('Fermer')} onClick={() => setZoomUrl(null)}><X size={18} /></button>
+          <img src={zoomUrl} alt={t('Média agrandi')} onClick={(event) => event.stopPropagation()} />
         </div>
       )}
 

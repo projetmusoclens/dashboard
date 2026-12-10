@@ -68,6 +68,8 @@ export interface AppSettings {
   moment_kinds: string[];
   // Types mineurs : faits de jeu, et types ajoutés marqués « mineur ».
   minor_moment_kinds: string[];
+  // Noms d'affichage des collectes (clé de collecte → libellé), choisis par les administrateurs.
+  collection_labels: Record<string, string>;
   updated_at: string | null;
   updated_by: string | null;
 }
@@ -161,6 +163,9 @@ export interface Collection {
   event?: string;
   // Date du premier post, pour ordonner les événements.
   first_at?: string | null;
+  // Date du dernier post et nombre de jours couverts : période réelle de la collecte.
+  last_at?: string | null;
+  days?: number;
 }
 
 export interface StatsResponse {

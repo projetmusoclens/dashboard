@@ -4,6 +4,7 @@ import { AnnotationActor, AppSettings, CustomDimension, CustomValue, EventMoment
 import { Annotation, AnnotationField, isFilled, STATUS_LABELS } from '../utils/annotations';
 import { labelOf, vocabulary } from './AppData';
 import { momentMeta } from './EventSheets';
+import { dateFormat, t } from '../i18n';
 
 // Dimensions d'annotation, une par onglet du panneau. Les valeurs proposées viennent des réglages
 // (listes modifiables par les administrateurs) ; une valeur retirée d'une liste reste affichée.
@@ -36,7 +37,7 @@ export const customValueText = (dimension: CustomDimension | undefined, value: C
   return Array.isArray(value) ? value.map(label).join(', ') : label(value);
 };
 
-const timeFormat = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const timeFormat = { format: (date: Date) => dateFormat({ hour: '2-digit', minute: '2-digit' }).format(date) };
 const momentText = (settings: AppSettings, moment: EventMoment) => {
   const meta = momentMeta(settings, moment.kind);
   return `${timeFormat.format(new Date(moment.time))} ${[meta.label, moment.minute && `${moment.minute}′`, moment.team, moment.label].filter(Boolean).join(' · ')}`;
@@ -50,9 +51,9 @@ const OptionsSelect: React.FC<{ options: VocabularyItem[]; value: string; onChan
   return (
     <label className="explorer-field">{label}
       <select value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Non renseigné</option>
-        {value && !options.some((option) => option.value === value) && <option value={value}>{value} (hors liste)</option>}
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        <option value="">{t('Non renseigné')}</option>
+        {value && !options.some((option) => option.value === value) && <option value={value}>{value}{' '}{t('(hors liste)')}</option>}
+        {options.map((option) => <option key={option.value} value={option.value}>{t(option.label)}</option>)}
       </select>
     </label>
   );
@@ -71,10 +72,10 @@ const OptionsChips: React.FC<{ options: VocabularyItem[]; values: string[]; onCh
       <div className="annotation-chips" role="group" aria-label={label}>
         {[...options, ...extra].map((option) => (
           <button key={option.value} type="button" className={values.includes(option.value) ? 'active' : ''} aria-pressed={values.includes(option.value)} onClick={() => toggle(option.value)}>
-            {option.label}
+            {t(option.label)}
           </button>
         ))}
-        {!options.length && !extra.length && <span className="annotation-empty">Liste vide (réglages).</span>}
+        {!options.length && !extra.length && <span className="annotation-empty">{t('Liste vide (réglages).')}</span>}
       </div>
     </div>
   );
@@ -114,25 +115,25 @@ const ActorsEditor: React.FC<{ settings: AppSettings; actors: AnnotationActor[];
   const stances = vocabulary(settings, 'stance');
   return (
     <div className="explorer-field">
-      <span>Acteurs visés par le post</span>
+      <span>{t('Acteurs visés par le post')}</span>
       <div className="annotation-actors">
         {actors.map((actor, index) => (
           <div key={index} className="annotation-actor">
-            <select aria-label="Catégorie" value={actor.category} onChange={(event) => set(index, { category: event.target.value })}>
-              <option value="">Catégorie…</option>
+            <select aria-label={t('Catégorie')} value={actor.category} onChange={(event) => set(index, { category: event.target.value })}>
+              <option value="">{t('Catégorie…')}</option>
               {actor.category && !categories.some((option) => option.value === actor.category) && <option value={actor.category}>{actor.category}</option>}
-              {categories.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              {categories.map((option) => <option key={option.value} value={option.value}>{t(option.label)}</option>)}
             </select>
-            <input aria-label="Nom" value={actor.name} onChange={(event) => set(index, { name: event.target.value })} placeholder="Nom (facultatif)" />
-            <select aria-label="Position du post" value={actor.stance} onChange={(event) => set(index, { stance: event.target.value })}>
-              <option value="">Position…</option>
+            <input aria-label={t('Nom')} value={actor.name} onChange={(event) => set(index, { name: event.target.value })} placeholder={t('Nom (facultatif)')} />
+            <select aria-label={t('Position du post')} value={actor.stance} onChange={(event) => set(index, { stance: event.target.value })}>
+              <option value="">{t('Position…')}</option>
               {actor.stance && !stances.some((option) => option.value === actor.stance) && <option value={actor.stance}>{actor.stance}</option>}
-              {stances.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              {stances.map((option) => <option key={option.value} value={option.value}>{t(option.label)}</option>)}
             </select>
-            <button type="button" className="explorer-icon-btn" aria-label="Retirer cet acteur" onClick={() => onChange(actors.filter((_, position) => position !== index))}><Trash2 size={13} /></button>
+            <button type="button" className="explorer-icon-btn" aria-label={t('Retirer cet acteur')} onClick={() => onChange(actors.filter((_, position) => position !== index))}><Trash2 size={13} /></button>
           </div>
         ))}
-        <button type="button" className="explorer-btn" onClick={() => onChange([...actors, { category: '', name: '', stance: '' }])}><Plus size={12} /> Ajouter un acteur</button>
+        <button type="button" className="explorer-btn" onClick={() => onChange([...actors, { category: '', name: '', stance: '' }])}><Plus size={12} />{' '}{t('Ajouter un acteur')}</button>
       </div>
     </div>
   );
@@ -158,10 +159,10 @@ export const AnnotationTabs: React.FC<{
   };
   return (
     <>
-      <div className="annotation-tabs" role="tablist" aria-label="Dimensions d’annotation">
+      <div className="annotation-tabs" role="tablist" aria-label={t('Dimensions d’annotation')}>
         {tabs.map((item) => (
           <button key={item.id} type="button" role="tab" aria-selected={item.id === tab.id} className={item.id === tab.id ? 'active' : ''} onClick={() => onTab(item.id)}>
-            {item.label}{(item.fields.some((field) => isFilled(form, field)) || item.custom.some((dimension) => hasValue(custom[dimension.id]))) && <span className="annotation-tab-dot" aria-label="renseigné" />}
+            {t(item.label)}{(item.fields.some((field) => isFilled(form, field)) || item.custom.some((dimension) => hasValue(custom[dimension.id]))) && <span className="annotation-tab-dot" aria-label={t('renseigné')} />}
           </button>
         ))}
       </div>
@@ -169,83 +170,83 @@ export const AnnotationTabs: React.FC<{
         {tab.id === 'general' && (
           <>
             <div className="explorer-form-row">
-              <label className="explorer-field">Statut
+              <label className="explorer-field">{t('Statut')}
                 <select value={form.status} onChange={(event) => onChange({ status: event.target.value as Annotation['status'] })}>
-                  {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
                 </select>
               </label>
-              <label className="explorer-field">Pertinence
+              <label className="explorer-field">{t('Pertinence')}
                 <select value={form.relevance} onChange={(event) => onChange({ relevance: event.target.value as Annotation['relevance'] })}>
-                  <option value="">Non renseignée</option>
-                  <option value="oui">Oui</option>
-                  <option value="non">Non</option>
-                  <option value="incertain">Incertaine</option>
+                  <option value="">{t('Non renseignée')}</option>
+                  <option value="oui">{t('Oui')}</option>
+                  <option value="non">{t('Non')}</option>
+                  <option value="incertain">{t('Incertaine')}</option>
                 </select>
               </label>
             </div>
-            <label className="explorer-field">Thème principal
-              <input list="annotation-theme-suggestions" value={form.theme} onChange={(event) => onChange({ theme: event.target.value })} placeholder="Choisir dans la liste ou saisir" />
+            <label className="explorer-field">{t('Thème principal')}
+              <input list="annotation-theme-suggestions" value={form.theme} onChange={(event) => onChange({ theme: event.target.value })} placeholder={t('Choisir dans la liste ou saisir')} />
               <datalist id="annotation-theme-suggestions">{vocabulary(settings, 'theme').map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</datalist>
             </label>
-            <label className="explorer-field">Mots-clés
-              <input value={form.keywords} onChange={(event) => onChange({ keywords: event.target.value })} placeholder="Séparés par des virgules" />
+            <label className="explorer-field">{t('Mots-clés')}
+              <input value={form.keywords} onChange={(event) => onChange({ keywords: event.target.value })} placeholder={t('Séparés par des virgules')} />
             </label>
-            <label className="explorer-field">Commentaire libre
-              <textarea value={form.note} onChange={(event) => onChange({ note: event.target.value })} placeholder="Observation, interprétation ou point à discuter…" />
+            <label className="explorer-field">{t('Commentaire libre')}
+              <textarea value={form.note} onChange={(event) => onChange({ note: event.target.value })} placeholder={t('Observation, interprétation ou point à discuter…')} />
             </label>
           </>
         )}
         {tab.id === 'emotions' && (
           <>
             <div className="explorer-form-row">
-              <VocabularySelect settings={settings} list="tone" label="Tonalité" value={form.tone} onChange={(tone) => onChange({ tone })} />
-              <VocabularySelect settings={settings} list="emotion" label="Émotion dominante" value={form.emotion} onChange={(emotion) => onChange({ emotion })} />
+              <VocabularySelect settings={settings} list="tone" label={t('Tonalité')} value={form.tone} onChange={(tone) => onChange({ tone })} />
+              <VocabularySelect settings={settings} list="emotion" label={t('Émotion dominante')} value={form.emotion} onChange={(emotion) => onChange({ emotion })} />
             </div>
-            <Scale label="Intensité" value={form.intensity} onChange={(intensity) => onChange({ intensity })} />
-            <VocabularySelect settings={settings} list="irony" label="Ironie ou humour" value={form.irony} onChange={(irony) => onChange({ irony })} />
+            <Scale label={t('Intensité')} value={form.intensity} onChange={(intensity) => onChange({ intensity })} />
+            <VocabularySelect settings={settings} list="irony" label={t('Ironie ou humour')} value={form.irony} onChange={(irony) => onChange({ irony })} />
           </>
         )}
         {tab.id === 'actors' && <ActorsEditor settings={settings} actors={form.actors} onChange={(actors) => onChange({ actors })} />}
         {tab.id === 'content' && (
           <>
-            <VocabularySelect settings={settings} list="content_type" label="Type de contenu" value={form.content_type} onChange={(content_type) => onChange({ content_type })} />
-            <VocabularySelect settings={settings} list="interaction" label="Type d’interaction" value={form.interaction} onChange={(interaction) => onChange({ interaction })} />
+            <VocabularySelect settings={settings} list="content_type" label={t('Type de contenu')} value={form.content_type} onChange={(content_type) => onChange({ content_type })} />
+            <VocabularySelect settings={settings} list="interaction" label={t('Type d’interaction')} value={form.interaction} onChange={(interaction) => onChange({ interaction })} />
           </>
         )}
-        {tab.id === 'issues' && <VocabularyChips settings={settings} list="issue" label="Enjeux sociétaux abordés" values={form.issues} onChange={(issues) => onChange({ issues })} />}
+        {tab.id === 'issues' && <VocabularyChips settings={settings} list="issue" label={t('Enjeux sociétaux abordés')} values={form.issues} onChange={(issues) => onChange({ issues })} />}
         {tab.id === 'toxicity' && (
           <>
-            <VocabularyChips settings={settings} list="toxicity" label="Formes de toxicité" values={form.toxicity} onChange={(toxicity) => onChange({ toxicity })} />
-            <VocabularySelect settings={settings} list="toxicity_level" label="Gravité" value={form.toxicity_level} onChange={(toxicity_level) => onChange({ toxicity_level })} />
+            <VocabularyChips settings={settings} list="toxicity" label={t('Formes de toxicité')} values={form.toxicity} onChange={(toxicity) => onChange({ toxicity })} />
+            <VocabularySelect settings={settings} list="toxicity_level" label={t('Gravité')} value={form.toxicity_level} onChange={(toxicity_level) => onChange({ toxicity_level })} />
           </>
         )}
         {tab.id === 'media' && (
           <>
-            <VocabularyChips settings={settings} list="media_type" label="Types de média" values={form.media_types} onChange={(media_types) => onChange({ media_types })} />
-            <VocabularySelect settings={settings} list="media_role" label="Rôle du média" value={form.media_role} onChange={(media_role) => onChange({ media_role })} />
+            <VocabularyChips settings={settings} list="media_type" label={t('Types de média')} values={form.media_types} onChange={(media_types) => onChange({ media_types })} />
+            <VocabularySelect settings={settings} list="media_role" label={t('Rôle du média')} value={form.media_role} onChange={(media_role) => onChange({ media_role })} />
             <div className="explorer-form-row">
-              <label className="explorer-field">Langue réelle
-                <input value={form.lang_actual} onChange={(event) => onChange({ lang_actual: event.target.value })} placeholder="Si mal détectée (fr, es…)" maxLength={20} />
+              <label className="explorer-field">{t('Langue réelle')}
+                <input value={form.lang_actual} onChange={(event) => onChange({ lang_actual: event.target.value })} placeholder={t('Si mal détectée (fr, es…)')} maxLength={20} />
               </label>
               <label className="explorer-field annotation-check">
-                <input type="checkbox" checked={form.mixed_languages} onChange={(event) => onChange({ mixed_languages: event.target.checked })} /> Mélange de langues
+                <input type="checkbox" checked={form.mixed_languages} onChange={(event) => onChange({ mixed_languages: event.target.checked })} />{' '}{t('Mélange de langues')}
               </label>
             </div>
           </>
         )}
         {tab.id === 'timeline' && (
           <>
-            <VocabularySelect settings={settings} list="phase" label="Phase de l’événement" value={form.phase} onChange={(phase) => onChange({ phase })} />
-            <label className="explorer-field">Moment du déroulé
+            <VocabularySelect settings={settings} list="phase" label={t('Phase de l’événement')} value={form.phase} onChange={(phase) => onChange({ phase })} />
+            <label className="explorer-field">{t('Moment du déroulé')}
               <select value={form.moment_time} onChange={(event) => onChange({ moment_time: event.target.value })} disabled={!moments.length && !form.moment_time}>
-                <option value="">{moments.length ? 'Aucun moment précis' : 'Pas de déroulé pour cet événement'}</option>
-                {form.moment_time && !moments.some((moment) => moment.time === form.moment_time) && <option value={form.moment_time}>{timeFormat.format(new Date(form.moment_time))} (moment retiré de la fiche)</option>}
+                <option value="">{moments.length ? t('Aucun moment précis') : t('Pas de déroulé pour cet événement')}</option>
+                {form.moment_time && !moments.some((moment) => moment.time === form.moment_time) && <option value={form.moment_time}>{timeFormat.format(new Date(form.moment_time))}{' '}{t('(moment retiré de la fiche)')}</option>}
                 {moments.map((moment) => <option key={moment.time + moment.kind} value={moment.time}>{momentText(settings, moment)}</option>)}
               </select>
             </label>
           </>
         )}
-        {tab.id === 'dialogue' && <VocabularySelect settings={settings} list="dialogue" label="Dynamique conversationnelle" value={form.dialogue} onChange={(dialogue) => onChange({ dialogue })} />}
+        {tab.id === 'dialogue' && <VocabularySelect settings={settings} list="dialogue" label={t('Dynamique conversationnelle')} value={form.dialogue} onChange={(dialogue) => onChange({ dialogue })} />}
         {tab.custom.map((dimension) => <CustomField key={dimension.id} dimension={dimension} value={custom[dimension.id]} onChange={(value) => setCustom(dimension.id, value)} />)}
       </div>
     </>
@@ -257,25 +258,25 @@ export function annotationDetails(settings: AppSettings, item: StoredAnnotation)
   const label = (list: string, value?: string) => (value ? labelOf(settings, list, value) : '');
   const many = (list: string, values?: string[]) => (values || []).map((value) => labelOf(settings, list, value)).join(', ');
   return [
-    item.theme && `Thème : ${label('theme', item.theme)}`,
-    item.tone && `Tonalité : ${label('tone', item.tone)}`,
-    item.emotion && `Émotion : ${label('emotion', item.emotion)}${item.intensity ? ` (${item.intensity}/5)` : ''}`,
-    !item.emotion && item.intensity ? `Intensité : ${item.intensity}/5` : '',
+    item.theme && t('Thème : {label}', { label: label('theme', item.theme) }),
+    item.tone && t('Tonalité : {label}', { label: label('tone', item.tone) }),
+    item.emotion && t('Émotion : {label}{v}', { label: label('emotion', item.emotion), v: item.intensity ? ` (${item.intensity}/5)` : '' }),
+    !item.emotion && item.intensity ? t('Intensité : {intensity}/5', { intensity: item.intensity }) : '',
     item.irony && label('irony', item.irony),
     item.content_type && `Contenu : ${label('content_type', item.content_type)}`,
     item.interaction && `Interaction : ${label('interaction', item.interaction)}`,
     item.actors?.length ? `Acteurs : ${item.actors.map((actor) => [actor.name || label('actor_category', actor.category), actor.name && actor.category ? `(${label('actor_category', actor.category)})` : '', actor.stance && `– ${label('stance', actor.stance)}`].filter(Boolean).join(' ')).join(' ; ')}` : '',
     item.issues?.length ? `Enjeux : ${many('issue', item.issues)}` : '',
-    item.toxicity?.length || item.toxicity_level ? `Toxicité : ${[many('toxicity', item.toxicity), item.toxicity_level && `gravité ${label('toxicity_level', item.toxicity_level).toLowerCase()}`].filter(Boolean).join(', ')}` : '',
-    item.media_types?.length || item.media_role ? `Médias : ${[many('media_type', item.media_types), item.media_role && label('media_role', item.media_role)].filter(Boolean).join(', ')}` : '',
-    item.lang_actual || item.mixed_languages ? `Langue : ${[item.lang_actual, item.mixed_languages && 'mélange de langues'].filter(Boolean).join(', ')}` : '',
-    item.phase || item.moment_time ? `Déroulé : ${[label('phase', item.phase), item.moment_time && `moment de ${timeFormat.format(new Date(item.moment_time))}`].filter(Boolean).join(', ')}` : '',
+    item.toxicity?.length || item.toxicity_level ? t('Toxicité : {v}', { v: [many('toxicity', item.toxicity), item.toxicity_level && t('gravité {v}', { v: label('toxicity_level', item.toxicity_level).toLowerCase() })].filter(Boolean).join(', ') }) : '',
+    item.media_types?.length || item.media_role ? t('Médias : {v}', { v: [many('media_type', item.media_types), item.media_role && label('media_role', item.media_role)].filter(Boolean).join(', ') }) : '',
+    item.lang_actual || item.mixed_languages ? t('Langue : {v}', { v: [item.lang_actual, item.mixed_languages && t('mélange de langues')].filter(Boolean).join(', ') }) : '',
+    item.phase || item.moment_time ? t('Déroulé : {v}', { v: [label('phase', item.phase), item.moment_time && t('moment de {v}', { v: timeFormat.format(new Date(item.moment_time)) })].filter(Boolean).join(', ') }) : '',
     item.dialogue && `Dialogue : ${label('dialogue', item.dialogue)}`,
     ...Object.entries(item.custom || {}).filter(([, value]) => hasValue(value)).map(([id, value]) => {
       const dimension = settings.custom_dimensions.find((entry) => entry.id === id);
       return `${dimension?.label || id} : ${customValueText(dimension, value)}`;
     }),
-    item.keywords && `Mots-clés : ${item.keywords}`,
+    item.keywords && t('Mots-clés : {keywords}', { keywords: item.keywords }),
   ].filter((line): line is string => Boolean(line));
 }
 

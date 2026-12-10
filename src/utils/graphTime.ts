@@ -1,4 +1,5 @@
 import { GraphTime, TimeSeries } from '../types';
+import { dateFormat, t } from '../i18n';
 
 // Graphe dynamique : chaque nœud et arête porte une série creuse [tranche, posts].
 // Une fenêtre est un intervalle de tranches [from, to], bornes incluses.
@@ -32,17 +33,17 @@ export function windowBounds(time: GraphTime, window: TimeWindow) {
   return { startTime: new Date(bucketStart(time, window.from)).toISOString(), endTime: new Date(bucketStart(time, window.to + 1)).toISOString() };
 }
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short' });
+const dateTimeOptions = { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' } as const;
+const dayOptions = { day: '2-digit', month: 'short' } as const;
 
 export function formatWindow(time: GraphTime, window: TimeWindow) {
-  const format = time.bucket_minutes >= 1440 ? dayFormat : dateFormat;
+  const format = dateFormat(time.bucket_minutes >= 1440 ? dayOptions : dateTimeOptions);
   const end = bucketStart(time, window.to + 1) - (time.bucket_minutes >= 1440 ? 1 : 0);
   return `${format.format(bucketStart(time, window.from))} → ${format.format(end)}`;
 }
 
 export function formatDuration(minutes: number) {
-  if (minutes % 1440 === 0) return `${minutes / 1440} j`;
+  if (minutes % 1440 === 0) return t('{n} j', { n: minutes / 1440 });
   if (minutes % 60 === 0) return `${minutes / 60} h`;
   return `${minutes} min`;
 }
