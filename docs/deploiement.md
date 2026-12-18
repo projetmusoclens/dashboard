@@ -261,7 +261,7 @@ Dans chaque fiche, les moments des types produits par le script sont remplacés 
 
 ### Sauvegardes
 
-`backup.sh` enregistre la base dans `deploy/ovh/backups/` et garde 14 jours. À programmer avec `crontab -e` :
+`backup.sh` enregistre la base dans `deploy/ovh/backups/` et garde les 3 dernières sauvegardes de chaque base (`BACKUP_KEEP` dans `.env`) : une sauvegarde complète de worldcup2026 pèse près de 3 Go. À programmer avec `crontab -e` :
 
 ```
 0 3 * * * /home/ubuntu/dashboard/deploy/ovh/backup.sh >> /home/ubuntu/backup.log 2>&1
